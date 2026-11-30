@@ -22,6 +22,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   applications Application[]
+  authSessions AuthSession[]
   marketplaceStore MarketplaceStore?
   marketplaceWallet MarketplaceWallet?
   marketplaceOrders MarketplaceOrder[]
@@ -40,6 +41,27 @@ model User {
   referrals User[] @relation("UserReferrals")
 
   @@index([referredById])
+}
+
+model AuthSession {
+  id        String    @id @db.Uuid
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model RateLimitCounter {
+  key          String   @id @db.VarChar(64)
+  count        Int
+  windowEndsAt DateTime
+  updatedAt    DateTime @default(now())
+
+  @@index([windowEndsAt])
 }
 
 model AdminAudit {

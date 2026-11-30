@@ -8864,3 +8864,249 @@ body:has(.indipay-app-home.dark-mode) .indipay-bottom-nav button svg {
     animation: none;
   }
 }
+
+/* =================================
+   FULL IMAGE ADVERTISEMENT BANNERS
+================================= */
+
+.indipay-home .home-promo-slide.home-promo-ad {
+  position: relative;
+
+  display: block;
+  width: 100%;
+  height: 190px;
+  min-height: 190px;
+
+  padding: 0;
+  margin: 0;
+
+  border: none;
+  border-radius: 16px;
+
+  overflow: hidden;
+  cursor: pointer;
+
+  background: #142b4b;
+}
+
+/* FULL BANNER IMAGE */
+
+.home-promo-ad-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+
+  border-radius: inherit;
+}
+
+/* TEMPORARY ADVERTISEMENT PLACEHOLDER */
+
+.home-promo-ad-placeholder {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+  padding: 20px 35px;
+
+  text-align: center;
+
+  color: #ffffff;
+  background: linear-gradient(
+    110deg,
+    #142b4b,
+    #284970
+  );
+}
+
+.home-promo-ad-placeholder span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ffb469;
+}
+
+.home-promo-ad-placeholder strong {
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 750;
+  color: #ffffff;
+}
+
+.home-promo-ad-placeholder small {
+  font-size: 12px;
+  color: #b8c7da;
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.indipay-home .home-promo-ad:focus-visible {
+  outline: 3px solid #f28c28;
+  outline-offset: -4px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .indipay-home .home-promo-slide.home-promo-ad {
+    height: 165px;
+    min-height: 165px;
+  }
+
+  .home-promo-ad-placeholder strong {
+    font-size: 20px;
+  }
+
+  .home-promo-ad-placeholder small {
+    font-size: 11px;
+  }
+}
+
+/* Slideshow controls sit together below the banner. */
+.indipay-home .home-promo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 100%;
+  margin: 8px auto 0;
+}
+
+.indipay-home .home-promo-arrow {
+  position: static;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  transform: none;
+  border: 1px solid #e1e7ef;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #142b4b;
+  box-shadow: 0 2px 7px rgb(16 29 54 / 9%);
+  transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.indipay-home .home-promo-arrow:hover {
+  transform: translateY(-1px);
+  background: #fff1e3;
+  color: #c65309;
+  box-shadow: 0 5px 12px rgb(16 29 54 / 12%);
+}
+
+.indipay-home .home-promo-arrow:active { transform: scale(.94); }
+.indipay-home .home-promo-controls :focus-visible { outline: 3px solid #f28c28; outline-offset: 3px; }
+
+.home-promo-dots {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  margin: 0;
+}
+
+.indipay-home .home-promo-dot {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 32px;
+}
+
+.home-promo-dot::after {
+  width: 6px;
+  height: 6px;
+  background: #9aa8ba;
+  transition: opacity .24s ease, transform .32s cubic-bezier(.2,.8,.2,1), background-color .24s ease;
+}
+
+.home-promo-dot.active::after { opacity: 0; transform: scale(.35); }
+
+.home-promo-dot-indicator {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0;
+  width: 22px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f28c28;
+  box-shadow: 0 2px 8px rgb(242 140 40 / 35%);
+  pointer-events: none;
+  transition: transform .52s cubic-bezier(.22,1,.36,1), width .32s ease, box-shadow .32s ease;
+}
+
+.home-promo-slide { animation: home-promo-enter-next .62s cubic-bezier(.22,.75,.25,1) both; }
+.home-promo-slide.slide-previous { animation-name: home-promo-enter-previous; }
+
+@keyframes home-promo-enter-next {
+  from { opacity: .62; transform: translate3d(24px, 0, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes home-promo-enter-previous {
+  from { opacity: .62; transform: translate3d(-24px, 0, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* The supplied artwork is 16:9, so matching the frame keeps all copy visible. */
+.indipay-home .home-promo-slide.home-promo-ad {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border-radius: 16px;
+}
+
+.home-promo-ad-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+
+.indipay-home.dark-mode .home-promo-arrow {
+  border-color: #34445e;
+  background: #17243a;
+  color: #e9eff7;
+}
+
+.indipay-home.dark-mode .home-promo-arrow:hover {
+  border-color: #7a4b2b;
+  background: #35271e;
+  color: #ffb469;
+}
+
+.indipay-home.dark-mode .home-promo-dot:not(.active)::after { background: #53647b; }
+
+@media (max-width: 600px) {
+  .indipay-home .home-promo-controls { gap: 8px; margin-top: 6px; }
+  .indipay-home .home-promo-arrow { flex-basis: 30px; width: 30px; height: 30px; }
+  .home-promo-dots { gap: 7px; height: 30px; }
+  .indipay-home .home-promo-dot { flex-basis: 22px; width: 22px; height: 30px; }
+  .home-promo-dot-indicator { transition-duration: .48s; }
+  .indipay-home .home-promo-slide.home-promo-ad { height: auto; min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-promo-slide { animation: none !important; }
+  .home-promo-dot-indicator,
+  .home-promo-dot::after,
+  .indipay-home .home-promo-arrow { transition: none !important; }
+}

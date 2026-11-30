@@ -1,34 +1,41 @@
+const { createHmac } = require("node:crypto");
+const prisma = require("./config/prisma");
+
 function rateLimit({ limit, windowMs, key = (req) => req.ip }) {
-    const buckets = new Map();
-    let nextCleanup = 0;
+    if (!Number.isInteger(limit) || limit < 1 || !Number.isFinite(windowMs) || windowMs < 1) {
+        throw new TypeError("Rate-limit threshold and window must be positive.");
+    }
+    const namespace = createHmac("sha256", process.env.RATE_LIMIT_HASH_SECRET || process.env.JWT_SECRET || "")
+        .update(`${limit}:${windowMs}`).digest("hex").slice(0, 16);
 
-    return (req, res, next) => {
-        const now = Date.now();
-        if (now >= nextCleanup) {
-            for (const [id, bucket] of buckets) {
-                if (bucket.expires <= now) buckets.delete(id);
-            }
-            nextCleanup = now + windowMs;
-        }
-
-        const id = key(req);
-        if (!id) return next();
-        let bucket = buckets.get(id);
-        if (!bucket || bucket.expires <= now) {
-            if (buckets.size >= 10000 && !bucket) {
-                res.set("Retry-After", "60");
+    return async (req, res, next) => {
+        const identity = key(req);
+        if (identity == null || identity === "") return next();
+        try {
+            const digest = createHmac("sha256", process.env.RATE_LIMIT_HASH_SECRET || process.env.JWT_SECRET || "")
+                .update(`${namespace}:${String(identity)}`).digest("hex");
+            const now = new Date();
+            const end = new Date(now.getTime() + windowMs);
+            const [bucket] = await prisma.$queryRaw`
+                INSERT INTO "RateLimitCounter" ("key", "count", "windowEndsAt", "updatedAt")
+                VALUES (${digest}, 1, ${end}, ${now})
+                ON CONFLICT ("key") DO UPDATE SET
+                    "count" = CASE WHEN "RateLimitCounter"."windowEndsAt" <= ${now}
+                        THEN 1 ELSE "RateLimitCounter"."count" + 1 END,
+                    "windowEndsAt" = CASE WHEN "RateLimitCounter"."windowEndsAt" <= ${now}
+                        THEN ${end} ELSE "RateLimitCounter"."windowEndsAt" END,
+                    "updatedAt" = ${now}
+                RETURNING "count", "windowEndsAt"
+            `;
+            if (bucket.count > limit) {
+                res.set("Retry-After", String(Math.max(1, Math.ceil((bucket.windowEndsAt.getTime() - now.getTime()) / 1000))));
                 return res.status(429).json({ success: false, message: "Too many requests. Try again shortly." });
             }
-            bucket = { count: 0, expires: now + windowMs };
-            buckets.set(id, bucket);
+            next();
+        } catch (error) {
+            console.error("Shared rate-limit check failed:", error.code || error.name);
+            return res.status(503).json({ success: false, message: "Service temporarily unavailable. Please try again." });
         }
-
-        if (bucket.count >= limit) {
-            res.set("Retry-After", String(Math.ceil((bucket.expires - now) / 1000)));
-            return res.status(429).json({ success: false, message: "Too many requests. Try again shortly." });
-        }
-        bucket.count++;
-        next();
     };
 }
 

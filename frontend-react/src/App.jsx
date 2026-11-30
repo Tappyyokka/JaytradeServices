@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
+import "./auth/csrfFetch";
 
 
 import Footer from "./components/common/Footer";
-import { LoadingSkeleton } from "./components/common/Feedback";
+import { LoadingSkeleton, Toast } from "./components/common/Feedback";
 import API_BASE_URL from "./config/api";
 import useMarketplaceWallet from "./wallet/useMarketplaceWallet";
 import { MessageCircle, Phone, X, Bot } from "lucide-react";
@@ -21,6 +22,7 @@ import { canonicalAccountUrl, safeReturnUrl, SUPERSTORE_PATH } from "./auth/acco
 import Rewards from "./pages/Rewards";
 import Refer from "./pages/Refer";
 import Jobs from "./pages/Jobs";
+import JaytradeJobs from "./pages/JaytradeJobs/JaytradeJobs";
 import Times from "./pages/Times";
 import BusinessDevelopment from "./pages/BusinessDevelopment";
 import AboutUs from "./pages/AboutUs";
@@ -61,6 +63,7 @@ const PAGE_PATHS = {
   rewards: "/rewards",
   refer: "/refer",
   jobs: "/jobs",
+  "jaytrade-jobs": "/jaytrade-jobs",
   times: "/times",
   "business-development": "/business-development",
   "learn-earn": "/learn-and-earn",
@@ -89,6 +92,19 @@ useEffect(() => {
   localStorage.setItem("indipay-theme", darkMode ? "dark" : "light");
 }, [darkMode]);
   const [customer, setCustomer] = useState(null);
+  const [logoutError, setLogoutError] = useState("");
+  async function revokeCurrentSession() {
+    try {
+      setLogoutError("");
+      const response = await fetch(`${API_BASE_URL}/api/auth/logout`, { method: "POST", credentials: "include" });
+      if (!response.ok) throw new Error(`Logout failed (${response.status})`);
+      return true;
+    } catch (error) {
+      console.error("Logout failed:", error);
+      setLogoutError("Could not sign out securely. Please try again.");
+      return false;
+    }
+  }
   const marketplaceWallet = useMarketplaceWallet(customer);
   const refreshWallet = marketplaceWallet.refresh;
   useEffect(() => {
@@ -265,6 +281,9 @@ const activeTab = pageToTab[currentPage] || "";
   setCurrentPage("jobs");
   window.scrollTo(0, 0);
 };
+const handleOpenJaytradeJobs = () => {
+  visitPage("jaytrade-jobs");
+};
 const handleOpenAboutUs = () => {
   setCurrentPage("about-us");
   window.scrollTo(0, 0);
@@ -431,7 +450,7 @@ const requiresLogin = !sessionLoading && !customer && isProtectedPage;
     const initial = currentPage === "application-status" ? "applications" : currentPage === "wallet-credit-admin" ? "credits" : "dashboard";
     pageContent = customer.role === "ADMIN" ? <AdminCentre key={currentPage} initial={initial} onExit={() => visitPage("home")}
       onLogout={async () => {
-        await fetch(API_BASE_URL + "/api/auth/logout", { method: "POST", credentials: "include" });
+        if (!(await revokeCurrentSession())) return;
         setCustomer(null);
         visitPage("admin-login");
       }} /> : <main className="registration-screen"><h1>Administrator access required</h1>
@@ -471,6 +490,14 @@ onApplicationSubmitted={() => {
     />
   );
 } 
+
+else if (currentPage === "jaytrade-jobs") {
+  pageContent = (
+    <JaytradeJobs
+      onBack={() => visitPage("home")}
+    />
+  );
+}
     
     else if (currentPage === "jobs") {
   pageContent = (
@@ -596,14 +623,7 @@ onOpenAboutUs={handleOpenAboutUs}
   darkMode={darkMode}
   setDarkMode={setDarkMode}
     onLogout={async () => {
-  try {
-    await fetch(`${API_BASE_URL}/api/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-    });
-  } catch (error) {
-    console.error("Logout failed:", error);
-  }
+  if (!(await revokeCurrentSession())) return;
 
   setCustomer(null);
   setCurrentPage("home");
@@ -656,7 +676,8 @@ onOpenWallet={() => {
         window.scrollTo(0, 0);
       }}
       onOpenJobs={handleOpenJobs}
-      onOpenTimes={handleOpenTimes}
+onOpenJaytradeJobs={handleOpenJaytradeJobs}
+onOpenTimes={handleOpenTimes}
     />
   );
   
@@ -711,14 +732,7 @@ else if (currentPage === "wallet") {
   window.scrollTo(0, 0);
 }}
       onLogout={async () => {
-        try {
-          await fetch(`${API_BASE_URL}/api/auth/logout`, {
-            method: "POST",
-            credentials: "include",
-          });
-        } catch (error) {
-          console.error("Logout failed:", error);
-        }
+        if (!(await revokeCurrentSession())) return;
 
         setCustomer(null);
         setCurrentPage("home");
@@ -831,6 +845,7 @@ return (
     data-theme={darkMode ? "dark" : "light"}
     data-customer-ui={!["admin", "admin-login", "application-status", "wallet-credit-admin"].includes(currentPage) || undefined}
   >
+    <Toast message={logoutError} tone="error" onDismiss={() => setLogoutError("")} />
     {pageContent}
 
   {!hideAppChrome && !["marketplace", "seller-dashboard"].includes(currentPage) && (
@@ -896,7 +911,8 @@ return (
   currentPage !== "announcements" &&
  currentPage !== "legal-details" && 
  currentPage !== "application-form" && 
- currentPage !== "jobs" && (
+ currentPage !== "jobs" && 
+ currentPage !== "jaytrade-jobs" && (
   <Footer onSelectService={handleSelectService} />
 )}
 

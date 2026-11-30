@@ -1,8 +1,23 @@
 .indipay-announcements-page {
+  --ann-page: #fff8f0;
+  --ann-surface: #fff;
+  --ann-text: #101d36;
+  --ann-muted: #526176;
+  --ann-border: #e8dccf;
+  --ann-tint: #fff0df;
   min-height: 75vh;
-  background: #FFF8F0;
-  padding: 35px 6%;
-  color: #17243A;
+  background: var(--ann-page);
+  padding: 35px 6% 110px;
+  color: var(--ann-text);
+}
+
+.indipay-app-shell[data-theme="dark"] .indipay-announcements-page {
+  --ann-page: #0d1728;
+  --ann-surface: #172438;
+  --ann-text: #f2f6fc;
+  --ann-muted: #b8c7da;
+  --ann-border: #344860;
+  --ann-tint: #2a3443;
 }
 
 .announcements-header {
@@ -17,7 +32,7 @@
   gap: 8px;
   border: none;
   background: transparent;
-  color: #69758A;
+  color: var(--ann-muted);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -48,12 +63,12 @@
 .announcements-heading h1 {
   font-size: 30px;
   margin: 0 0 5px;
-  color: #101D36;
+  color: var(--ann-text);
 }
 
 .announcements-heading p {
   margin: 0;
-  color: #69758A;
+  color: var(--ann-muted);
   font-size: 14px;
 }
 
@@ -75,7 +90,7 @@
 }
 
 .announcements-section-heading span {
-  color: #69758A;
+  color: var(--ann-muted);
   font-size: 12px;
 }
 
@@ -86,8 +101,8 @@
 
 .announcement-card,
 .announcement-detail-card {
-  background: #FFFFFF;
-  border: 1px solid #E8DCCF;
+  background: var(--ann-surface);
+  border: 1px solid var(--ann-border);
   border-radius: 15px;
   padding: 22px;
 }
@@ -111,7 +126,7 @@
   height: 45px;
   display: grid;
   place-items: center;
-  background: #FFF0DF;
+  background: var(--ann-tint);
   color: #F28C28;
   border-radius: 12px;
 }
@@ -130,7 +145,7 @@
 
 .announcement-category {
   display: inline-block;
-  background: #FFF0DF;
+  background: var(--ann-tint);
   color: #D87517;
   padding: 5px 10px;
   border-radius: 20px;
@@ -142,20 +157,20 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #69758A;
+  color: var(--ann-muted);
   font-size: 11px;
 }
 
 .announcement-card h3,
 .announcement-detail-card h2 {
   margin: 0 0 9px;
-  color: #101D36;
+  color: var(--ann-text);
 }
 
 .announcement-card p,
 .announcement-detail-card > p {
   margin: 0 0 13px;
-  color: #69758A;
+  color: var(--ann-muted);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -164,7 +179,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #8992A1;
+  color: var(--ann-muted);
   font-size: 12px;
 }
 
@@ -187,6 +202,36 @@
 .announcement-detail-card > p {
   margin-top: 22px;
   font-size: 15px;
+}
+
+.indipay-announcements-page .announcement-card {
+  color: var(--ann-text);
+}
+
+.indipay-announcements-page .announcement-category {
+  color: #a84e00;
+}
+
+.indipay-app-shell[data-theme="dark"] .indipay-announcements-page .announcement-category {
+  color: #ffc18a;
+}
+
+.announcements-support {
+  max-width: 1100px;
+  margin: 32px auto 0;
+  padding: 16px 20px;
+  border: 1px solid var(--ann-border);
+  border-radius: 15px;
+  background: var(--ann-surface);
+  color: var(--ann-text);
+}
+
+.announcements-support .published-admin-content { margin: 0; }
+.announcements-support summary { min-height: 44px; cursor: pointer; font-weight: 650; }
+.announcements-support .admin-record-form :is(input, select, textarea) {
+  background: var(--ann-surface);
+  color: var(--ann-text);
+  border-color: var(--ann-border);
 }
 
 @media (max-width: 600px) {

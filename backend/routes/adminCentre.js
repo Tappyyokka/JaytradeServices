@@ -256,6 +256,9 @@ router.put("/manage/:section/:id", route(async ({ user, params, body }) => {
         if (section === "customers") {
             if (typeof body.isActive !== "boolean") fail(422, "Choose an account status.");
             await tx.user.update({ where: { id, role: { in: ["CUSTOMER", "SELLER"] } }, data: { isActive: body.isActive } });
+            if (!body.isActive) {
+                await tx.authSession.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+            }
         } else if (section === "services") {
             const key = clean(body.name, 180).toLowerCase();
             if (!key || typeof body.available !== "boolean") fail(422, "Enter a catalogue service name and availability.");
@@ -273,6 +276,7 @@ router.put("/manage/:section/:id", route(async ({ user, params, body }) => {
         } else if (section === "admins") {
             if (id === user.id || !Object.hasOwn(adminRoles, body.adminRole)) fail(422, "Choose a role for a different account.");
             await tx.user.update({ where: { id, isActive: true }, data: { role: "ADMIN", adminRole: body.adminRole } });
+            await tx.authSession.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
         } else if (section === "merchants" && typeof body.merchantSuspended === "boolean") {
             await tx.marketplaceStore.update({ where: { userId: id }, data: { merchantSuspended: body.merchantSuspended } });
         } else if (section === "products" && body.active === false) {

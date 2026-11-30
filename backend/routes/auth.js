@@ -2,13 +2,16 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { randomInt } = require("crypto");
+const { randomInt, randomUUID } = require("crypto");
 const prisma = require("../src/config/prisma");
 const rateLimit = require("../src/rateLimit");
+const { issuePreauth, issueSessionToken } = require("../src/csrf");
 
 const router = express.Router();
 
 const COOKIE_NAME = "indipay_token";
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getCookieOptions() {
   const isProduction = process.env.NODE_ENV === "production";
@@ -17,12 +20,12 @@ function getCookieOptions() {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: SESSION_TTL_MS,
     path: "/",
   };
 }
 
-function createToken(user) {
+function createToken(user, sessionId) {
     if (!process.env.JWT_SECRET) {
         throw new Error("JWT_SECRET is not configured.");
     }
@@ -30,12 +33,41 @@ function createToken(user) {
     return jwt.sign(
         {
             userId: user.id,
-            role: user.role,
+            sid: sessionId,
         },
         process.env.JWT_SECRET,
-        { expiresIn: "7d" }
+        { expiresIn: "7d", algorithm: "HS256" }
     );
 }
+
+async function issueSession(user, db = prisma) {
+    const session = await db.authSession.create({
+        data: { id: randomUUID(), userId: user.id, expiresAt: new Date(Date.now() + SESSION_TTL_MS) },
+    });
+    return createToken(user, session.id);
+}
+
+function verifiedClaims(token) {
+    const claims = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    if (typeof claims?.userId !== "string" || !claims.userId ||
+        typeof claims.sid !== "string" || !SESSION_ID_PATTERN.test(claims.sid) ||
+        !Number.isInteger(claims.iat) || !Number.isInteger(claims.exp)) {
+        throw new Error("Invalid session claims");
+    }
+    return claims;
+}
+
+router.get("/csrf", authenticateCustomer, (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const token = req.cookies?.[COOKIE_NAME];
+    const claims = verifiedClaims(token);
+    return res.json({ csrfToken: issueSessionToken(claims.sid) });
+});
+
+router.get("/csrf-preauth", (_req, res) => {
+    res.set("Cache-Control", "no-store");
+    return res.json({ csrfToken: issuePreauth() });
+});
 
 function generateAccountId() {
     return String(randomInt(100000000000, 1000000000000));
@@ -124,23 +156,26 @@ if (referralCode && referralCode.trim()) {
 
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        let user = null;
+        let registered = null;
 
         for (let attempt = 0; attempt < 5; attempt++) {
             const accountId = generateAccountId();
 
             try {
-                user = await prisma.user.create({
-                    data: {
-                        accountId,
-                        name: cleanName,
-                        email: cleanEmail,
-                        phone: cleanMobile,
-                        password: hashedPassword,
-                        role: "CUSTOMER",
-                        referralCode: `IND${accountId}`,
-                        referredById: referrer?.id || null,
-                    },
+                registered = await prisma.$transaction(async (tx) => {
+                    const user = await tx.user.create({
+                        data: {
+                            accountId,
+                            name: cleanName,
+                            email: cleanEmail,
+                            phone: cleanMobile,
+                            password: hashedPassword,
+                            role: "CUSTOMER",
+                            referralCode: `IND${accountId}`,
+                            referredById: referrer?.id || null,
+                        },
+                    });
+                    return { user, token: await issueSession(user, tx) };
                 });
 
                 break;
@@ -163,14 +198,14 @@ if (referralCode && referralCode.trim()) {
             }
         }
 
-        if (!user) {
+        if (!registered) {
             return res.status(500).json({
                 success: false,
                 message: "Could not generate an account ID. Please try again.",
             });
         }
 
-        const token = createToken(user);
+        const { user, token } = registered;
 
         res.cookie(COOKIE_NAME, token, getCookieOptions());
 
@@ -212,7 +247,8 @@ router.post("/login",
     rateLimit({
         limit: 15,
         windowMs: 15 * 60 * 1000,
-        key: (req) => loginIdentifier(req.body) || null,
+        // Combine account and trusted client identity to reduce targeted lockout abuse.
+        key: (req) => `${loginIdentifier(req.body)}:${req.ip}` || null,
     }),
     async (req, res) => {
     try {
@@ -253,7 +289,7 @@ router.post("/login",
             });
         }
 
-        const token = createToken(user);
+        const token = await issueSession(user);
 
         const cookieOptions = getCookieOptions();
         if (remember === false) delete cookieOptions.maxAge;
@@ -296,8 +332,7 @@ async function authenticateCustomer(req, res, next) {
 
     let decoded;
     try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
-        if (typeof decoded?.userId !== "string" || !decoded.userId) throw new Error("Invalid session");
+        decoded = verifiedClaims(token);
     } catch {
         return res.status(401).json({
             success: false,
@@ -305,10 +340,15 @@ async function authenticateCustomer(req, res, next) {
         });
     }
     try {
-        const user = await prisma.user.findUnique({
-            where: { id: decoded.userId },
-            select: { id: true, isActive: true, role: true, adminRole: true },
-        });
+        const [session, user] = await prisma.$transaction([
+            prisma.authSession.findUnique({ where: { id: decoded.sid },
+                select: { userId: true, expiresAt: true, revokedAt: true } }),
+            prisma.user.findUnique({ where: { id: decoded.userId },
+                select: { id: true, isActive: true, role: true, adminRole: true } }),
+        ]);
+        if (!session || session.userId !== decoded.userId || session.revokedAt || session.expiresAt <= new Date()) {
+            return res.status(401).json({ success: false, message: "Your session has expired. Please log in again." });
+        }
         if (!user?.isActive) return res.status(401).json({ success: false, message: "Account not found or inactive." });
         req.user = { id: user.id, role: user.role, adminRole: user.adminRole };
         next();
@@ -428,7 +468,23 @@ router.get("/referrals", authenticateCustomer, async (req, res) => {
 
 
 // LOGOUT CUSTOMER
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
+    const token = req.cookies?.[COOKIE_NAME];
+    if (token) {
+        let claims;
+        try { claims = verifiedClaims(token); } catch { /* Expired and legacy tokens cannot authenticate. */ }
+        if (claims) {
+            try {
+                await prisma.authSession.updateMany({
+                    where: { id: claims.sid, userId: claims.userId, revokedAt: null },
+                    data: { revokedAt: new Date() },
+                });
+            } catch (error) {
+                console.error("Logout revocation failed:", error.code || error.name);
+                return res.status(503).json({ success: false, message: "Could not complete logout. Please try again." });
+            }
+        }
+    }
     res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

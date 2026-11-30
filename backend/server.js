@@ -11,9 +11,14 @@ const authRoutes = require("./routes/auth");
 const authenticateCustomer = authRoutes.authenticateCustomer;
 const chatbotRoutes = require("./routes/chatbot");
 const { requireAdminArea, canAdmin } = require("./src/adminAccess");
+const { protectMutation } = require("./src/csrf");
 const requireAdmin = requireAdminArea("applications");
 
 const app = express();
+// Express defaults to trusting no proxy headers. Enable only explicitly configured
+// proxy addresses/CIDRs; never set this to `true` or a hop count without deployment review.
+const trustedProxies = (process.env.TRUSTED_PROXY_CIDRS || "").split(",").map((value) => value.trim()).filter(Boolean);
+app.set("trust proxy", trustedProxies);
 const allowedOrigins = new Set([
     "http://localhost:5173",
     process.env.FRONTEND_URL?.trim().replace(/\/+$/, ""),
@@ -22,20 +27,23 @@ const allowedOrigins = new Set([
 app.disable("x-powered-by");
 app.use(cors({
     origin: [...allowedOrigins],
-    credentials: true
+    credentials: true,
+    allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Indipay-Admin", "X-API-Key"],
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 }));
 
 app.use("/api", (req, res, next) => {
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
     const origin = req.get("Origin");
-    if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && origin && !allowedOrigins.has(origin)) {
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && origin && !allowedOrigins.has(origin.replace(/\/+$/, ""))) {
         return res.status(403).json({ success: false, message: "Request origin is not allowed." });
     }
     next();
 });
 
 app.use(cookieParser());
+app.use("/api", (req, res, next) => protectMutation(req, res, next, allowedOrigins));
 app.use("/api/admin-centre", express.json({ limit: "600kb" }), require("./routes/adminCentre"));
 app.use("/api/marketplace", require("./routes/marketplace"));
 app.use("/api/registration-demo", express.json({ limit: "1150kb" }), require("./routes/registrationDemo"));

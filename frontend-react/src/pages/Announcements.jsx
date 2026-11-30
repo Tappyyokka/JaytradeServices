@@ -61,7 +61,6 @@ function Announcements({ onBack, customer, onOpenRegistrationActivity, onOpenSup
   return (
     <div className="indipay-announcements-page">
       <PublishedAdminContent channel="announcements" />
-      {customer && <SupportRequestForm />}
       <div className="announcements-header">
         <button type="button" onClick={onBack} className="announcements-back">
           <ArrowLeft size={18} />
@@ -173,6 +172,7 @@ function Announcements({ onBack, customer, onOpenRegistrationActivity, onOpenSup
           </>
         )}
       </main>
+      {customer && <section className="announcements-support" aria-label="Support"><SupportRequestForm /></section>}
     </div>
   );
 }

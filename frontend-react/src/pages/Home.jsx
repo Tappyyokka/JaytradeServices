@@ -209,10 +209,27 @@ const homePromotionalBanners = [
     theme: "business",
     action: "onOpenBusinessDevelopment",
   },
+  {
+    id: "superstore",
+    type: "advertisement",
+    title: "Indipay Super Store",
+    image: `${import.meta.env.BASE_URL}images/banners/superstore.webp`,
+    theme: "superstore",
+    action: "onOpenMarketplace",
+  },
+  {
+    id: "jaytrade-jobs",
+    type: "advertisement",
+    title: "Jay Trade Jobs",
+    image: `${import.meta.env.BASE_URL}images/banners/jaytrade-jobs.webp`,
+    theme: "jobs",
+    action: "onOpenJaytradeJobs",
+  },
 ];
 
 function HomePromotionalCarousel({ actions }) {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [slideDirection, setSlideDirection] = useState("next");
   const [paused, setPaused] = useState(false);
 
   const totalSlides = homePromotionalBanners.length;
@@ -227,6 +244,7 @@ function HomePromotionalCarousel({ actions }) {
     if (reduceMotion) return;
 
     const timer = setInterval(() => {
+      setSlideDirection("next");
       setActiveSlide((current) =>
         (current + 1) % totalSlides
       );
@@ -236,15 +254,23 @@ function HomePromotionalCarousel({ actions }) {
   }, [paused, totalSlides, activeSlide]);
 
   function nextSlide() {
+    setSlideDirection("next");
     setActiveSlide((current) =>
       (current + 1) % totalSlides
     );
   }
 
   function previousSlide() {
+    setSlideDirection("previous");
     setActiveSlide((current) =>
       (current - 1 + totalSlides) % totalSlides
     );
+  }
+
+  function selectSlide(index) {
+    if (index === activeSlide) return;
+    setSlideDirection(index > activeSlide ? "next" : "previous");
+    setActiveSlide(index);
   }
 
   const banner = homePromotionalBanners[activeSlide];
@@ -265,49 +291,105 @@ function HomePromotionalCarousel({ actions }) {
     >
       <div className="home-promo-carousel-container">
 
-        <div
-          key={banner.id}
-          className={`home-promo-slide ${banner.theme}`}
-        >
-          <div className="home-promo-content">
+        {banner.type === "advertisement" ? (
 
-            <span className="home-promo-eyebrow">
-              {banner.label}
-            </span>
+          <button
+            key={banner.id}
+            type="button"
+            className={`home-promo-slide home-promo-ad ${banner.theme} slide-${slideDirection}`}
+            aria-label={`Explore ${banner.title}`}
+            onClick={() => actions[banner.action]?.()}
+          >
+            {banner.image ? (
+              <img
+                className="home-promo-ad-image"
+                src={banner.image}
+                alt={`${banner.title} advertisement`}
+                draggable={false}
+              />
+            ) : (
+              <div className="home-promo-ad-placeholder">
+                <span>ADVERTISEMENT</span>
+                <strong>{banner.title}</strong>
+                <small>Banner image placeholder</small>
+              </div>
+            )}
+          </button>
 
-            <h2>{banner.title}</h2>
-
-            <p>{banner.description}</p>
-
-            <button
-              type="button"
-              className="home-promo-action"
-              onClick={() => actions[banner.action]?.()}
-            >
-              {banner.button}
-              <ArrowRight size={16} />
-            </button>
-
-          </div>
+        ) : (
 
           <div
-            className="home-promo-illustration"
-            aria-hidden="true"
+            key={banner.id}
+            className={`home-promo-slide ${banner.theme} slide-${slideDirection}`}
           >
-            <div className="home-promo-icon-circle">
-              <BannerIcon size={58} strokeWidth={1.6} />
+            <div className="home-promo-content">
+
+              <span className="home-promo-eyebrow">
+                {banner.label}
+              </span>
+
+              <h2>{banner.title}</h2>
+
+              <p>{banner.description}</p>
+
+              <button
+                type="button"
+                className="home-promo-action"
+                onClick={() => actions[banner.action]?.()}
+              >
+                {banner.button}
+                <ArrowRight size={16} />
+              </button>
+
+            </div>
+
+            <div
+              className="home-promo-illustration"
+              aria-hidden="true"
+            >
+              <div className="home-promo-icon-circle">
+                <BannerIcon size={58} strokeWidth={1.6} />
+              </div>
             </div>
           </div>
-        </div>
 
+        )}
+
+      </div>
+
+      <div className="home-promo-controls" role="group" aria-label="Banner controls">
         <button
           type="button"
           className="home-promo-arrow previous"
           aria-label="Previous banner"
           onClick={previousSlide}
         >
-          <ChevronLeft size={20} />
+          <ChevronLeft size={19} />
         </button>
+
+        <div
+          className="home-promo-dots"
+          role="group"
+          aria-label="Choose a banner"
+        >
+          <span
+            className="home-promo-dot-indicator"
+            style={{ transform: `translate3d(${activeSlide * 29}px, -50%, 0)` }}
+            aria-hidden="true"
+          />
+          {homePromotionalBanners.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`home-promo-dot ${
+                activeSlide === index ? "active" : ""
+              }`}
+              aria-label={`Show banner ${index + 1}`}
+              aria-pressed={activeSlide === index}
+              onClick={() => selectSlide(index)}
+            />
+          ))}
+        </div>
 
         <button
           type="button"
@@ -315,24 +397,8 @@ function HomePromotionalCarousel({ actions }) {
           aria-label="Next banner"
           onClick={nextSlide}
         >
-          <ChevronRight size={20} />
+          <ChevronRight size={19} />
         </button>
-
-      </div>
-
-      <div className="home-promo-dots">
-        {homePromotionalBanners.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`home-promo-dot ${
-              activeSlide === index ? "active" : ""
-            }`}
-            aria-label={`Show banner ${index + 1}`}
-            aria-pressed={activeSlide === index}
-            onClick={() => setActiveSlide(index)}
-          />
-        ))}
       </div>
 
     </section>
@@ -357,6 +423,7 @@ function Home({
   onSelectService,
   onSelectLegalService,
   onOpenJobs,
+  onOpenJaytradeJobs,
   onOpenTimes,
   darkMode,
   setDarkMode,
@@ -384,10 +451,22 @@ function Home({
   }
 
   const actions = {
-    onOpenServices, onSelectService, onSelectLegalService, onOpenJobs, onOpenTimes,
-    onOpenBusinessDevelopment, onAddMoney, onOpenWallet, onOpenWalletHistory, onOpenRewards,
-    onOpenApplicationStatus, onOpenRefer, onOpenAnnouncements,
-  };
+  onOpenServices,
+  onSelectService,
+  onSelectLegalService,
+  onOpenJobs,
+  onOpenJaytradeJobs,
+  onOpenMarketplace,
+  onOpenTimes,
+  onOpenBusinessDevelopment,
+  onAddMoney,
+  onOpenWallet,
+  onOpenWalletHistory,
+  onOpenRewards,
+  onOpenApplicationStatus,
+  onOpenRefer,
+  onOpenAnnouncements,
+};
 
   return (
     <div
@@ -475,6 +554,17 @@ function Home({
   onOpenMarketplace();
 }}>
   <ShoppingBag size={18} aria-hidden="true" /> Superstore
+</button>
+
+<button
+  type="button"
+  onClick={() => {
+    setMenuOpen(false);
+    onOpenJaytradeJobs?.();
+  }}
+>
+  <BriefcaseBusiness size={18} aria-hidden="true" />
+  JayTrade Jobs
 </button>
 
 <button onClick={() => {
