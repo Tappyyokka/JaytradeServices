@@ -121,7 +121,7 @@ async function inspectFixtures(db, settings) {
     const dependencies = await dependencyConflicts(settings, C.sellers.map(s => s.id));
     conflicts.push(...dependencies);
     const { revision } = await inspect(settings);
-    if (["20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation"].includes(revision)) {
+    if (["20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation", "20261209100000_merchant_store_branding"].includes(revision)) {
         const count = await db.resaleShoppingState.count({ where: { listingId: { in: C.products.map(p => p.id) } } });
         if (count) conflicts.push(`Demo listings have ${count} customer shopping-state reference(s); cleanup refused.`);
     }
@@ -156,7 +156,7 @@ async function main() {
     if (process.env.NODE_ENV === "production" || process.env.RENDER || process.env.VERCEL || process.env.FLY_APP_NAME) throw new Error("Production/cloud runtime refused.");
     const settings = guardedEnvironment();
     const before = await inspect(settings);
-    if (!["20261208140000_resale_listing_foundation", "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation"].includes(before.revision)) throw new Error("The S6 migration is not current.");
+    if (!["20261208140000_resale_listing_foundation", "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation", "20261209100000_merchant_store_branding"].includes(before.revision)) throw new Error("The S6 migration is not current.");
     const prisma = require("../src/config/prisma");
     try {
         await assertPrismaIdentity(prisma, settings);

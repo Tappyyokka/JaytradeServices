@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { parse } = require("dotenv");
-const { inspect, target, prisma, SHOPPING, MERCHANT } = require("./run_s6_migration_guarded");
+const { inspect, target, prisma, SHOPPING, MERCHANT, BRANDING } = require("./run_s6_migration_guarded");
 async function main() {
     const args = process.argv.slice(2);
     if (new Set(args).size !== args.length || args.some(a => !["--normal-local", "--isolated", "--apply"].includes(a)) || args.includes("--normal-local") === args.includes("--isolated")) throw new Error("Specify exactly one target: --normal-local or --isolated; optionally --apply.");
@@ -18,7 +18,7 @@ async function main() {
     const before = await inspect(settings);
     if (fs.existsSync(path.join(__dirname, "..", "prisma", "migrations", MERCHANT))) {
         if (args.includes("--apply")) throw new Error("Use run_s6_3_migration_guarded.js for the current migration chain.");
-        if (before.revision === MERCHANT) { console.log("Read-only: S6.2 already applied; S6.3 also applied."); return; }
+        if ([MERCHANT, BRANDING].includes(before.revision)) { console.log("Read-only: S6.2 already applied; S6.3 also applied."); return; }
     }
     if (!["20261208140000_resale_listing_foundation", SHOPPING].includes(before.revision)) throw new Error("S6 prerequisite missing.");
     if (!args.includes("--apply")) { console.log(before.revision === SHOPPING ? "Read-only: already applied." : "Read-only: pending " + SHOPPING); return; }

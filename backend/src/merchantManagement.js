@@ -1,6 +1,7 @@
 "use strict";
 const fail = require("./fail");
 const { audit } = require("./adminAccess");
+const { managed } = require("./merchantProductDrafts");
 const fields = ["username", "name", "description", "businessName", "contactEmail", "contactPhone", "version"];
 function exact(body, keys) {
     if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).length !== keys.length || keys.some(k => !Object.hasOwn(body,k))) fail(422,"Invalid merchant fields.");
@@ -34,11 +35,13 @@ async function submit(tx,userId,input) {
     if ((existing?.version ?? 0)!==expected) fail(409,"Registration changed. Refresh and retry.");
     if (existing && !["APPROVED","REJECTED"].includes(existing.status)) fail(409,"Registration cannot be edited in its current state.");
     // Existing legacy merchants are not migrated or changed by this workflow.
-    if (await tx.marketplaceStore.findUnique({where:{userId},select:{userId:true}})) fail(409,"An existing legacy store requires separate review.");
+    const store = await tx.marketplaceStore.findUnique({where:{userId}});
+    if (store && (!existing || !managed(store))) fail(409,"An existing legacy store requires separate review.");
     if (await tx.marketplaceStore.findFirst({where:{username:{equals:data.username,mode:"insensitive"}},select:{userId:true}})) fail(409,"Store username unavailable.");
     if (existing) {
-        const changed=await tx.merchantRegistration.updateMany({where:{userId,version:expected,status:existing.status},data:{...data,status:"PENDING",reviewReason:null,version:{increment:1}}});
+        const changed=await tx.merchantRegistration.updateMany({where:{userId,version:expected,status:existing.status},data:{...data,status:existing.status === "APPROVED" ? "APPROVED" : "PENDING",reviewReason:existing.status === "APPROVED" ? existing.reviewReason : null,version:{increment:1}}});
         if(changed.count!==1) fail(409,"Registration changed. Refresh and retry.");
+        if(store) await tx.marketplaceStore.update({where:{userId},data:{name:data.name,description:data.description}});
         return tx.merchantRegistration.findUnique({where:{userId}});
     }
     return tx.merchantRegistration.create({data:{...data,userId}});

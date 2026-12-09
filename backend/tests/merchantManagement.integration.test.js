@@ -1,11 +1,11 @@
 "use strict";
-// Run only on the explicitly authorized isolated 36-migration database.
+// Run only on the explicitly authorized isolated 37-migration database.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomUUID, randomBytes, createHmac } = require("node:crypto");
 const { target, inspect } = require("./run_s6_migration_guarded");
 const ORIGIN = "http://localhost:5173";
-const REVISION = "20261208180000_merchant_registration_foundation";
+const REVISION = "20261209100000_merchant_store_branding";
 const PHOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOUcMtkYGBgYmBgYGBgAAAJLQDLcyddEwAAAABJRU5ErkJggg==";
 
 test("S6.3 guarded isolated merchant registration HTTP integration", { timeout: 90000 }, async () => {
@@ -16,7 +16,7 @@ test("S6.3 guarded isolated merchant registration HTTP integration", { timeout: 
     const secret = randomBytes(32).toString("hex");
     // No financial workers, outbound financial exercise, or legacy wallet mutation is enabled.
     Object.assign(process.env, {
-        DATABASE_URL: settings.connectionString, NODE_ENV: "development", RESALE_LOCAL_ENABLED: "1", SHOPPING_STATE_LOCAL_ENABLED: "0", MERCHANT_MANAGEMENT_LOCAL_ENABLED: "1",
+        DATABASE_URL: settings.connectionString, NODE_ENV: "development", RESALE_LOCAL_ENABLED: "1", SHOPPING_STATE_LOCAL_ENABLED: "1", MERCHANT_MANAGEMENT_LOCAL_ENABLED: "1",
         JWT_SECRET: secret, RATE_LIMIT_HASH_SECRET: secret, INDIPAY_REGISTRATION_DEMO_ISOLATION: settings.token,
         INDIPAY_REGISTRATION_DEMO: "0", INDIPAY_DURABLE_DELIVERY: "0", MANUAL_FINANCIAL_TEST_MODE: "0",
         INDIPAY_REGISTRATION_CONFIRMATION_WORKER_ENABLED: "0", INDIPAY_REGISTRATION_PAYMENT_RECOVERY_ENABLED: "0",
@@ -85,7 +85,69 @@ test("S6.3 guarded isolated merchant registration HTTP integration", { timeout: 
         row=await put(path,admin,review(4,"SUSPENDED"));assert.equal(row.status,"SUSPENDED");
         await put("/mine",buyer,{...input,version:5},409);
         row=await put(path,admin,review(5,"APPROVED"));assert.equal(row.status,"APPROVED");
-        row=await put("/mine",buyer,{...input,name:"Edited synthetic store",version:6});assert.equal(row.status,"PENDING");
+        row=await put("/mine",buyer,{...input,name:"Edited synthetic store",version:6});assert.equal(row.status,"APPROVED");assert.equal(row.version,7);assert.equal(row.name,"Edited synthetic store");assert.equal((await call("/mine",buyer)).data.registration.status,"APPROVED");await put("/mine",buyer,{...input,version:6},409);
+        const productId=randomUUID(), productPath=`/mine/products/${productId}`;
+        const draft={name:"Synthetic draft",description:"Private test product",category:"Electronics",price:499,original:599,stock:3,images:[PHOTO],version:null};
+        assert.equal((await call("/mine/products",other)).status,403);
+        assert.equal((await call(productPath,buyer,"PUT",draft,false)).status,403);
+        assert.equal((await call(productPath,buyer,"PUT",{...draft,sellerId:other.id})).status,422);
+        assert.equal((await call(productPath,buyer,"PUT",{...draft,images:["data:image/svg+xml;base64,AAAA"]})).status,422);
+        const created=await call(productPath,buyer,"PUT",draft);assert.equal(created.status,200,JSON.stringify(created.data));
+        const first=created.data.product;assert.equal(first.status,"DRAFT");assert.equal(first.active,false);
+        assert.equal((await call(productPath,buyer,"PUT",draft)).data.product.id,productId);
+        assert.equal((await call("/mine/products",buyer)).data.products.length,1);
+        const store=await db.marketplaceStore.findUnique({where:{userId:buyer.id}});assert.equal(store.subscriptionStatus,"pending");assert.equal(store.subscriptionReference,null);assert.equal(store.plan,null);
+        assert.equal((await request("/api/marketplace/catalog")).data.products.some(p=>p.id===productId),false);
+        const edited=await call(productPath,buyer,"PUT",{...draft,stock:4,version:first.version});assert.equal(edited.status,200,JSON.stringify(edited.data));assert.equal(edited.data.product.stock,4);
+        assert.equal((await call(productPath,buyer,"PUT",{...draft,stock:5,version:first.version})).status,409);
+        const variant={id:randomUUID(),attributes:{Size:"M",Colour:"Navy"},price:499,original:599,stock:3,active:true};
+        const optionDraft={...draft,stock:0,variants:[variant],version:edited.data.product.version};
+        const withVariant=await call(productPath,buyer,"PUT",optionDraft);assert.equal(withVariant.status,200,JSON.stringify(withVariant.data));
+        assert.equal(withVariant.data.product.variants[0].id,variant.id);
+        assert.equal((await db.marketplaceVariant.findUnique({where:{id:variant.id}})).stock,3);
+        const changed=await call(productPath,buyer,"PUT",{...optionDraft,version:withVariant.data.product.version,variants:[{...variant,stock:5}]});assert.equal(changed.status,200,JSON.stringify(changed.data));
+        assert.equal(changed.data.product.variants[0].id,variant.id);
+        assert.equal((await call(productPath,buyer,"PUT",optionDraft)).status,409);
+        const publicationPath=productPath+"/publication", adminPath="/managed-products/"+productId;
+        assert.equal((await call(publicationPath,other,"PUT",{version:changed.data.product.version,published:true})).status,403);
+        assert.equal((await call(publicationPath,buyer,"PUT",{version:changed.data.product.version,published:true},false)).status,403);
+        const published=await call(publicationPath,buyer,"PUT",{version:changed.data.product.version,published:true});assert.equal(published.status,200,JSON.stringify(published.data));assert.equal(published.data.product.status,"PUBLISHED");
+        assert.equal((await call(publicationPath,buyer,"PUT",{version:changed.data.product.version,published:false})).status,409);
+        const catalogue=await request("/api/marketplace/catalog");assert.equal(catalogue.status,200,JSON.stringify(catalogue.data));
+        const listed=catalogue.data.products.find(p=>p.id===productId);assert(listed);assert.equal(listed.variants[0].stock,5);assert.equal(listed.hasVariants,true);
+        const storeView=catalogue.data.stores.find(s=>s.userId===buyer.id);assert(storeView);assert.equal(storeView.username,input.username);assert(!Object.hasOwn(storeView,"contactEmail"));
+        const cartPath="/api/marketplace/shopping-state/superstore/cart", wishPath="/api/marketplace/shopping-state/superstore/wishlist";
+        const cartBody={productId,variantId:variant.id,quantity:1,expectedQuantity:0};
+        assert.equal((await request(cartPath,buyer,"PUT",cartBody)).status,404);
+        assert.equal((await request(cartPath,other,"PUT",{...cartBody,quantity:6})).status,409);
+        assert.equal((await request(cartPath,other,"PUT",cartBody)).status,200);
+        assert.equal((await request(wishPath,other,"PUT",{productId,value:true})).status,200);
+        const lists=await request("/api/marketplace/shopping-state",other);assert.equal(lists.status,200);assert(lists.data.superstore.cart.some(p=>p.productId===productId&&p.variantId===variant.id));assert(lists.data.superstore.savedProductIds.includes(productId));
+        assert.equal((await request(cartPath,other,"PUT",{...cartBody,quantity:0,expectedQuantity:1})).status,200);
+        assert.equal((await request(wishPath,other,"PUT",{productId,value:false})).status,200);
+        assert.equal((await call("/managed-products",buyer)).status,403);assert.equal((await call("/managed-products",finance)).status,403);
+        assert.equal((await call(adminPath,admin)).data.product.id,productId);
+        const adminEdited=await call(adminPath,admin,"PUT",{...optionDraft,name:"Edited by admin",version:published.data.product.version,remarks:"Synthetic moderation"});assert.equal(adminEdited.status,200,JSON.stringify(adminEdited.data));assert.equal(adminEdited.data.product.status,"PUBLISHED");
+        const unpublished=await call(publicationPath,buyer,"PUT",{version:adminEdited.data.product.version,published:false});assert.equal(unpublished.status,200);assert.equal(unpublished.data.product.status,"DRAFT");
+        assert.equal((await request("/api/marketplace/catalog")).data.products.some(p=>p.id===productId),false);
+        assert.equal((await request(cartPath,other,"PUT",cartBody)).status,404);
+        assert.equal((await call(adminPath+"/archive",admin,"PUT",{version:unpublished.data.product.version,remarks:"Synthetic removal"})).status,200);
+        assert.equal((await call(publicationPath,buyer,"PUT",{version:unpublished.data.product.version,published:true})).status,404);
+        assert.equal((await call("/mine/products",buyer)).data.products.length,0);
+        assert.equal((await call(productPath,buyer)).status,404);
+        row=await put("/mine",buyer,{...input,name:"Store with drafts",version:7});assert.equal(row.status,"APPROVED");assert.equal(row.version,8);
+        assert.equal((await db.marketplaceStore.findUnique({where:{userId:buyer.id}})).name,"Store with drafts");
+        const branding={version:8,logo:PHOTO,banner:PHOTO};
+        assert.equal((await call("/mine/branding",other)).status,403);
+        assert.equal((await call("/mine/branding",buyer,"PUT",branding,false)).status,403);
+        assert.equal((await call("/mine/branding",buyer,"PUT",{...branding,logo:"data:image/svg+xml;base64,AAAA"})).status,422);
+        assert.equal((await call("/mine/branding",buyer,"PUT",{...branding,userId:other.id})).status,422);
+        const saved=await call("/mine/branding",buyer,"PUT",branding);assert.equal(saved.status,200,JSON.stringify(saved.data));assert.equal(saved.data.version,9);
+        assert.deepEqual((await call("/mine/branding",buyer)).data,{...branding,version:9});
+        assert.equal((await call("/mine/branding",buyer,"PUT",branding)).status,409);
+        assert.equal((await call("/mine",buyer)).data.registration.status,"APPROVED");
+        assert.equal((await call("/mine/branding",buyer,"PUT",{version:9,logo:null,banner:null})).status,200);
+        assert.equal(await db.merchantStoreBranding.count({where:{userId:buyer.id}}),0);
         assert.equal(await db.adminAudit.count({where:{actorId:admin.id,target:buyer.id,action:{startsWith:"merchant.registration."}}}),4);
         process.env.MERCHANT_MANAGEMENT_LOCAL_ENABLED="0";assert.equal((await call("/mine",buyer)).status,503);process.env.MERCHANT_MANAGEMENT_LOCAL_ENABLED="1";
         process.env.NODE_ENV="production";try{assert.equal((await call("/mine",buyer)).status,503);}finally{process.env.NODE_ENV="development";}
@@ -99,9 +161,16 @@ test("S6.3 guarded isolated merchant registration HTTP integration", { timeout: 
             const owned=await db.user.findMany({where:{id:{in:ids}},select:{id:true,email:true}});
             assert(owned.every(u=>users.some(x=>x.id===u.id&&x.email===u.email)));
             const digest=(limit,identity)=>{const ns=createHmac("sha256",secret).update(`${limit}:60000`).digest("hex").slice(0,16);return createHmac("sha256",secret).update(`${ns}:${identity}`).digest("hex");};
-            const rateKeys=[...["127.0.0.1","::ffff:127.0.0.1"].map(ip=>digest(240,`merchant-management-ip:${ip}`)),...ids.map(id=>digest(30,`merchant-management-write:${id}`))];
+            const rateKeys=[...["127.0.0.1","::ffff:127.0.0.1"].map(ip=>digest(240,`merchant-management-ip:${ip}`)),...ids.map(id=>digest(30,`merchant-management-write:${id}`)),...["127.0.0.1","::ffff:127.0.0.1"].map(ip=>digest(240,`shopping-state-ip:${ip}`)),...ids.map(id=>digest(30,`shopping-state-write:${id}`))];
             await db.$transaction(async tx=>{
                 await tx.adminAudit.deleteMany({where:{actorId:{in:ids},target:{in:ids},action:{startsWith:"merchant.registration."}}});
+                // Only delete products belonging to the exact synthetic accounts in this run.
+                const fixtureProducts=await tx.marketplaceProduct.findMany({where:{sellerId:{in:ids}},select:{id:true}});
+                await tx.adminAudit.deleteMany({where:{actorId:{in:ids},target:{in:fixtureProducts.map(p=>p.id)},action:{in:["merchant.product.edit","merchant.product.archive"]}}});
+                await tx.marketplaceCartItem.deleteMany({where:{userId:{in:ids},productId:{in:fixtureProducts.map(p=>p.id)}}});
+                await tx.marketplaceProductState.deleteMany({where:{userId:{in:ids},productKey:{in:fixtureProducts.map(p=>p.id)}}});
+                await tx.marketplaceProduct.deleteMany({where:{sellerId:{in:ids}}});
+                await tx.marketplaceStore.deleteMany({where:{userId:{in:ids}}});
                 await tx.merchantRegistration.deleteMany({where:{userId:{in:ids}}});
                 await tx.authSession.deleteMany({where:{userId:{in:ids}}});
                 await tx.user.deleteMany({where:{id:{in:ids},email:{startsWith:`s6-${run}-`,endsWith:"@example.invalid"}}});

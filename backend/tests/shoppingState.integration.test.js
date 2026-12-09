@@ -1,22 +1,22 @@
 "use strict";
-// Run only on the explicitly authorized isolated 35-migration database.
+// Run only on the explicitly authorized isolated S6 database.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomUUID, randomBytes, createHmac } = require("node:crypto");
 const { target, inspect } = require("./run_s6_migration_guarded");
 const ORIGIN = "http://localhost:5173";
-const REVISION = "20261208160000_marketplace_shopping_state";
+const REVISION = "20261209100000_merchant_store_branding";
 const PHOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOUcMtkYGBgYmBgYGBgAAAJLQDLcyddEwAAAABJRU5ErkJggg==";
 
-test("S6.2 guarded isolated shopping-state HTTP integration", { timeout: 90000 }, async () => {
+test("S6.4D.1 guarded isolated merchant/customer shopping-state HTTP integration", { timeout: 90000 }, async () => {
     if (process.env.NODE_ENV === "production" || ["RENDER","VERCEL","FLY_APP_NAME","AWS_EXECUTION_ENV","K_SERVICE"].some(k => process.env[k]) || process.env.S6_ISOLATED_TEST_AUTHORIZED !== "1") throw new Error("Explicit isolated S6 test authorization is required.");
     const settings = target(false);
     const before = await inspect(settings);
-    assert([REVISION, "20261208180000_merchant_registration_foundation"].includes(before.revision));
+    assert.equal(before.revision, REVISION, "The isolated S6 schema must be at the verified 37-migration checkpoint.");
     const secret = randomBytes(32).toString("hex");
     // No financial workers, outbound financial exercise, or legacy wallet mutation is enabled.
     Object.assign(process.env, {
-        DATABASE_URL: settings.connectionString, NODE_ENV: "development", RESALE_LOCAL_ENABLED: "1", SHOPPING_STATE_LOCAL_ENABLED: "1",
+        DATABASE_URL: settings.connectionString, NODE_ENV: "development", RESALE_LOCAL_ENABLED: "1", SHOPPING_STATE_LOCAL_ENABLED: "1", MERCHANT_MANAGEMENT_LOCAL_ENABLED: "1",
         JWT_SECRET: secret, RATE_LIMIT_HASH_SECRET: secret, INDIPAY_REGISTRATION_DEMO_ISOLATION: settings.token,
         INDIPAY_REGISTRATION_DEMO: "0", INDIPAY_DURABLE_DELIVERY: "0", MANUAL_FINANCIAL_TEST_MODE: "0",
         INDIPAY_REGISTRATION_CONFIRMATION_WORKER_ENABLED: "0", INDIPAY_REGISTRATION_PAYMENT_RECOVERY_ENABLED: "0",
@@ -57,7 +57,7 @@ test("S6.2 guarded isolated shopping-state HTTP integration", { timeout: 90000 }
             const response = await fetch(base + path, { method, headers: { Origin: ORIGIN, ...(user ? { Cookie: user.cookie } : {}), ...(user && withCsrf ? { "X-CSRF-Token": user.csrf } : {}), "X-Indipay-Marketplace": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(12000) });
             return { status: response.status, data: await response.json() };
         }
-        const seller = await actor("seller"), buyer = await actor("buyer"), other = await actor("other"), admin = await actor("marketplace", "ADMIN", "MARKETPLACE"), merchant = await actor("merchant", "SELLER");
+        const seller = await actor("seller"), buyer = await actor("buyer"), other = await actor("other"), admin = await actor("marketplace", "ADMIN", "MARKETPLACE");
         const prefix = "/api/marketplace/shopping-state";
         const call = (suffix, ...args) => request(prefix + suffix, ...args);
         async function put(path, user, body, status = 200, csrf = true) {
@@ -67,21 +67,42 @@ test("S6.2 guarded isolated shopping-state HTTP integration", { timeout: 90000 }
         async function state(user) { const r = await call("", user); assert.equal(r.status, 200, JSON.stringify(r.data)); return r.data; }
         assert.equal((await call("")).status, 401);
         assert.equal((await call("", admin)).status, 403);
-        assert.equal((await call("", merchant)).status, 403);
-        storeIds.push(merchant.id);
-        await db.marketplaceStore.create({data:{userId:merchant.id,name:"Synthetic test store",description:"Isolated fixture",plan:"starter",subscriptionStatus:"active",subscriptionStart:new Date(Date.now()-60000),subscriptionEnd:new Date(Date.now()+3600000),subscriptionReference:`synthetic-${run}`,subscriptionProductLimit:10}});
-        const productId = randomUUID(), variantId = randomUUID(), inactiveId = randomUUID();
-        productIds.push(productId, inactiveId);
-        const fields = {sellerId:merchant.id,name:"Synthetic product",description:"Isolated fixture",category:"Electronics",price:100,original:100,stock:5,image:""};
-        await db.marketplaceProduct.create({data:{...fields,id:productId,variants:{create:{id:variantId,attributes:{color:"blue"},price:100,original:100,stock:5}}}});
-        await db.marketplaceProduct.create({data:{...fields,id:inactiveId,active:false}});
+        const merchant = await actor("merchant"), merchantPeer = await actor("merchant-peer"), suspendedMerchant = await actor("merchant-suspended");
+        async function approvedMerchant(actor, suffix, suspended = false) {
+            storeIds.push(actor.id);
+            await db.merchantRegistration.create({data:{userId:actor.id,username:`s6${run.slice(0,8)}${suffix}`,name:`Synthetic ${suffix}`,description:"Isolated approved merchant fixture",businessName:`Synthetic ${suffix} business`,contactEmail:`s6-${run}-${suffix}@example.invalid`,contactPhone:"9876543210",status:"APPROVED"}});
+            await db.marketplaceStore.create({data:{userId:actor.id,name:`Synthetic ${suffix} store`,description:"Isolated fixture",profile:{indipayApprovedMerchantDraftStoreV1:true},subscriptionStatus:"pending",merchantSuspended:suspended}});
+        }
+        await approvedMerchant(merchant,"merchant-a");
+        await approvedMerchant(merchantPeer,"merchant-b");
+        await approvedMerchant(suspendedMerchant,"merchant-suspended",true);
+        assert.equal((await call("", merchant)).status, 200, "An approved merchant remains a regular customer for shopping state.");
+        const productId = randomUUID(), ownProductId = randomUUID(), variantId = randomUUID(), inactiveId = randomUUID(), archivedId = randomUUID(), suspendedProductId = randomUUID();
+        productIds.push(productId, ownProductId, inactiveId, archivedId, suspendedProductId);
+        const fields = sellerId => ({sellerId,name:"Synthetic product",description:"Isolated fixture",category:"Electronics",price:100,original:100,stock:5,image:""});
+        await db.marketplaceProduct.create({data:{...fields(merchantPeer.id),id:productId,variants:{create:{id:variantId,attributes:{color:"blue"},price:100,original:100,stock:5}}}});
+        await db.marketplaceProduct.create({data:{...fields(merchant.id),id:ownProductId,name:"Own synthetic product"}});
+        await db.marketplaceProduct.create({data:{...fields(merchantPeer.id),id:inactiveId,active:false}});
+        await db.marketplaceProduct.create({data:{...fields(merchantPeer.id),id:archivedId,deletedAt:new Date()}});
+        await db.marketplaceProduct.create({data:{...fields(suspendedMerchant.id),id:suspendedProductId}});
         const cart = (quantity, expectedQuantity, variant = variantId, product = productId) => ({productId:product,variantId:variant,quantity,expectedQuantity});
-        const wishlist = value => ({productId,value});
+        const wishlist = (value, id = productId) => ({productId:id,value});
         await put("/superstore/cart",buyer,cart(1,0),403,false);
         await put("/superstore/cart",buyer,{...cart(1,0),userId:other.id},422);
         await put("/superstore/cart",buyer,cart(1,0,null),409);
         await put("/superstore/cart",buyer,cart(6,0),409);
         await put("/superstore/cart",buyer,cart(1,0,null,inactiveId),404);
+        await put("/superstore/cart",buyer,cart(1,0,null,archivedId),404);
+        await put("/superstore/cart",buyer,cart(1,0,null,suspendedProductId),404);
+        await put("/superstore/wishlist",buyer,wishlist(true,suspendedProductId),404);
+        await put("/superstore/wishlist",merchant,wishlist(true,ownProductId));
+        const selfPurchase = await call("/superstore/cart",merchant,"PUT",cart(1,0,null,ownProductId));
+        assert.equal(selfPurchase.status,403);
+        assert.equal(selfPurchase.data.code,"SELF_PURCHASE_RESTRICTED");
+        assert.match(selfPurchase.data.message,/cannot add it to your cart/i);
+        assert.deepEqual((await state(merchant)).superstore.savedProductIds,[ownProductId]);
+        await put("/superstore/cart",merchant,cart(1,0));
+        await put("/superstore/wishlist",merchant,wishlist(true));
         await put("/superstore/cart",buyer,cart(1,0));
         await put("/superstore/cart",buyer,cart(1,0));
         assert.deepEqual((await state(buyer)).superstore.cart,[{productId,variantId,quantity:1}]);
@@ -154,6 +175,7 @@ test("S6.2 guarded isolated shopping-state HTTP integration", { timeout: 90000 }
                 await tx.marketplaceVariant.deleteMany({where:{productId:{in:productIds}}});
                 await tx.marketplaceProduct.deleteMany({where:{id:{in:productIds},sellerId:{in:storeIds}}});
                 await tx.marketplaceStore.deleteMany({where:{userId:{in:storeIds}}});
+                await tx.merchantRegistration.deleteMany({where:{userId:{in:storeIds}}});
                 await tx.resaleModerationEvent.deleteMany({ where: { listingId: { in: ownedIds }, actorId: { in: ids } } });
                 await tx.resaleListingImage.deleteMany({ where: { listingId: { in: ownedIds } } });
                 await tx.resaleListing.deleteMany({ where: { id: { in: ownedIds }, sellerId: { in: ids } } });

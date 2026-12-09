@@ -926,6 +926,7 @@ model ResaleShoppingState {
 
 // Local-only, non-financial merchant approval. Never confers a paid subscription.
 model MerchantRegistration {
+  branding MerchantStoreBranding?
   userId String @id
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   username String @unique
@@ -940,4 +941,11 @@ model MerchantRegistration {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([status, userId])
+}
+
+model MerchantStoreBranding {
+  userId String @id
+  registration MerchantRegistration @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  logo String?
+  banner String?
 }

@@ -12,7 +12,7 @@ test("S6 guarded isolated listing lifecycle and authorization", { timeout: 90000
     if (process.env.NODE_ENV === "production" || process.env.RENDER || process.env.S6_ISOLATED_TEST_AUTHORIZED !== "1") throw new Error("Explicit isolated S6 test authorization is required.");
     const settings = target(false);
     const before = await inspect(settings);
-    assert([REVISION, "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation"].includes(before.revision));
+    assert([REVISION, "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation", "20261209100000_merchant_store_branding"].includes(before.revision));
     const secret = randomBytes(32).toString("hex");
     // No financial workers, outbound financial exercise, or legacy wallet mutation is enabled.
     Object.assign(process.env, {

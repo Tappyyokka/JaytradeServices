@@ -14,6 +14,7 @@ router.use((req, res, next) => {
     next();
 });
 router.use(localEnvironment(db));
+router.use(require("../src/merchantCatalogue").guard(db));
 router.use(rateLimit({ limit: 240, windowMs: 60000, key: req => `shopping-state-ip:${req.ip}` }));
 router.use(authenticateCustomer);
 router.use((req, res, next) => {
@@ -32,7 +33,9 @@ function handle(fn) { return async (req, res) => {
     catch (error) {
         const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500 ? error.status : ["P2002","P2034"].includes(error.code) ? 409 : 500;
         if (status === 500) console.error("Shopping-state request failed:", error.code || error.name);
-        res.status(status).json({ message: status === 500 ? "Shopping state temporarily unavailable." : status === 409 && !error.status ? "Shopping state changed. Refresh and retry." : error.message });
+        const message = status === 500 ? "Shopping state temporarily unavailable." : status === 409 && !error.status ? "Shopping state changed. Refresh and retry." : error.message;
+        const code = status < 500 && /^[A-Z][A-Z0-9_]{2,47}$/.test(error.code || "") ? error.code : undefined;
+        res.status(status).json({ message, ...(code ? { code } : {}) });
     }
 }; }
 const transaction = fn => db.$transaction(fn, { isolationLevel: "Serializable", timeout: 15000 });

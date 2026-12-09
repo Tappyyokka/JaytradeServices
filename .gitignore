@@ -28,3 +28,12 @@ Thumbs.db
 # Editor settings
 .vscode/
 .idea/
+# S6 development backups
+.s6-source-backup-*/
+.s6_*_backup_*/
+tmp-ack.pdf
+
+# S6 development backups
+.s6-source-backup-*/
+.s6_*_backup_*/
+tmp-ack.pdf

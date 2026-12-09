@@ -1,24 +1,24 @@
 "use strict";
 const fail = require("./fail");
-const { publishedStore } = require("./merchantSubscription");
+const { catalogueStoreWhere } = require("./merchantCatalogue");
 const MAX_CART = 100, MAX_SAVED = 250, MAX_RESALE = 250;
 
 function strict(body, keys) {
     if (!body || typeof body !== "object" || Array.isArray(body) ||
         Object.keys(body).length !== keys.length || keys.some(k => !Object.hasOwn(body,k))) {
-        fail(422, "Invalid shopping-state fields.");
+        reject(422, "INVALID_SHOPPING_STATE_INPUT", "Invalid shopping-state fields.");
     }
 }
 function id(value) {
-    if (typeof value !== "string" || !value || value.length > 140 || value.trim() !== value || /[\x00-\x1f\x7f]/.test(value)) fail(422, "Invalid product identifier.");
+    if (typeof value !== "string" || !value || value.length > 140 || value.trim() !== value || /[\x00-\x1f\x7f]/.test(value)) reject(422, "INVALID_SHOPPING_STATE_INPUT", "Invalid product identifier.");
     return value;
 }
 function quantity(value) {
-    if (!Number.isSafeInteger(value) || value < 0 || value > 100) fail(422, "Quantity must be a whole number from 0 to 100.");
+    if (!Number.isSafeInteger(value) || value < 0 || value > 100) reject(422, "INVALID_QUANTITY", "Quantity must be a whole number from 0 to 100.");
     return value;
 }
 function flag(value) {
-    if (typeof value !== "boolean") fail(422, "Invalid shopping preference.");
+    if (typeof value !== "boolean") reject(422, "INVALID_SHOPPING_STATE_INPUT", "Invalid shopping preference.");
     return value;
 }
 function cartInput(body, move = false) {
@@ -30,32 +30,36 @@ function flagInput(body, key) {
     strict(body, [key, "value"]);
     return { [key]: id(body[key]), value: flag(body.value) };
 }
-const liveProduct = () => ({ active: true, deletedAt: null, store: publishedStore() });
+const liveProduct = () => ({ active: true, deletedAt: null, store: catalogueStoreWhere() });
 const publicResale = userId => ({ status: "PUBLISHED", sellerId: { not: userId }, seller: { isActive: true, role: "CUSTOMER" } });
+function reject(status, code, message) { throw Object.assign(new Error(message), { status, code }); }
 const resaleFields = { id: true, name: true, category: true, brand: true, condition: true, pricePaise: true, location: true, description: true, negotiable: true, status: true, version: true, createdAt: true, updatedAt: true, publishedAt: true, _count: { select: { images: true } } };
 function resaleView(row) {
     const { pricePaise, _count, ...rest } = row;
     return { ...rest, price: Number(pricePaise)/100, original: Number(pricePaise)/100,
         photoCount: _count.images, listingType: "RESALE", seller: "Individual seller", available: false, stock: 0 };
 }
-async function availableProduct(db, userId, productId) {
-    const product = await db.marketplaceProduct.findFirst({ where: { ...liveProduct(), id: productId, sellerId: { not: userId } },
-        select: { id: true, stock: true, variants: { select: { id: true, active: true, stock: true } } } });
-    if (!product) fail(404, "Product unavailable.");
+async function availableProduct(db, productId) {
+    const product = await db.marketplaceProduct.findFirst({ where: { ...liveProduct(), id: productId },
+        select: { id: true, sellerId: true, stock: true, variants: { select: { id: true, active: true, stock: true } } } });
+    if (!product) reject(404, "PRODUCT_UNAVAILABLE", "This product is not currently available.");
     return product;
+}
+function assertNotOwnProduct(product, userId) {
+    if (product.sellerId === userId) reject(403, "SELF_PURCHASE_RESTRICTED", "You can save your own product, but you cannot add it to your cart.");
 }
 function stockFor(product, variantKey) {
     if (product.variants.length) {
         const variant = product.variants.find(v => v.id === variantKey && v.active);
-        if (!variant) fail(409, "Choose an available variant.");
+        if (!variant) reject(409, "INVALID_VARIANT", "Choose an available product option.");
         return variant.stock;
     }
-    if (variantKey) fail(409, "Variant unavailable.");
+    if (variantKey) reject(409, "INVALID_VARIANT", "This product does not have the selected option.");
     return product.stock;
 }
 function cartKey(userId, input) { return { userId, productId: input.productId, variantKey: input.variantKey }; }
 function checkExpected(current, input) {
-    if (current !== input.expectedQuantity && current !== input.quantity) fail(409, "Cart changed. Refresh and retry.");
+    if (current !== input.expectedQuantity && current !== input.quantity) reject(409, "CART_VERSION_CONFLICT", "Your cart changed. Refresh it before trying again.");
 }
 async function updateCart(tx, userId, input) {
     const key = cartKey(userId, input), where = { userId_productId_variantKey: key };
@@ -66,10 +70,11 @@ async function updateCart(tx, userId, input) {
         if (current) await tx.marketplaceCartItem.deleteMany({ where: key });
         return { quantity: 0 };
     }
-    const product = await availableProduct(tx, userId, input.productId);
-    if (input.quantity > Math.min(100, stockFor(product, input.variantKey))) fail(409, "Requested quantity is no longer available.");
+    const product = await availableProduct(tx, input.productId);
+    assertNotOwnProduct(product, userId);
+    if (input.quantity > Math.min(100, stockFor(product, input.variantKey))) reject(409, "INSUFFICIENT_STOCK", "The requested quantity is no longer available.");
     if (current === input.quantity) return { quantity: current };
-    if (!current && await tx.marketplaceCartItem.count({ where: { userId } }) >= MAX_CART) fail(409, "Cart limit reached.");
+    if (!current && await tx.marketplaceCartItem.count({ where: { userId } }) >= MAX_CART) reject(409, "CART_LIMIT_REACHED", "Your cart has reached its item limit.");
     await tx.marketplaceCartItem.upsert({ where, create: { ...key, quantity: input.quantity }, update: { quantity: input.quantity } });
     return { quantity: input.quantity };
 }
@@ -79,10 +84,10 @@ async function updateWishlist(tx, userId, input) {
         await tx.marketplaceProductState.updateMany({ where: key, data: { saved: false } });
         return { saved: false };
     }
-    await availableProduct(tx, userId, input.productId);
+    await availableProduct(tx, input.productId);
     const row = await tx.marketplaceProductState.findUnique({ where, select: { saved: true } });
     if (row?.saved) return { saved: true };
-    if (await tx.marketplaceProductState.count({ where: { userId, saved: true } }) >= MAX_SAVED) fail(409, "Wishlist limit reached.");
+    if (await tx.marketplaceProductState.count({ where: { userId, saved: true } }) >= MAX_SAVED) reject(409, "WISHLIST_LIMIT_REACHED", "Your wishlist has reached its item limit.");
     await tx.marketplaceProductState.upsert({ where, create: { ...key, saved: true }, update: { saved: true } });
     return { saved: true };
 }
@@ -94,7 +99,9 @@ async function moveToWishlist(tx, userId, input) {
         if (saved?.saved) return { saved: true, quantity: 0 };
         fail(409, "Cart item unavailable. Refresh and retry.");
     }
-    if (!input.expectedQuantity || row.quantity !== input.expectedQuantity) fail(409, "Cart changed. Refresh and retry.");
+    if (!input.expectedQuantity || row.quantity !== input.expectedQuantity) reject(409, "CART_VERSION_CONFLICT", "Your cart changed. Refresh it before trying again.");
+    const product = await availableProduct(tx, input.productId);
+    assertNotOwnProduct(product, userId);
     await updateWishlist(tx, userId, { productId: input.productId, value: true });
     await tx.marketplaceCartItem.deleteMany({ where: key });
     return { saved: true, quantity: 0 };

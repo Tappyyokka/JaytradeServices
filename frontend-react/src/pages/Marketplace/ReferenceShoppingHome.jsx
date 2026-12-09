@@ -24,7 +24,8 @@ const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR
 // Category photographs are illustrative. Product cards use actual catalogue records.
 export default function ReferenceShoppingHome({ products, onBrowse, onProduct, onDeals, preview = false }) {
   const featured = products.filter((product) => product.listingType !== "RESALE" && Number.isFinite(product.price) && product.image);
-  const deals = [...featured.filter((product) => product.original > product.price), ...featured]
+  const live = featured.filter(product => !product.demo && !product.sample);
+  const deals = [...live, ...featured.filter((product) => product.original > product.price), ...featured]
     .filter((product, index, all) => all.findIndex((item) => item.id === product.id) === index).slice(0, 3);
   return (
     <div className="mp-reference-home">

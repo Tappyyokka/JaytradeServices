@@ -77,7 +77,7 @@ function readHistory(key) {
   }
 }
 
-function ProductCard({ product, saved, canAdd, onSave, onAdd, onDetails, onStore, sold }) {
+function ProductCard({ product, saved, canAdd, ownProduct, onSave, onAdd, onManage, onDetails, onStore, sold }) {
   const savings = product.original - product.price;
   return (
     <article className="mp-card">
@@ -92,6 +92,7 @@ function ProductCard({ product, saved, canAdd, onSave, onAdd, onDetails, onStore
       </div>
       <div className="mp-card-body">
         <h3><button type="button" className="mp-product-link" onClick={onDetails}>{product.name}</button></h3>
+        {ownProduct && <span className="mp-your-product">Your product</span>}
         <p>{onStore ? <button type="button" className="mp-card-store" onClick={onStore}>{product.seller}</button> : product.seller}{product.demo && " · Demo"}</p>
         <span className="mp-rating"><Star size={14} aria-hidden="true" /> {Number.isFinite(product.rating) ? `${product.rating.toFixed(1)} / 5` : "Not rated yet"}</span>
         <div className="mp-price">
@@ -104,11 +105,13 @@ function ProductCard({ product, saved, canAdd, onSave, onAdd, onDetails, onStore
             <span>{sold}% sold</span>
           </div>
           : savings > 0 && <span className="mp-savings">Save {money.format(savings)}</span>}
-        <button type="button" className="mp-add" disabled={!canAdd} onClick={onAdd}>
-          {product.sample ? "Catalog preview" : product.variantOptions?.length
-            ? canAdd ? "Choose options" : "Out of stock"
-            : product.stock === 0 ? "Out of stock" : canAdd ? "Add to cart" : "Stock limit reached"}
-        </button>
+        {ownProduct
+          ? <><p className="mp-own-product-message">You cannot buy your own product.</p><button type="button" className="mp-add mp-manage-product" onClick={onManage}>Manage product</button></>
+          : <button type="button" className="mp-add" disabled={!canAdd} onClick={onAdd}>
+            {product.sample ? "Catalog preview" : product.variantOptions?.length
+              ? canAdd ? "Choose options" : "Out of stock"
+              : product.stock === 0 ? "Out of stock" : canAdd ? "Add to cart" : "Stock limit reached"}
+          </button>}
       </div>
     </article>
   );
@@ -922,7 +925,7 @@ function toggleResaleCart(id) {
   const [error, setError] = useState("");
   const [returnTab, setReturnTab] = useState("shop");
   const liveProducts = (remote?.catalog ?? []).map((product) => ({
-    ...product, storeId: "live-" + product.sellerId, seller: product.store.name, section: "Featured", icon: "📦",
+    ...product, storeId: "live-" + product.sellerId, seller: product.store.name, verified: Boolean(remote?.localMerchantCatalogue), section: "Featured", icon: "📦",
     variantOptions: product.variants ?? [],
     stock: product.hasVariants ? Math.max(0, ...(product.variants ?? []).map((variant) => variant.stock)) : product.stock,
   }));
@@ -999,6 +1002,7 @@ function toggleResaleCart(id) {
       setRemote(await loadRemote());
       setError("");
     } catch (failure) {
+      setRemote({ catalog: [], stores: [] });
       setError(failure.message);
     } finally {
       setRefreshing(false);
@@ -1007,7 +1011,7 @@ function toggleResaleCart(id) {
 
   async function loadRemote() {
     const [catalog] = await Promise.all([marketplaceRequest("/catalog"), refreshAccount()]);
-    return { catalog: catalog.products, stores: catalog.stores };
+    return { catalog: catalog.products, stores: catalog.stores, localMerchantCatalogue: catalog.localMerchantCatalogue };
   }
 
   useEffect(() => {
@@ -1015,7 +1019,8 @@ function toggleResaleCart(id) {
     marketplaceRequest("/catalog")
       .then((catalog) => {
         if (cancelled) return;
-        setRemote({ catalog: catalog.products, stores: catalog.stores });
+        setRemote({ catalog: catalog.products, stores: catalog.stores, localMerchantCatalogue: catalog.localMerchantCatalogue });
+        setError("");
       })
       .catch((failure) => {
         if (cancelled) return;
@@ -1023,7 +1028,7 @@ function toggleResaleCart(id) {
         setError(failure.message);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [activeRoute]);
 
   async function sellerAction(path, method, body) {
     await marketplaceRequest(path, method, body);
@@ -1076,6 +1081,7 @@ function toggleResaleCart(id) {
 
   async function changeQuantity(offer, delta, announce = false) {
     if (delta > 0 && !validQuantity(delta, offer, shop.cart[offer.key] ?? 0)) return;
+    if (remote?.localMerchantCatalogue && !sampleIds.has(offer.id) && !customer) { onLogin(); return; }
     if (serverMode && !sampleIds.has(offer.id)) {
       if (customer.role !== "CUSTOMER") { setNotice("A customer account is required to save real products."); return; }
       const expectedQuantity = shop.cart[offer.key] ?? 0;
@@ -1131,6 +1137,7 @@ function toggleResaleCart(id) {
 
   async function toggleSaved(id) {
     const value = !saved.has(id);
+    if (remote?.localMerchantCatalogue && !sampleIds.has(id) && !customer) { onLogin(); return false; }
     if (!serverMode && customer && serverSaved.has(id)) { setNotice("Server wishlist updates are unavailable in preview mode."); return false; }
     if (serverMode && (!sampleIds.has(id) || serverSaved.has(id))) {
       if (customer.role !== "CUSTOMER") { setNotice("A customer account is required to save real products."); return false; }
@@ -1148,12 +1155,14 @@ function toggleResaleCart(id) {
       return;
     }
     if (!customer) { onLogin(); return; }
+    if (remote?.localMerchantCatalogue) { setNotice("Store following is not enabled yet."); return; }
     const following = !follows.has(store.id);
     const result = await social.change("/social/stores/" + encodeURIComponent(store.userId ?? store.id.slice(5)) + "/follow", "PUT", { following });
     if (result) setFollowerCounts((current) => ({ ...current, [store.id]: result.followers }));
   }
 
   function renderProduct(product, sold) {
+    const ownProduct = Boolean(customer?.id && product.sellerId === customer.id);
     const offer = productOffer(product);
     const options = product.variantOptions ?? [];
     const canAdd = options.length
@@ -1165,9 +1174,11 @@ function toggleResaleCart(id) {
         product={product}
         sold={sold}
         saved={saved.has(product.id)}
+        ownProduct={ownProduct}
         canAdd={canAdd}
         onSave={() => toggleSaved(product.id)}
         onAdd={() => options.length ? openProduct(product) : changeQuantity(offer, 1, true)}
+        onManage={() => openTab("merchant-registration")}
         onDetails={() => openProduct(product)}
         onStore={product.storeId ? () => openTab("store/" + product.storeId) : undefined}
       />
@@ -1273,9 +1284,10 @@ const canBecomeMerchant = false;
     
   ];
 
+  const merchantWorkspace = activeTab === "merchant-registration" && import.meta.env.DEV && !isResale;
   return (
-    <div className={`indipay-marketplace mp-premium mp-editorial-v2 mp-market-v3 mp-reference-v4${isResale ? " mp-resale-mode" : ""}${selected ? " mp-product-route" : ""}`}>
-      <header className="mp-header">
+    <div className={`indipay-marketplace mp-premium mp-editorial-v2 mp-market-v3 mp-reference-v4${isResale ? " mp-resale-mode" : ""}${selected ? " mp-product-route" : ""}${merchantWorkspace ? " mp-merchant-workspace" : ""}`}>
+      <header className={merchantWorkspace ? "mp-header mmd-account-bar" : "mp-header"}>
         <div className="mp-wrap mp-toolbar">
           <details className="mp-profile-menu" ref={profileMenu} onKeyDown={(event) => {
             if (event.key === "Escape" && event.currentTarget.open) {
@@ -1306,7 +1318,7 @@ const canBecomeMerchant = false;
                   <small>{showMyStore ? [identity.storeName, merchantPlan && merchantPlan + " plan"].filter(Boolean).join(" · ") || "Merchant management"
                     : "Explore merchant plans"}</small></span><ChevronRight size={15} />
               </button>}
-              {!isResale && import.meta.env.DEV && ["CUSTOMER","ADMIN"].includes(customer?.role) && <button type="button" className="mp-profile-link store-menu-link" onClick={() => { closeProfile(true); openTab("merchant-registration"); }}><Store size={19}/><span>{customer.role === "ADMIN" ? "Merchant reviews" : "My merchant registration"}</span><ChevronRight size={15}/></button>}
+              {!isResale && import.meta.env.DEV && ["CUSTOMER","ADMIN"].includes(customer?.role) && <button type="button" className="mp-profile-link store-menu-link" onClick={() => { closeProfile(true); openTab("merchant-registration"); }}><Store size={19}/><span>{customer.role === "ADMIN" ? "Merchant reviews" : "My merchant account"}</span><ChevronRight size={15}/></button>}
               {isResale && <button className="mp-profile-link" type="button" onClick={() => { closeProfile(true); openShop(); }}><ShoppingBag size={18} /><span>Switch to Superstore</span></button>}
               {isResale && import.meta.env.DEV && customer?.role === "ADMIN" && <button className="mp-profile-link" type="button" onClick={() => { closeProfile(true); setSelectedResale(null); setResaleView("moderation"); }}><PackageCheck size={18}/><span>Resale moderation</span></button>}
               {profileLinks.filter((link) => !isResale || link.tab === "home").map(({ label, Icon, tab, count }) => (
@@ -1330,6 +1342,7 @@ const canBecomeMerchant = false;
               </button>
             </div>
           </details>
+          {merchantWorkspace ? <div className="mmd-shell-title">Merchant workspace</div> : <>
           <div className="mp-brand">
             <span className="mp-brand-title">{isResale ? "Resale" : "Superstore"}</span>
             <small>by Indipay</small>
@@ -1365,8 +1378,9 @@ const canBecomeMerchant = false;
   )}
 </button>
 )}
+          </>}
         </div>
-        {!isResale && <nav className="mp-market-nav" aria-label="Shop departments">
+        {!isResale && !merchantWorkspace && <nav className="mp-market-nav" aria-label="Shop departments">
           <div className="mp-wrap">
             <button type="button" onClick={() => openListing({})}><Menu size={16} /> All</button>
             <button type="button" onClick={() => openListing({ collection: "flash" })}>Deals</button>
@@ -1377,13 +1391,15 @@ const canBecomeMerchant = false;
         </nav>}
       </header>
       <main className="mp-wrap mp-main">
-        {!isResale && error && activeTab !== "wallet" && !listingPage && !currentStore &&<p className="mp-catalog-alert" role="alert">{error} <button type="button" disabled={refreshing} onClick={refreshCatalog}>Refresh Superstore</button></p>}
-        {activeTab === "merchant-registration" && import.meta.env.DEV && <MerchantRegistrationLocal customer={customer} onLogin={onLogin} onBack={() => openTab("shop")} />}
+        {!merchantWorkspace && !isResale && error && activeTab !== "wallet" && !listingPage && !currentStore &&<p className="mp-catalog-alert" role="alert">{error} <button type="button" disabled={refreshing} onClick={refreshCatalog}>Refresh Superstore</button></p>}
+        {activeTab === "merchant-registration" && import.meta.env.DEV && <MerchantRegistrationLocal customer={customer} onLogin={onLogin} onBack={() => openTab("shop")} onOrders={() => openTab("orders")} />}
         {activeTab === "admin" && account?.role === "ADMIN" && <MarketplaceAdmin request={marketplaceRequest} onChange={async () => setRemote(await loadRemote())} money={money} />}
         {activeTab === "stores" && <StoreDirectory stores={stores} products={catalogProducts} discovery onVisit={openStore} />}
-        {!isResale && social.error && <p role="alert">{social.error}</p>}
-        {shopping.error && <p className="mp-catalog-alert" role="alert">{shopping.error} <button type="button" disabled={shopping.busy} onClick={shopping.refresh}>Refresh shopping lists</button></p>}
-        {shopping.loading && <p role="status">Loading saved shopping lists…</p>}
+        {!merchantWorkspace && !isResale && social.error && <p role="alert">{social.error}</p>}
+        {!merchantWorkspace && shopping.error && <p className="mp-catalog-alert" role="alert">{shopping.error} {shopping.stale
+          ? <button type="button" disabled={shopping.busy} onClick={shopping.refresh}>Refresh shopping lists</button>
+          : <button type="button" onClick={shopping.clearError}>Dismiss</button>}</p>}
+        {!merchantWorkspace && shopping.loading && <p role="status">Loading saved shopping lists…</p>}
         {activeTab === "following" && <FollowingFeed stores={stores} products={catalogProducts} follows={follows}
           feed={[...(social.data?.feed ?? []), ...(directory.posts ?? []).filter((post) => follows.has(post.storeId))]}
           onRefresh={social.refresh}
@@ -1460,6 +1476,7 @@ const canBecomeMerchant = false;
               canReview: orders.some((order) => !isClosedOrder(order) && orderStage(order) === 6 && order.lines.some((line) => line.id === selected.id)),
               focus: routeParams.has("reviews") }}
             onBack={() => openTab(returnTab)} onCart={() => openTab("cart")} onSave={() => toggleSaved(selected.id)}
+            ownProduct={Boolean(customer?.id && selected.sellerId === customer.id)} onManageProduct={() => openTab("merchant-registration")}
             onAdd={(offer, quantity) => changeQuantity(offer, quantity, true)}
             
             recommendations={recommendations} renderProduct={renderProduct} />

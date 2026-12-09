@@ -1,9 +1,10 @@
 const { stageOf } = require("./superstoreOrders");
-const { publishedStore, requireSubscription } = require("./merchantSubscription");
+const { requireSubscription } = require("./merchantSubscription");
+const { catalogueStoreWhere } = require("./merchantCatalogue");
 const trimmed = (value) => typeof value === "string" ? value.trim() : "";
 const imageOkay = (value) => typeof value === "string" && value.length <= 350000 &&
     /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
-const activeProduct = () => ({ active: true, deletedAt: null, store: publishedStore() });
+const activeProduct = () => ({ active: true, deletedAt: null, store: catalogueStoreWhere() });
 const productFields = { id: true, name: true, sellerId: true };
 
 async function followedUpdates(db, follows) {

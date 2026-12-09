@@ -5,11 +5,12 @@ const { installCheckoutRoutes, checkoutEnabled } = require("../src/superstoreChe
 const { installOrderRoutes, publicOrder, managesStore, requestOptions } = require("../src/superstoreOrders");
 
 const { installManagementRoutes, publicStoreFields } = require("../src/superstoreManagement");
-const { publishedStore, subscriptionStatus } = require("../src/merchantSubscription");
+const { subscriptionStatus } = require("../src/merchantSubscription");
 const { requireAdminArea, confirmation, audit } = require("../src/adminAccess");
 const { installPublicReviews, installSocialRoutes, socialNotifications } = require("../src/superstoreSocial");
 
 const router = express.Router();
+const C = require("../src/merchantCatalogue");
 
 // Only the explicitly isolated shopping-intent router precedes the preview gate.
 router.use("/shopping-state", require("./shoppingState"));
@@ -52,25 +53,28 @@ function route(handler) {
     };
 }
 
-router.get("/catalog", route(async () => {
-    const published = publishedStore();
-    const [products, stores, reviews] = await Promise.all([prisma.marketplaceProduct.findMany({
+router.get("/catalog", C.guard(prisma), route(async () => {
+    const local = C.requested();
+    const published = C.catalogueStoreWhere();
+    const [products, stores, reviews] = await prisma.$transaction([prisma.marketplaceProduct.findMany({
         where: { active: true, deletedAt: null, store: published },
         include: { store: { select: { name: true } }, variants: { where: { active: true }, select: {
             id: true, attributes: true, price: true, original: true, stock: true,
         } }, _count: { select: { variants: true } } },
         orderBy: { name: "asc" },
-    }), prisma.marketplaceStore.findMany({ where: published, select: { ...publicStoreFields, _count: { select: { followers: { where: { following: true } } } } } }),
-    prisma.marketplaceReview.groupBy({ by: ["productId"], where: { product: { active: true, store: published } }, _avg: { rating: true }, _count: { _all: true } })]);
+    }), prisma.marketplaceStore.findMany({ where: published, select: local ? C.managedStoreSelect : { ...publicStoreFields, _count: { select: { followers: { where: { following: true } } } } } }),
+    prisma.marketplaceReview.groupBy({ by: ["productId"], where: { product: { active: true, deletedAt: null, store: published } }, _avg: { rating: true }, _count: { _all: true } })], {isolationLevel:"RepeatableRead"});
     const ratings = new Map(reviews.map((row) => [row.productId, row]));
     return {
-        stores: stores.map(({ _count, ...store }) => ({ ...store, followers: _count.followers })),
+        stores: local ? stores.map(C.publicManagedStore) : stores.map(({ _count, ...store }) => ({ ...store, followers: _count.followers })),
+        localMerchantCatalogue: local,
         products: products.map(({ _count, ...product }) => ({
-            ...product, hasVariants: _count.variants > 0,
+            ...product, store: local ? {name: stores.find(s=>s.userId===product.sellerId)?.user.merchantRegistration.name ?? product.store.name} : product.store, hasVariants: _count.variants > 0,
             rating: ratings.get(product.id)?._avg.rating ?? null, reviewCount: ratings.get(product.id)?._count._all ?? 0,
         })),
     };
 }));
+router.use("/social", C.guard(prisma));
 installPublicReviews(router, prisma, route);
 
 router.use(authenticateCustomer, (req, res, next) => {

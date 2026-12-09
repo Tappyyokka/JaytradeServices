@@ -16,7 +16,7 @@ test("S6.1 guarded isolated persistent demo catalogue seed, API, idempotency and
     }
     const settings = target(false);
     const before = await inspect(settings);
-    assert([REVISION, "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation"].includes(before.revision));
+    assert([REVISION, "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation", "20261209100000_merchant_store_branding"].includes(before.revision));
     const secret = randomBytes(32).toString("hex");
     Object.assign(process.env, {
         DATABASE_URL: settings.connectionString, NODE_ENV: "development", RESALE_LOCAL_ENABLED: "1",
@@ -106,7 +106,7 @@ test("S6.1 guarded isolated persistent demo catalogue seed, API, idempotency and
         assert.equal(await db.resaleListing.count({ where: { id: { in: C.products.map(p => p.id) } } }), 15);
         await db.authSession.delete({ where: { id: sessionId } }); sessionId = null;
 
-        if (["20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation"].includes(before.revision)) {
+        if (["20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation", "20261209100000_merchant_store_branding"].includes(before.revision)) {
             const key = { userId: unrelatedSellerId, listingId: C.products[0].id };
             await db.resaleShoppingState.create({ data: { ...key, saved: true } });
             try {

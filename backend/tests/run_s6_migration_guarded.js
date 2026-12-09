@@ -31,6 +31,9 @@ const SHOPPING_SHA256 = "972849ff2db88cc2a5429f9e4e52b7cfffc047d2e5231dc974f4864
 const MERCHANT = "20261208180000_merchant_registration_foundation";
 const MERCHANT_SHA256 = "9d72402e68d268d42753bb3f08ea3ac092be3b98efaae05a8c4c563e8ea13f97";
 
+const BRANDING = "20261209100000_merchant_store_branding";
+const BRANDING_SHA256 = "9dddfe4c3357fdd22603437ad84c505b77a1d895a7a0cfa40580e1bbf02cf69b";
+
 const LOOPBACK = new Set(["127.0.0.1", "::1"]);
 
 function target(normal) {
@@ -185,9 +188,10 @@ async function inspect(settings) {
             .sort();
 
         if (
-            ![34, 35, 36].includes(dirs.length) ||
+            ![34, 35, 36, 37].includes(dirs.length) ||
             (dirs.length >= 35 && dirs[34] !== SHOPPING) ||
-            (dirs.length === 36 && dirs[35] !== MERCHANT) ||
+            (dirs.length >= 36 && dirs[35] !== MERCHANT) ||
+            (dirs.length === 37 && dirs[36] !== BRANDING) ||
             dirs[31] !== GRANDPARENT ||
             dirs[32] !== PARENT ||
             dirs[33] !== REVISION
@@ -244,9 +248,13 @@ async function inspect(settings) {
             if (createHash("sha256").update(shoppingSql).digest("hex") !== SHOPPING_SHA256) throw new Error("S6.2 migration contents changed.");
         }
 
-        if (dirs.length === 36) {
+        if (dirs.length >= 36) {
             const merchantSql = fs.readFileSync(path.join(ROOT, "prisma", "migrations", MERCHANT, "migration.sql"), "utf8").replace(/\r\n/g, "\n");
             if (createHash("sha256").update(merchantSql).digest("hex") !== MERCHANT_SHA256) throw new Error("S6.3 migration contents changed.");
+        }
+        if (dirs.length === 37) {
+            const brandingSql = fs.readFileSync(path.join(ROOT, "prisma", "migrations", BRANDING, "migration.sql"), "utf8").replace(/\r\n/g, "\n");
+            if (createHash("sha256").update(brandingSql).digest("hex") !== BRANDING_SHA256) throw new Error("S6.3B migration contents changed.");
         }
         const { rows } = await client.query(`
             SELECT
@@ -264,8 +272,8 @@ async function inspect(settings) {
             .map(row => row.migration_name);
 
         const allowedCounts = settings.normal
-            ? [32, 33, 34, 35, 36]
-            : [33, 34, 35, 36];
+            ? [32, 33, 34, 35, 36, 37]
+            : [33, 34, 35, 36, 37];
 
         if (
             !allowedCounts.includes(applied.length) || applied.length > dirs.length ||
@@ -298,11 +306,13 @@ async function inspect(settings) {
                 ) IS NOT NULL AS event,
                 to_regclass('"MarketplaceCartItem"') IS NOT NULL AS cart,
                 to_regclass('"ResaleShoppingState"') IS NOT NULL AS shopping,
-                to_regclass('"MerchantRegistration"') IS NOT NULL AS merchant
+                to_regclass('"MerchantRegistration"') IS NOT NULL AS merchant,
+                to_regclass('"MerchantStoreBranding"') IS NOT NULL AS branding
         `);
 
         if (
             schema.refund !== (applied.length >= 33) ||
+            schema.branding !== (applied.length >= 37) ||
             schema.merchant !== (applied.length >= 36) ||
             [schema.cart, schema.shopping].some(v => v !== (applied.length >= 35)) ||
             [schema.listing, schema.image, schema.event].some(
@@ -512,5 +522,5 @@ if (require.main === module) {
 
 module.exports = {
     inspect,
-    target, prisma, SHOPPING, MERCHANT
+    target, prisma, SHOPPING, MERCHANT, BRANDING
 };

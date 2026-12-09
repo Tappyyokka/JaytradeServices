@@ -12,6 +12,8 @@ import { registrationRequest } from "../wallet/registrationDemo";
 import { readStoreImage } from "./Marketplace/storeImages";
 import { CreditRequestsAdmin } from "./WalletCreditRequests";
 import CustomerMoneyFundingAdmin from "./CustomerMoneyFundingAdmin";
+import MerchantRegistrationAdmin from "./MerchantRegistrationAdmin";
+import MerchantProductAdmin from "./MerchantProductAdmin";
 import { serviceCatalog } from "./serviceCatalog";
 import "./AdminCentre.css";
 
@@ -19,7 +21,7 @@ const names = {
   dashboard: "Overview", customers: "Customers", applications: "Applications", registrations: "Registration payments",
   fundingRequests: "Customer Money requests",
   wallets: "Legacy marketplace wallets", credits: "Wallet credit requests", transactions: "Transactions and statements",
-  merchants: "Merchants and stores", subscriptions: "Subscription payments", products: "Products and inventory",
+  managedProducts: "Merchant product management", merchantRegistrations: "Merchant registrations", merchants: "Merchants and stores", subscriptions: "Subscription payments", products: "Products and inventory",
   orders: "Orders", refunds: "Refund queue", reviews: "Review reports", support: "Support and disputes",
   content: "Content management", admins: "Administrators", audit: "Audit log",
   services: "Service catalogue", plans: "Subscription plans", rewards: "Reward ledger",
@@ -29,7 +31,7 @@ const navigation = [
   ["Customer operations", [["customers", Users], ["applications", ClipboardList], ["services", FileText]]],
   ["Finance", [["credits", Wallet], ["wallets", Wallet], ["registrations", BadgeIndianRupee],
     ["fundingRequests", BadgeIndianRupee], ["transactions", Activity], ["subscriptions", BadgeIndianRupee], ["refunds", History], ["rewards", BadgeIndianRupee]]],
-  ["Super Store", [["merchants", Store], ["products", Package], ["orders", ShoppingBag], ["plans", ClipboardList], ["reviews", MessageSquareWarning]]],
+  ["Super Store", [["merchantRegistrations", Store], ["managedProducts", Package], ["merchants", Store], ["products", Package], ["orders", ShoppingBag], ["plans", ClipboardList], ["reviews", MessageSquareWarning]]],
   ["Administration", [["support", Headphones], ["content", FileText], ["admins", ShieldCheck], ["audit", History]]],
 ];
 const descriptions = {
@@ -38,6 +40,7 @@ const descriptions = {
   applications: "Review submitted applications and check their Jaytrade sync status.",
   credits: "Review submitted wallet credit requests and their payment evidence.",
   fundingRequests: "Review private Customer Money funding requests. Customer submissions remain pending until a separate settlement record is independently verified.",
+  merchantRegistrations: "Review merchant applications without activating subscriptions or commercial selling.",
   wallets: "Read-only balances for the legacy marketplace wallet. These amounts are excluded from genuine Customer Money.",
 };
 const roleNames = {
@@ -371,10 +374,11 @@ export default function AdminCentre({ initial = "dashboard", onExit, onLogout })
     api("/session", undefined, controller.signal).then(setSession).catch((error) => { if (!controller.signal.aborted) setSessionError(error.message); });
     return () => controller.abort();
   }, []);
-  const allowed = session && (section === "dashboard" || (section === "credits" ? session.finance : session.sections.includes(section)));
+  const merchantReviewer = session?.marketplace === true && ["SUPER", "MARKETPLACE"].includes(session.role);
+  const allowed = session && (section === "dashboard" || (["merchantRegistrations", "managedProducts"].includes(section) ? merchantReviewer : section === "credits" ? session.finance : session.sections.includes(section)));
   const request = (section === "dashboard" ? "/dashboard" : "/records/" + section) + "?" + new URLSearchParams({ ...filters, page });
   useEffect(() => {
-    if (!allowed || ["credits", "fundingRequests"].includes(section)) return;
+    if (!allowed || ["credits", "fundingRequests", "merchantRegistrations", "managedProducts"].includes(section)) return;
     const controller = new AbortController();
     api(request, undefined, controller.signal).then((data) => {
       if (!controller.signal.aborted) setResult({ request, revision, data });
@@ -391,7 +395,7 @@ export default function AdminCentre({ initial = "dashboard", onExit, onLogout })
     pageHeading.current?.focus();
   };
   const canWrite = session?.role !== "AUDITOR" && editable.includes(section);
-  const nav = ["dashboard", ...(session?.sections ?? []), ...(session?.finance ? ["credits"] : [])];
+  const nav = ["dashboard", ...(session?.sections ?? []), ...(session?.finance ? ["credits"] : []), ...(merchantReviewer ? ["merchantRegistrations", "managedProducts"] : [])];
   const group = navigation.find(([, items]) => items.some(([key]) => key === section))?.[0];
   const closeRecord = () => { setEditing(false); setRecord(null); };
   const applyFilters = (next) => { closeRecord(); setPage(1); setFilters(next); };
@@ -476,9 +480,11 @@ export default function AdminCentre({ initial = "dashboard", onExit, onLogout })
       {sessionError && <p className="admin-feedback" role="alert">{sessionError}</p>}
       {!session && !sessionError && <p className="admin-feedback" role="status">Checking admin access…</p>}
       {session && !allowed && <p className="admin-feedback" role="alert">You do not have access to this section.</p>}
+      {allowed && section === "merchantRegistrations" && <MerchantRegistrationAdmin />}
+      {allowed && section === "managedProducts" && <MerchantProductAdmin />}
       {allowed && section === "credits" && <CreditRequestsAdmin embedded />}
       {allowed && section === "fundingRequests" && <CustomerMoneyFundingAdmin enabled={session?.customerMoneyFundingEnabled === true} />}
-      {allowed && !["credits", "fundingRequests"].includes(section) && <>
+      {allowed && !["credits", "fundingRequests", "merchantRegistrations", "managedProducts"].includes(section) && <>
         <form className={`admin-filters admin-panel${section === "dashboard" ? " aov-filter-form" : ""}${cardSection ? " arc-filters" : ""}`} key={section === "dashboard" ? `dashboard:${filters.from || ""}:${filters.to || ""}` : section}
           id={section === "dashboard" ? "admin-overview-filters" : undefined}
           hidden={section === "dashboard" && !overviewFiltersOpen} aria-label="Filter records" onReset={() => applyFilters({})}

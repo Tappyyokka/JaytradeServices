@@ -142,6 +142,21 @@
   overflow-wrap: anywhere;
 }
 .indipay-marketplace .mp-card .mp-card-store:hover { color: var(--mp-text); }
+.indipay-marketplace .mp-your-product {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 4px 0;
+  padding: 3px 7px;
+  border: 1px solid var(--mp-border);
+  border-radius: 999px;
+  color: var(--mp-muted);
+  font-size: .74rem;
+  font-weight: 650;
+}
+.indipay-marketplace .mp-own-product-message { margin: 8px 0; color: var(--mp-muted); font-size: .86rem; }
+.indipay-marketplace .mp-manage-product { border: 1px solid var(--mp-border); background: var(--mp-surface); color: var(--mp-text); }
+.indipay-marketplace .mp-detail-info > .mp-your-product { margin-top: 8px; }
 
 .indipay-marketplace .mp-filter-drawer {
   position: fixed;

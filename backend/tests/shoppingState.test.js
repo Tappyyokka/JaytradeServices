@@ -5,11 +5,11 @@ const S = require("../src/shoppingState");
 const status = code => error => error.status === code;
 const user = "buyer", product = "product", listing = "listing";
 const input = (quantity = 1, expectedQuantity = 0, variantId = null) => S.cartInput({ productId: product, variantId, quantity, expectedQuantity });
-function fake({ stock = 3, variants = [], available = true, resaleAvailable = true, cartQuantity = 0, saved = false, liked = true, resale = null, cartCount = 0, savedCount = 0 } = {}) {
+function fake({ stock = 3, variants = [], available = true, resaleAvailable = true, cartQuantity = 0, saved = false, liked = true, resale = null, cartCount = 0, savedCount = 0, owner = user, sellerId = "merchant-owner" } = {}) {
     const calls = [], state = { cartQuantity, saved, liked, resale };
-    const check = (key) => { assert.equal(key.userId,user); return key; };
+    const check = (key) => { assert.equal(key.userId,owner); return key; };
     return { calls, state, db: {
-        marketplaceProduct: { async findFirst({where}) { calls.push(["product",where]); assert.equal(where.id,product); assert.equal(where.sellerId.not,user); assert.equal(where.active,true); assert.equal(where.deletedAt,null); assert.equal(where.store.subscriptionStatus,"active"); return available ? {id:product,stock,variants} : null; } },
+        marketplaceProduct: { async findFirst({where}) { calls.push(["product",where]); assert.equal(where.id,product); assert.equal(where.active,true); assert.equal(where.deletedAt,null); assert.ok(where.store); return available ? {id:product,sellerId,stock,variants} : null; } },
         marketplaceCartItem: {
             async findUnique({where}) { check(where.userId_productId_variantKey); return state.cartQuantity ? {quantity:state.cartQuantity} : null; },
             async count({where}) { check(where); return cartCount; },
@@ -53,6 +53,24 @@ test("cart uses authenticated owner, adds and removes idempotently", async () =>
     assert.equal(state.cartQuantity,2); assert.equal(calls.filter(c=>c[0]==="cart-upsert").length,1);
     await S.updateCart(db,user,input(0,2)); await S.updateCart(db,user,input(0,2)); assert.equal(state.cartQuantity,0);
 });
+test("regular customers and approved merchants can add another merchant's product", async () => {
+    const regular = fake({sellerId:"merchant-owner"});
+    await S.updateCart(regular.db,user,input(1));
+    assert.equal(regular.state.cartQuantity,1);
+    const approvedMerchantId="approved-merchant";
+    const approvedMerchant=fake({owner:approvedMerchantId,sellerId:"different-merchant"});
+    const merchantCart=S.cartInput({productId:product,variantId:null,quantity:1,expectedQuantity:0});
+    await S.updateCart(approvedMerchant.db,approvedMerchantId,merchantCart);
+    assert.equal(approvedMerchant.state.cartQuantity,1);
+});
+test("merchant self-purchase is a stable, explicit rejection", async () => {
+    await assert.rejects(S.updateCart(fake({sellerId:user}).db,user,input()),error=>{
+        assert.equal(error.status,403);
+        assert.equal(error.code,"SELF_PURCHASE_RESTRICTED");
+        assert.match(error.message,/cannot add it to your cart/i);
+        return true;
+    });
+});
 test("cart rejects stale absolute quantities", async () => {
     const {db,state}=fake({cartQuantity:2}); await assert.rejects(S.updateCart(db,user,input(3,1)),status(409)); assert.equal(state.cartQuantity,2);
 });
@@ -78,10 +96,24 @@ test("wishlist retains likes and supports stale removal", async () => {
     await S.updateWishlist(db,user,{productId:product,value:false}); assert.equal(state.saved,false); assert.equal(state.liked,true);
     await S.updateWishlist(fake({available:false,saved:true}).db,user,{productId:product,value:false});
 });
+test("merchants may wishlist another merchant's product and their own published product", async () => {
+    const other=fake({sellerId:"different-merchant"});
+    await S.updateWishlist(other.db,user,{productId:product,value:true});
+    assert.equal(other.state.saved,true);
+    const own=fake({sellerId:user});
+    await S.updateWishlist(own.db,user,{productId:product,value:true});
+    assert.equal(own.state.saved,true);
+});
+test("rejected self-purchase leaves the existing wishlist entry intact", async () => {
+    const {db,state}=fake({sellerId:user,saved:true});
+    await assert.rejects(S.updateCart(db,user,input()),e=>e.code==="SELF_PURCHASE_RESTRICTED");
+    assert.equal(state.saved,true);
+    assert.equal(state.cartQuantity,0);
+});
 test("wishlist additions reject unavailable products and excessive counts", async () => {
     const data={productId:product,value:true};
     await assert.rejects(S.updateWishlist(fake({available:false}).db,user,data),status(404));
-    await assert.rejects(S.updateWishlist(fake({savedCount:250}).db,user,data),status(409));
+    await assert.rejects(S.updateWishlist(fake({savedCount:250}).db,user,data),error=>error.status===409&&error.code==="WISHLIST_LIMIT_REACHED");
 });
 test("move to wishlist sets saved and removes cart; retries are idempotent", async () => {
     const {db,state}=fake({cartQuantity:2}); const move=S.cartInput({productId:product,variantId:null,expectedQuantity:2},true);

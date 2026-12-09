@@ -7,6 +7,8 @@ const {allowedOriginsFromEnvironment}=require("../src/httpSecurityConfig");
 const localEnvironment=require("../src/resale/environmentMiddleware");
 const rateLimit=require("../src/rateLimit");
 const S=require("../src/merchantManagement");
+const B=require("../src/merchantBranding");
+const P=require("../src/merchantProductDrafts");
 const router=express.Router();
 router.use((_req,res,next)=>{
     res.set("Cache-Control","private, no-store");
@@ -23,11 +25,24 @@ router.use((req,res,next)=>{
     if(req.get("X-Indipay-Marketplace")!=="1") return res.status(403).json({message:"Invalid merchant request."});
     return writeLimit(req,res,next);
 });
-router.use(express.json({limit:"8kb",strict:true}));
+
 const customer=(req,res,next)=>req.user.role==="CUSTOMER"?next():res.status(403).json({message:"Customer account required."});
 const admin=(req,res,next)=>S.canReview(req.user)?next():res.status(403).json({message:"Marketplace administrator permission required."});
 const handle=fn=>async(req,res)=>{try{res.json(await fn(req));}catch(e){const status=e.status||(["P2002","P2034"].includes(e.code)?409:500);if(status===500)console.error("Merchant management failed:",e.code||e.name);res.status(status).json({message:status===500?"Merchant management temporarily unavailable.":e.status?e.message:"Registration conflicts with another update. Refresh and retry."});}};
 const tx=fn=>db.$transaction(fn,{isolationLevel:"Serializable",timeout:15000});
+router.get("/mine/branding",customer,handle(req=>db.$transaction(t=>B.read(t,req.user.id),{isolationLevel:"RepeatableRead",timeout:15000})));
+router.put("/mine/branding",customer,express.json({limit:"3600kb",strict:true}),handle(req=>{const input=B.input(req.body);return tx(t=>B.save(t,req.user.id,input));}));
+// Non-commercial drafts share the merchant gate, authentication and CSRF middleware.
+router.get("/mine/products",customer,handle(req=>{const after=req.query.after??"";if(typeof after!=="string")throw Object.assign(new Error("Invalid product cursor."),{status:422});return db.$transaction(t=>P.list(t,req.user.id,after),{isolationLevel:"RepeatableRead",timeout:15000});}));
+router.get("/mine/products/:id",customer,handle(req=>db.$transaction(t=>P.detail(t,req.user.id,req.params.id),{isolationLevel:"RepeatableRead",timeout:15000})));
+router.put("/mine/products/:id",customer,express.json({limit:"3000kb",strict:true}),handle(req=>tx(t=>P.save(t,req.user.id,req.params.id,req.body))));
+router.put("/mine/products/:id/archive",customer,express.json({limit:"8kb",strict:true}),handle(req=>tx(t=>P.archive(t,req.user.id,req.params.id,req.body))));
+router.put("/mine/products/:id/publication",customer,express.json({limit:"8kb",strict:true}),handle(req=>tx(t=>P.publication(t,req.user.id,req.params.id,req.body))));
+router.get("/managed-products",admin,handle(req=>{const after=req.query.after??"";if(typeof after!=="string")throw Object.assign(new Error("Invalid product cursor."),{status:422});return db.$transaction(t=>P.adminList(t,req.user,after),{isolationLevel:"RepeatableRead",timeout:15000});}));
+router.get("/managed-products/:id",admin,handle(req=>db.$transaction(t=>P.adminDetail(t,req.user,req.params.id),{isolationLevel:"RepeatableRead",timeout:15000})));
+router.put("/managed-products/:id",admin,express.json({limit:"3000kb",strict:true}),handle(req=>tx(t=>P.adminSave(t,req.user,req.params.id,req.body))));
+router.put("/managed-products/:id/archive",admin,express.json({limit:"8kb",strict:true}),handle(req=>tx(t=>P.adminArchive(t,req.user,req.params.id,req.body))));
+router.use(express.json({limit:"8kb",strict:true}));
 router.get("/mine",customer,handle(async req=>({registration:await db.merchantRegistration.findUnique({where:{userId:req.user.id}})})));
 router.put("/mine",customer,handle(req=>{const input=S.registrationInput(req.body);return tx(async db=>({registration:await S.submit(db,req.user.id,input)}));}));
 router.get("/reviews",admin,handle(async req=>{

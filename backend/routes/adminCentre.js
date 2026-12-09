@@ -338,6 +338,8 @@ router.put("/manage/:section/:id", route(async ({ user, params, body }) => {
         } else if (section === "merchants" && typeof body.merchantSuspended === "boolean") {
             await tx.marketplaceStore.update({ where: { userId: id }, data: { merchantSuspended: body.merchantSuspended } });
         } else if (section === "products" && body.active === false) {
+            const product = await tx.marketplaceProduct.findUnique({where:{id},select:{store:{select:{profile:true}}}});
+            if(product?.store?.profile?.indipayApprovedMerchantDraftStoreV1===true) fail(409,"Use Merchant product management to remove this listing.");
             await tx.marketplaceProduct.update({ where: { id }, data: { active: false } });
         } else if (section === "applications") {
             fail(409, "Jaytrade manages application stages.");

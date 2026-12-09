@@ -29,6 +29,6 @@ export default async function marketplaceRequest(path, method = "GET", body) {
     throw new Error(`Superstore API returned an unexpected response (HTTP ${response.status}). Check that VITE_API_URL points to the backend.`);
   }
   const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.message || "Superstore request failed."), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error(result.message || "Superstore request failed."), { status: response.status, code: result.code });
   return result;
 }

@@ -191,7 +191,7 @@ async function main() {
     const settings = guardedEnvironment();
     // Identity and migration history are checked before importing Prisma.
     const before = await inspect(settings);
-    if (!["20261208140000_resale_listing_foundation", "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation"].includes(before.revision)) throw new Error("The S6 migration is not current; no migration will be run here.");
+    if (!["20261208140000_resale_listing_foundation", "20261208160000_marketplace_shopping_state", "20261208180000_merchant_registration_foundation", "20261209100000_merchant_store_branding"].includes(before.revision)) throw new Error("The S6 migration is not current; no migration will be run here.");
     const products = C.catalogue();
     const missing = products.flatMap(p => p.images.filter(i => i.missing).map(i => i.filename));
     const invalid = products.flatMap(p => p.images.filter(i => i.error).map(i => `${i.filename}: ${i.error}`));

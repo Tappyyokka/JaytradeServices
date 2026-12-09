@@ -101,6 +101,8 @@ export default function ProductDetails({
   onCart,
   onSave,
   onAdd,
+  ownProduct = false,
+  onManageProduct,
   busy,
   reviewAccess,
   recommendations,
@@ -151,6 +153,7 @@ export default function ProductDetails({
         <div className="mp-detail-price"><strong>{money.format(offer.price)}</strong>
           {discount > 0 && <><del>{money.format(offer.original)}</del><span>{discount}% off</span></>}
         </div>
+        {ownProduct && <><span className="mp-your-product">Your product</span><p className="mp-own-product-message">You cannot buy your own product. You can still save it to your wishlist.</p></>}
         <p aria-live="polite">{product.sample ? "Catalog preview" : offer.needsVariant
           ? hasAvailableOption ? "Select options to check stock." : "Out of stock"
           : offer.stock > 0 ? offer.stock + " in stock" : "Out of stock"}</p>
@@ -166,7 +169,7 @@ export default function ProductDetails({
             </select>
           </label>)}
         </fieldset>}
-        <div className="mp-detail-quantity">
+        {!ownProduct && <div className="mp-detail-quantity">
           <div><span>Quantity</span>
             <div>
               <button type="button" className="mp-detail-button mp-detail-icon" aria-label="Decrease quantity" disabled={count <= 1} onClick={() => setQuantity(count - 1)}><Minus size={16} /></button>
@@ -175,9 +178,10 @@ export default function ProductDetails({
             </div>
           </div>
           {subtotal !== null && <div><span>Subtotal</span><strong>{money.format(subtotal)}</strong></div>}
-        </div>
-        {canBuy && !canAdd && <p className="mp-detail-muted">Your cart already contains some of this stock. Try a smaller quantity.</p>}
+        </div>}
+        {!ownProduct && canBuy && !canAdd && <p className="mp-detail-muted">Your cart already contains some of this stock. Try a smaller quantity.</p>}
         <div className="mp-detail-purchase">
+          {ownProduct ? <button type="button" className="mp-detail-button" onClick={onManageProduct}>Manage product</button> : <>
           <button type="button" className="mp-detail-button" disabled={!canAdd} onClick={() => onAdd(offer, count)}>Add to Cart</button>
           <button
   type="button"
@@ -186,6 +190,7 @@ export default function ProductDetails({
 >
   Checkout unavailable
 </button>
+          </>}
         </div>
       </section>
     </div>
