@@ -6,6 +6,7 @@ const { randomInt, randomUUID } = require("crypto");
 const prisma = require("../src/config/prisma");
 const rateLimit = require("../src/rateLimit");
 const { issuePreauth, issueSessionToken } = require("../src/csrf");
+const { sessionCookieOptionsFromEnvironment } = require("../src/httpSecurityConfig");
 
 const router = express.Router();
 
@@ -14,15 +15,7 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const SESSION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getCookieOptions() {
-  const isProduction = process.env.NODE_ENV === "production";
-
-  return {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    maxAge: SESSION_TTL_MS,
-    path: "/",
-  };
+  return sessionCookieOptionsFromEnvironment();
 }
 
 function createToken(user, sessionId) {
@@ -340,12 +333,10 @@ async function authenticateCustomer(req, res, next) {
         });
     }
     try {
-        const [session, user] = await prisma.$transaction([
-            prisma.authSession.findUnique({ where: { id: decoded.sid },
-                select: { userId: true, expiresAt: true, revokedAt: true } }),
-            prisma.user.findUnique({ where: { id: decoded.userId },
-                select: { id: true, isActive: true, role: true, adminRole: true } }),
-        ]);
+        const session = await prisma.authSession.findUnique({ where: { id: decoded.sid },
+            select: { userId: true, expiresAt: true, revokedAt: true } });
+        const user = session?.userId === decoded.userId ? await prisma.user.findUnique({ where: { id: decoded.userId },
+            select: { id: true, isActive: true, role: true, adminRole: true } }) : null;
         if (!session || session.userId !== decoded.userId || session.revokedAt || session.expiresAt <= new Date()) {
             return res.status(401).json({ success: false, message: "Your session has expired. Please log in again." });
         }
@@ -388,7 +379,7 @@ router.get("/me", authenticateCustomer, async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Account lookup error:", error);
+        console.error("Account lookup error:", error.code || error.name);
 
         return res.status(500).json({
             success: false,
@@ -457,7 +448,7 @@ router.get("/referrals", authenticateCustomer, async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Referral lookup error:", error);
+        console.error("Referral lookup error:", error.code || error.name);
 
         return res.status(500).json({
             success: false,
@@ -485,12 +476,7 @@ router.post("/logout", async (req, res) => {
             }
         }
     }
-    res.clearCookie(COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    path: "/",
-    });
+    res.clearCookie(COOKIE_NAME, sessionCookieOptionsFromEnvironment());
 
     return res.json({
         success: true,

@@ -236,6 +236,11 @@ if (process.argv[2] === "second-server") {
             await db.application.deleteMany({ where: { applicationId: { in: applicationIds } } });
             await db.marketplaceLedgerEntry.deleteMany({ where: { userId: { in: walletUsers } } });
             await db.marketplaceWallet.deleteMany({ where: { userId: { in: walletUsers } } });
+            await db.$transaction(async (tx) => {
+                await tx.$queryRaw`SELECT set_config('indipay.test_fixture_cleanup_token', ${process.env.INDIPAY_REGISTRATION_DEMO_ISOLATION}, true)`;
+                await tx.customerMoneyLedgerEntry.deleteMany({ where: { userId: { in: syntheticUsers } } });
+                await tx.customerMoneyAccount.deleteMany({ where: { userId: { in: syntheticUsers } } });
+            });
             await db.user.deleteMany({ where: { email: { in: identifiers } } });
             await db.$disconnect();
         }

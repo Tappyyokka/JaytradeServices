@@ -4,6 +4,7 @@ const { authenticateCustomer } = require("./auth");
 const { adminRoles, permissions, canAdmin, confirmation, audit } = require("../src/adminAccess");
 const { publicOrder, stageOf } = require("../src/superstoreOrders");
 const { plans, planTerms, publishedStore } = require("../src/merchantSubscription");
+const { activeFundingInstructions, decideFundingRequest, financeFundingRequests, isFinanceReviewer, publicRequest } = require("../src/customerMoneyFunding");
 
 const router = express.Router();
 const channels = ["indipay", "superstore", "offers", "announcements", "merchant-notifications"];
@@ -133,6 +134,56 @@ router.get("/wallet-reconciliation", route(async ({ user }) => {
     return { differences, limit: 100, guidance: "Compare differences to documented opening balances. Legacy opening balances may predate available ledger entries. No corrections are applied." };
 }));
 
+function requireCustomerMoneyFinance(user) {
+    if (!isFinanceReviewer(user)) fail(403, "Finance role access required.");
+}
+
+router.get("/funding-requests", route(async ({ user, query }) => {
+    requireCustomerMoneyFinance(user);
+    const status = String(query.status || "PENDING").toUpperCase();
+    if (!["PENDING", "APPROVED", "REJECTED", "ALL"].includes(status)) fail(422, "Choose a valid funding request status.");
+    const page = Math.min(10000, Math.max(1, Number.parseInt(query.page, 10) || 1));
+    return financeFundingRequests(db, { status, page });
+}));
+
+router.get("/funding-requests/:id", route(async ({ user, params }) => {
+    requireCustomerMoneyFinance(user);
+    const row = await db.customerMoneyFundingRequest.findUnique({ where: { id: params.id }, include: {
+        user: { select: { id: true, name: true, accountId: true, email: true } }, proof: true,
+        ledgerEntry: true, auditEvents: { orderBy: { createdAt: "asc" } },
+    } });
+    if (!row) fail(404, "Funding request is unavailable.");
+    await db.customerMoneyFundingAudit.create({ data: { requestId: row.id, actorUserId: user.id,
+        actorType: "finance", action: "REQUEST_VIEWED" } });
+    return { ...publicRequest(row), customer: row.user,
+        verifiedExternalReference: row.verifiedExternalReference,
+        reviewRemarks: row.reviewRemarks, verificationSource: row.verificationSource,
+        auditEvents: row.auditEvents.map((event) => ({ action: event.action, actorUserId: event.actorUserId,
+            actorType: event.actorType, details: event.details, createdAt: event.createdAt })) };
+}));
+
+router.post("/funding-requests/:id/approve", route(async ({ user, params, body }) => {
+    requireCustomerMoneyFinance(user);
+    const remarks = confirmation(body);
+    const config = await activeFundingInstructions(db);
+    if (!config.enabled) fail(404, "Customer Money funding is disabled; no approval can be recorded.");
+    const result = await decideFundingRequest(db, {
+        id: params.id, reviewerId: user.id, decision: "APPROVED",
+        verifiedExternalReference: body?.verifiedExternalReference,
+        verifiedAmountPaise: body?.verifiedAmountPaise, remarks,
+    }, { id: config.instructionId, version: config.instructionVersion, sourceScope: config.sourceScope });
+    return { success: true, replayed: result.replayed, request: publicRequest(result.request) };
+}));
+
+router.post("/funding-requests/:id/reject", route(async ({ user, params, body }) => {
+    requireCustomerMoneyFinance(user);
+    const reason = confirmation(body);
+    const result = await decideFundingRequest(db, {
+        id: params.id, reviewerId: user.id, decision: "REJECTED", remarks: reason,
+    }, null);
+    return { success: true, replayed: result.replayed, request: publicRequest(result.request) };
+}));
+
 const sections = {
     services: { area: "content", model: "serviceOverride", search: ["id", "description"] },
     plans: { area: "marketplace", model: "merchantPlanOverride", search: ["id"] },
@@ -168,11 +219,16 @@ function period(query, field) {
     return Object.keys(result).length ? { [field]: result } : {};
 }
 
-router.get("/session", route(({ user }) => ({
-    role: user.adminRole ?? "SUPER", grants: permissions(user), roles: Object.keys(adminRoles),
-    sections: Object.entries(sections).filter(([, config]) => canAdmin(user, config.area)).map(([name]) => name),
-    finance: canAdmin(user, "finance"), applications: canAdmin(user, "applications"), marketplace: canAdmin(user, "marketplace"),
-})));
+router.get("/session", route(async ({ user }) => {
+    const fundingInstructions = isFinanceReviewer(user) ? await activeFundingInstructions(db) : null;
+    return {
+        role: user.adminRole ?? "SUPER", grants: permissions(user), roles: Object.keys(adminRoles),
+        sections: [...Object.entries(sections).filter(([, config]) => canAdmin(user, config.area)).map(([name]) => name),
+            ...(isFinanceReviewer(user) ? ["fundingRequests"] : [])],
+        finance: canAdmin(user, "finance"), applications: canAdmin(user, "applications"), marketplace: canAdmin(user, "marketplace"),
+        customerMoneyFunding: isFinanceReviewer(user), customerMoneyFundingEnabled: fundingInstructions?.enabled === true,
+    };
+}));
 
 router.get("/dashboard", route(async ({ user, query }) => {
     const metrics = [];
@@ -190,10 +246,12 @@ router.get("/dashboard", route(async ({ user, query }) => {
     if (canAdmin(user, "applications")) tasks.push(task("Applications", db.application.count({ where: period(query, "submittedAt") })),
         task("Application sync failures", db.application.count({ where: { leadSyncStatus: "FAILED" } })));
     if (canAdmin(user, "finance")) tasks.push(
-        task("Customer wallet liabilities", db.marketplaceWallet.aggregate({ _sum: { balancePaise: true } }).then((x) => x._sum.balancePaise ?? 0), "paise"),
+        task("Legacy marketplace wallet balances", db.marketplaceWallet.aggregate({ _sum: { balancePaise: true } }).then((x) => x._sum.balancePaise ?? 0), "paise"),
         task("Wallet transaction volume", db.marketplaceLedgerEntry.count({ where: date })),
         task("Recorded test subscription payments", db.marketplaceLedgerEntry.aggregate({ where: { ...date, reference: { startsWith: "subscription:" } }, _sum: { amountPaise: true } }).then((x) => -(x._sum.amountPaise ?? 0)), "paise"),
         task("Pending wallet verifications", db.applicationDemoCredit.count({ where: { status: "pending" } })));
+    if (isFinanceReviewer(user)) tasks.push(task("Pending genuine Customer Money requests",
+        db.customerMoneyFundingRequest.count({ where: { status: "PENDING" } })));
     if (canAdmin(user, "support")) tasks.push(task("Open complaints", db.supportRequest.count({ where: { kind: "complaint", status: { not: "resolved" } } })));
     await Promise.all(tasks);
     return { metrics: metrics.sort((a, b) => a.label.localeCompare(b.label)),

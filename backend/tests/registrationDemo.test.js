@@ -47,6 +47,7 @@ function fixture() {
                 return state.registration;
             },
         },
+        customerMoneyRegistrationPayment: { findUnique: async () => null },
         marketplaceLedgerEntry: { create: async ({ data }) => { state.ledger.push(data); } },
         adminAudit: { create: async () => {} },
         applicationDemoCredit: {

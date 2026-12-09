@@ -5,6 +5,15 @@ async function enqueueDelivery(db, applicationId) {
     await db.$executeRaw`INSERT INTO "ApplicationDelivery" ("applicationId") VALUES (${applicationId})`;
 }
 
+function buildLeadPayload(application) {
+    const { applicationId, fullName, mobile, email, service, address, district, state, pincode, remarks, requestedLoanAmountPaise } = application;
+    return {
+        application_id: applicationId, fullName, mobile, email, service, address,
+        district, state, pincode, remarks: remarks ?? "",
+        ...(requestedLoanAmountPaise == null ? {} : { requested_loan_amount_paise: requestedLoanAmountPaise.toString() }),
+    };
+}
+
 async function deliverOne(db, endpoint, apiKey) {
     const [job] = await db.$queryRaw`
         WITH candidate AS (
@@ -21,7 +30,7 @@ async function deliverOne(db, endpoint, apiKey) {
     `;
     if (!job) return false;
     const application = await db.application.findUniqueOrThrow({ where: { applicationId: job.applicationId } });
-    const { applicationId, fullName, mobile, email, service, address, district, state, pincode, remarks } = application;
+    const { applicationId } = application;
     let reason = "upstream_unavailable";
     let leadId;
     let retryable = true;
@@ -29,8 +38,7 @@ async function deliverOne(db, endpoint, apiKey) {
         const response = await fetch(endpoint, {
             method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
             headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
-            body: JSON.stringify({ application_id: applicationId, fullName, mobile, email, service, address,
-                district, state, pincode, remarks: remarks ?? "" }),
+            body: JSON.stringify(buildLeadPayload(application)),
         });
         retryable = response.ok || response.status === 429 || response.status >= 500;
         if (response.ok) {
@@ -75,4 +83,4 @@ function startApplicationDelivery(db, endpoint, apiKey) {
     timer.unref();
 }
 
-module.exports = { enqueueDelivery, deliverOne, startApplicationDelivery };
+module.exports = { enqueueDelivery, buildLeadPayload, deliverOne, startApplicationDelivery };

@@ -1,5 +1,12 @@
 async function registrationDemoEnabled(db, env = process.env) {
-    if (env.INDIPAY_REGISTRATION_DEMO !== "1" || env.NODE_ENV !== "development" || env.RENDER) return false;
+    if (env.NODE_ENV !== "development" || env.RENDER) return false;
+    if (env.MANUAL_FINANCIAL_TEST_MODE === "1") {
+        try {
+            const [identity] = await db.$queryRaw`SELECT current_database() AS db, inet_server_addr()::text AS address, inet_server_port() AS port, current_user AS role, session_user AS session_role`;
+            return identity?.db === "indipay" && ["::1", "::1/128", "127.0.0.1", "127.0.0.1/32"].includes(identity.address) && identity.port === 5432 && identity.role === "postgres" && identity.session_role === "postgres";
+        } catch { return false; }
+    }
+    if (env.INDIPAY_REGISTRATION_DEMO !== "1") return false;
     return registrationDemoIsolationMatches(db, env);
 }
 

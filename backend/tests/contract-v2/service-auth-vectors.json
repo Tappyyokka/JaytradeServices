@@ -1,0 +1,21 @@
+{
+  "purpose": "synthetic test vector only; secret is not a deployment credential",
+  "secret": "synthetic-test-only-secret-not-for-deployment-000000000000",
+  "method": "POST",
+  "endpoint": "/api/integrations/indipay/v2/registration-payment-confirmations",
+  "timestamp": "1790000000",
+  "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "contractVersion": "indipay-jaytrade-registration-confirmation-v2",
+  "payloadDigest": "1f56611268f03dd0882af3c2c001f92537655c51d5947f7e18efc937310619bf",
+  "headers": {
+    "X-Indipay-Service-Identity": "indipay",
+    "X-Indipay-Service-Audience": "jaytrade",
+    "X-Indipay-Auth-Version": "hmac-sha256-v1",
+    "X-Indipay-Request-Timestamp": "1790000000",
+    "X-Indipay-Request-Nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "X-Indipay-Contract-Version": "indipay-jaytrade-registration-confirmation-v2",
+    "X-Indipay-Payload-Digest": "1f56611268f03dd0882af3c2c001f92537655c51d5947f7e18efc937310619bf",
+    "X-Indipay-Signature": "v1=61f029f57c698c83c3605b801b72e1b684b2d2693e01670ffba5b3543d3d30cb"
+  },
+  "signingRepresentation": "indipay-service-auth-v1\nindipay\njaytrade\nPOST\n/api/integrations/indipay/v2/registration-payment-confirmations\n1790000000\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nindipay-jaytrade-registration-confirmation-v2\n1f56611268f03dd0882af3c2c001f92537655c51d5947f7e18efc937310619bf"
+}

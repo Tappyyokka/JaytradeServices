@@ -1,9 +1,9 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { deliverOne } = require("../src/applicationDelivery");
+const { buildLeadPayload, deliverOne } = require("../src/applicationDelivery");
 const { deliverConfirmation } = require("../src/registrationConfirmationDelivery");
 
-function fixture(confirmation = false) {
+function fixture(confirmation = false, requestedLoanAmountPaise = null) {
     const applicationId = "IND-DELIVERY-FIXTURE";
     const request = { applicationId, attempts: 0 };
     const results = [];
@@ -22,7 +22,7 @@ function fixture(confirmation = false) {
             application: { update: async ({ data }) => { results.push(data); } },
             applicationDemoRegistration: { updateMany: async ({ data }) => { results.push(data); } },
         }),
-        application: { findUniqueOrThrow: async () => ({ applicationId, fullName: "Synthetic customer" }) },
+        application: { findUniqueOrThrow: async () => ({ applicationId, fullName: "Synthetic customer", requestedLoanAmountPaise }) },
         applicationDemoRegistration: { findUniqueOrThrow: async () => original },
     };
     const env = { NODE_ENV: "development", INDIPAY_REGISTRATION_DEMO: "1",
@@ -31,6 +31,19 @@ function fixture(confirmation = false) {
     const deliver = () => confirmation ? deliverConfirmation(db, applicationId, env) : deliverOne(db, "http://fixture.invalid", "fixture-key");
     return { deliver, results, original, applicationId, env };
 }
+
+test("durable lead delivery sends requested loan paise as a canonical decimal string", async (t) => {
+    const { deliver } = fixture(false, 100000000n);
+    let payload;
+    t.mock.method(globalThis, "fetch", async (_url, options) => {
+        payload = JSON.parse(options.body);
+        return Response.json({ success: true, lead_id: 42 });
+    });
+    await deliver();
+    assert.equal(payload.requested_loan_amount_paise, "100000000");
+    assert.equal(buildLeadPayload({ applicationId: "IND-1", requestedLoanAmountPaise: 100000000n }).requested_loan_amount_paise, "100000000");
+    assert.equal(Object.hasOwn(buildLeadPayload({ applicationId: "IND-LEGACY", requestedLoanAmountPaise: null }), "requested_loan_amount_paise"), false);
+});
 
 test("outage preserves the enquiry ID, backs off and retries the original lead", async (t) => {
     const { deliver, results, applicationId } = fixture();

@@ -11,6 +11,10 @@ const { installPublicReviews, installSocialRoutes, socialNotifications } = requi
 
 const router = express.Router();
 
+// Only the explicitly isolated shopping-intent router precedes the preview gate.
+router.use("/shopping-state", require("./shoppingState"));
+router.use("/merchant-management", require("./merchantManagement"));
+
 // TEMPORARY SUPER STORE PREVIEW MODE
 const SUPERSTORE_PREVIEW_MODE = true;
 
@@ -132,7 +136,7 @@ const approveRefund = installOrderRoutes(router, prisma, route, fail);
 
 router.get("/notifications", route(async ({ user }) => {
     const where = { checkoutDetails: { path: ["demo"], equals: true } };
-    const [purchases, sales, updates, social] = await Promise.all([
+    const [purchases, sales, updates, social, funding] = await Promise.all([
         prisma.marketplaceCheckout.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 12 }),
         prisma.marketplaceOrder.findMany({ where: { ...where, lines: { array_contains: [{ sellerId: user.id }] } },
             orderBy: { createdAt: "desc" }, take: 12 }),
@@ -143,9 +147,16 @@ router.get("/notifications", route(async ({ user }) => {
             orderBy: { managementUpdatedAt: "desc" }, take: 30,
         }),
         socialNotifications(prisma, user.id),
+        prisma.customerMoneyFundingNotification.findMany({ where: { userId: user.id },
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 30,
+            select: { id: true, requestId: true, event: true, createdAt: true } }),
     ]);
     const events = [
         ...social,
+        ...funding.map((notice) => ({ id: notice.requestId, key: "customer-money-funding-" + notice.id,
+            date: notice.createdAt, title: notice.event === "SUBMITTED" ? "Customer Money funding request received"
+                : notice.event === "APPROVED" ? "Customer Money funding request approved"
+                    : "Customer Money funding request reviewed" })),
         ...purchases.map(({ id, createdAt }) => ({ id, key: id, date: createdAt, title: "Demo order placed and wallet payment confirmed" })),
         ...sales.map(({ id, createdAt }) => ({ id, key: "seller-" + id, date: createdAt, seller: true, title: "New customer order · Demo" })),
         ...updates.flatMap((order) => (order.management?.events ?? []).flatMap((event, index) => {

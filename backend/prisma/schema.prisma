@@ -24,12 +24,28 @@ model User {
   applications Application[]
   authSessions AuthSession[]
   marketplaceStore MarketplaceStore?
+  merchantRegistration MerchantRegistration?
+  resaleListings ResaleListing[]
+  resaleEvents ResaleModerationEvent[] @relation("ResaleEventActor")
   marketplaceWallet MarketplaceWallet?
+  customerMoneyAccount CustomerMoneyAccount?
+  customerMoneyLedgerActions CustomerMoneyLedgerEntry[] @relation("CustomerMoneyLedgerActor")
+  customerMoneyFundingRequests CustomerMoneyFundingRequest[] @relation("CustomerMoneyFundingCustomer")
+  reviewedCustomerMoneyFundingRequests CustomerMoneyFundingRequest[] @relation("CustomerMoneyFundingReviewer")
+  customerMoneyFundingNotifications CustomerMoneyFundingNotification[]
+  customerMoneyRegistrationPayments CustomerMoneyRegistrationPayment[] @relation("CustomerMoneyRegistrationCustomer")
+  customerMoneyRegistrationPaymentAudits CustomerMoneyRegistrationPaymentAudit[] @relation("CustomerMoneyRegistrationPaymentActor")
+  customerMoneyRegistrationPaymentCompensations CustomerMoneyRegistrationPaymentCompensation[] @relation("CustomerMoneyRegistrationCompensationCustomer")
+  customerMoneyRegistrationPaymentCompensationAudits CustomerMoneyRegistrationPaymentCompensationAudit[] @relation("CustomerMoneyRegistrationCompensationAuditActor")
+  customerMoneyFinalServicePaymentExercises CustomerMoneyFinalServicePaymentExercise[] @relation("CustomerMoneyFinalPaymentCustomer")
+  customerMoneyFinalServicePaymentAudits CustomerMoneyFinalServicePaymentAudit[] @relation("CustomerMoneyFinalPaymentActor")
   marketplaceOrders MarketplaceOrder[]
   marketplaceAddresses MarketplaceAddress[]
   marketplaceCheckouts MarketplaceCheckout[]
   marketplaceFollows MarketplaceFollow[]
   marketplaceProductStates MarketplaceProductState[]
+  marketplaceCartItems MarketplaceCartItem[]
+  resaleShoppingStates ResaleShoppingState[]
   marketplaceReviews MarketplaceReview[]
   marketplaceReviewReports MarketplaceReviewReport[]
   marketplaceSocialPreference MarketplaceSocialPreference?
@@ -154,6 +170,7 @@ model MarketplaceProduct {
   reviews MarketplaceReview[]
   announcements MarketplacePost[]
   variants MarketplaceVariant[]
+  cartItems MarketplaceCartItem[]
   @@index([sellerId])
 }
 
@@ -273,6 +290,428 @@ model MarketplaceLedgerEntry {
   @@index([userId, createdAt])
 }
 
+enum CustomerMoneyTransactionType {
+  VERIFIED_CREDIT
+  REGISTRATION_PAYMENT
+  SERVICE_BILL_PAYMENT
+  AUTHORIZED_REFUND
+  COMPENSATING_ADJUSTMENT
+  REGISTRATION_PAYMENT_COMPENSATION
+}
+
+enum CustomerMoneyFundingClassification {
+  VERIFIED_CUSTOMER_FUNDS
+}
+
+enum CustomerMoneyDirection {
+  CREDIT
+  DEBIT
+}
+
+enum CustomerMoneyFundingRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum CustomerMoneyFundingNotificationEvent {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum CustomerMoneyFundingAuditAction {
+  REQUEST_SUBMITTED
+  REQUEST_VIEWED
+  PROOF_ACCESSED
+  SYNTHETIC_VERIFICATION_CREATED
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+}
+
+enum CustomerMoneyVerificationSource {
+  SYNTHETIC_SETTLEMENT_RECORD
+}
+
+enum CustomerMoneyRegistrationPaymentStatus {
+  RECORDED
+}
+
+enum CustomerMoneyRegistrationConfirmationStatus {
+  PENDING
+}
+
+enum CustomerMoneyRegistrationPaymentAuditAction {
+  PAYMENT_RECORDED
+}
+
+// This logical account is the only spendable balance for genuine customer-funded
+// Indipay money. MarketplaceWallet remains a separate legacy marketplace account.
+model CustomerMoneyAccount {
+  id String @id @default(uuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  balancePaise BigInt @default(0)
+  currency String @default("INR") @db.VarChar(3)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  entries CustomerMoneyLedgerEntry[]
+  registrationPaymentCompensations CustomerMoneyRegistrationPaymentCompensation[]
+  finalServicePaymentExercises CustomerMoneyFinalServicePaymentExercise[]
+
+  @@unique([id, userId])
+}
+
+model CustomerMoneyLedgerEntry {
+  id String @id @default(uuid())
+  accountId String
+  userId String
+  account CustomerMoneyAccount @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict, onUpdate: NoAction)
+  type CustomerMoneyTransactionType
+  fundingClassification CustomerMoneyFundingClassification
+  direction CustomerMoneyDirection
+  amountPaise BigInt
+  sourceOperation String @db.VarChar(50)
+  sourceRecordId String @db.VarChar(150)
+  reference String @unique @db.VarChar(120)
+  idempotencyKey String @unique @db.VarChar(120)
+  actorUserId String?
+  actor User? @relation("CustomerMoneyLedgerActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reversalOfId String? @unique
+  reversalOf CustomerMoneyLedgerEntry? @relation("CustomerMoneyReversals", fields: [reversalOfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reversal CustomerMoneyLedgerEntry? @relation("CustomerMoneyReversals")
+  fundingRequest CustomerMoneyFundingRequest? @relation("CustomerMoneyFundingLedger")
+  registrationPayment CustomerMoneyRegistrationPayment? @relation("CustomerMoneyRegistrationLedger")
+  compensationOriginalDebit CustomerMoneyRegistrationPaymentCompensation? @relation("CustomerMoneyCompensationOriginalDebit")
+  compensationCredit CustomerMoneyRegistrationPaymentCompensation? @relation("CustomerMoneyCompensationCreditLedger")
+  finalServicePaymentExercise CustomerMoneyFinalServicePaymentExercise? @relation("CustomerMoneyFinalServicePaymentLedger")
+  finalServiceRefundCredit CustomerMoneyFinalServiceRefund? @relation("CMFinalRefundCredit")
+  createdAt DateTime @default(now())
+
+  @@unique([sourceOperation, sourceRecordId, type], map: "CustomerMoneyLedgerEntry_sourceOperation_sourceRecordId_type_ke")
+  @@index([accountId, createdAt, id])
+  @@index([userId, createdAt, id])
+}
+
+model CustomerMoneyFundingRequest {
+  id String @id @default(uuid())
+  userId String
+  user User @relation("CustomerMoneyFundingCustomer", fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  requestedAmountPaise BigInt
+  paymentMethod String @db.VarChar(40)
+  customerTransactionReference String @db.VarChar(80)
+  paymentInstructionId String @db.VarChar(120)
+  paymentInstructionVersion String @db.VarChar(80)
+  paymentSourceScope String @db.VarChar(120)
+  idempotencyKey String @db.VarChar(120)
+  submissionDigest String @db.Char(64)
+  status CustomerMoneyFundingRequestStatus @default(PENDING)
+  submittedAt DateTime @default(now()) @db.Timestamptz(6)
+  reviewedAt DateTime? @db.Timestamptz(6)
+  reviewedById String?
+  reviewer User? @relation("CustomerMoneyFundingReviewer", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  verifiedExternalReference String? @db.VarChar(120)
+  verifiedAmountPaise BigInt?
+  verificationSource CustomerMoneyVerificationSource?
+  verificationRecordId String? @unique
+  verificationRecord CustomerMoneyMockVerificationRecord? @relation(fields: [verificationRecordId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  rejectionReason String? @db.VarChar(1000)
+  reviewRemarks String? @db.VarChar(1000)
+  ledgerEntryId String? @unique
+  ledgerEntry CustomerMoneyLedgerEntry? @relation("CustomerMoneyFundingLedger", fields: [ledgerEntryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  proof CustomerMoneyFundingProof?
+  auditEvents CustomerMoneyFundingAudit[]
+  notifications CustomerMoneyFundingNotification[]
+
+  @@unique([userId, idempotencyKey], map: "CMFundingRequest_user_idempotency_key")
+  @@unique([paymentSourceScope, customerTransactionReference], map: "CMFundingRequest_scope_customer_ref_key")
+  @@unique([paymentSourceScope, verifiedExternalReference], map: "CMFundingRequest_scope_verified_ref_key")
+  @@index([status, submittedAt, id], map: "CMFundingRequest_status_submitted_idx")
+  @@index([userId, submittedAt, id], map: "CMFundingRequest_user_submitted_idx")
+}
+
+model CustomerMoneyFundingProof {
+  id String @id @default(uuid()) @db.Uuid
+  requestId String @unique
+  request CustomerMoneyFundingRequest @relation(fields: [requestId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  storageKey String @unique @db.VarChar(36)
+  originalFilename String @db.VarChar(255)
+  verifiedMimeType String @db.VarChar(100)
+  fileSize BigInt
+  sha256 String @db.Char(64)
+  securityStatus String @default("QUARANTINED") @db.VarChar(24)
+  uploadedAt DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model CustomerMoneyMockVerificationRecord {
+  id String @id @default(uuid())
+  paymentSourceScope String @db.VarChar(120)
+  externalReference String @db.VarChar(120)
+  amountPaise BigInt
+  source CustomerMoneyVerificationSource
+  evidenceDigest String @db.Char(64)
+  recordedAt DateTime @default(now()) @db.Timestamptz(6)
+  consumedByRequest CustomerMoneyFundingRequest?
+
+  @@unique([paymentSourceScope, externalReference], map: "CMMockVerification_scope_external_ref_key")
+}
+
+model CustomerMoneyFundingAudit {
+  id String @id @default(uuid())
+  requestId String
+  request CustomerMoneyFundingRequest @relation(fields: [requestId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  actorUserId String?
+  actorType String @db.VarChar(24)
+  action CustomerMoneyFundingAuditAction
+  details Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([requestId, createdAt, id], map: "CMFundingAudit_request_created_idx")
+  @@index([actorUserId, createdAt], map: "CMFundingAudit_actor_created_idx")
+}
+
+model CustomerMoneyFundingNotification {
+  id String @id @default(uuid())
+  requestId String
+  request CustomerMoneyFundingRequest @relation(fields: [requestId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  event CustomerMoneyFundingNotificationEvent
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  readAt DateTime? @db.Timestamptz(6)
+
+  @@unique([requestId, event], map: "CMFundingNotification_request_event_key")
+  @@index([userId, createdAt, id], map: "CMFundingNotification_user_created_idx")
+}
+
+// The local debit is a genuine Customer Money ledger transaction, but this
+// workflow is exposed only inside the guarded synthetic development database.
+// A payment record never means Jaytrade has confirmed registration.
+model CustomerMoneyRegistrationPayment {
+  id String @id @default(uuid())
+  paymentReference String @unique @db.VarChar(80)
+  userId String
+  user User @relation("CustomerMoneyRegistrationCustomer", fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  applicationId String @unique @db.VarChar(100)
+  application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Restrict, onUpdate: NoAction)
+  offerId String @db.Char(64)
+  offerVersion String @db.VarChar(80)
+  offerExpiresAt DateTime @db.Timestamptz(6)
+  service String @db.VarChar(200)
+  department String @db.VarChar(200)
+  staff String @db.VarChar(200)
+  amountPaise BigInt
+  balanceAfterPaise BigInt
+  idempotencyKey String @db.VarChar(120)
+  status CustomerMoneyRegistrationPaymentStatus @default(RECORDED)
+  confirmationStatus CustomerMoneyRegistrationConfirmationStatus @default(PENDING)
+  ledgerEntryId String @unique
+  ledgerEntry CustomerMoneyLedgerEntry @relation("CustomerMoneyRegistrationLedger", fields: [ledgerEntryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  auditEvents CustomerMoneyRegistrationPaymentAudit[]
+  confirmationOutbox CustomerMoneyRegistrationConfirmationOutbox?
+  compensation CustomerMoneyRegistrationPaymentCompensation?
+
+  @@unique([userId, idempotencyKey], map: "CMRegPayment_user_idempotency_key")
+  @@index([userId, createdAt, id], map: "CMRegPayment_user_created_idx")
+}
+
+enum CustomerMoneyConfirmationDeliveryStatus {
+  PENDING
+  CLAIMED
+  RETRYABLE
+  DELIVERED
+  CLOSED
+  MANUAL_REVIEW
+}
+
+model CustomerMoneyRegistrationConfirmationOutbox {
+  id String @id @default(uuid())
+  paymentId String @unique(map: "CMRegOutbox_payment_key")
+  payment CustomerMoneyRegistrationPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMRegOutbox_payment_fkey")
+  paymentReference String @unique(map: "CMRegOutbox_reference_key") @db.VarChar(80)
+  contractVersion String @db.VarChar(64)
+  payload Json
+  payloadDigest String @db.Char(64)
+  status CustomerMoneyConfirmationDeliveryStatus @default(PENDING)
+  attemptCount Int @default(0)
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz(6)
+  leaseId String? @db.VarChar(120)
+  leaseExpiresAt DateTime? @db.Timestamptz(6)
+  claimGeneration BigInt @default(0)
+  failureClass String? @db.VarChar(80)
+  decisionEvidence Json?
+  decisionEvidenceMac String? @db.Char(64)
+  decisionRecordedAt DateTime? @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  compensation CustomerMoneyRegistrationPaymentCompensation?
+  recovery CustomerMoneyRegistrationRecovery?
+
+  @@index([status, nextAttemptAt, createdAt], map: "CMRegOutbox_ready_idx")
+  @@index([leaseExpiresAt], map: "CMRegOutbox_lease_expiry_idx")
+}
+
+model CustomerMoneyRegistrationRecovery {
+  outboxId String @id
+  outbox CustomerMoneyRegistrationConfirmationOutbox @relation(fields: [outboxId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  attempts Int
+  nextAttemptAt DateTime @db.Timestamptz(6)
+  failureClass String? @db.VarChar(48)
+  manualReview Boolean @default(false)
+}
+
+enum CustomerMoneyRegistrationPaymentCompensationAuditAction {
+  COMPENSATION_RECORDED
+}
+
+// Immutable accounting evidence for a full Customer Money credit authorized by
+// a worker-validated, cryptographically attested Jaytrade closure decision.
+model CustomerMoneyRegistrationPaymentCompensation {
+  id String @id @default(uuid())
+  compensationReference String @unique(map: "CustomerMoneyRegistrationPaymentCompensation_compensationRefere") @db.VarChar(80)
+  paymentId String @unique
+  payment CustomerMoneyRegistrationPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  userId String
+  user User @relation("CustomerMoneyRegistrationCompensationCustomer", fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  accountId String
+  account CustomerMoneyAccount @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict, onUpdate: NoAction, map: "CustomerMoneyRegistrationPaymentCompensation_accountId_userId_f")
+  applicationId String @db.VarChar(100)
+  application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Restrict, onUpdate: NoAction)
+  originalDebitLedgerEntryId String @unique(map: "CMRegComp_original_debit_key")
+  originalDebitLedgerEntry CustomerMoneyLedgerEntry @relation("CustomerMoneyCompensationOriginalDebit", fields: [originalDebitLedgerEntryId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMRegComp_original_debit_fkey")
+  amountPaise BigInt
+  currency String @default("INR") @db.VarChar(3)
+  outboxId String @unique
+  outbox CustomerMoneyRegistrationConfirmationOutbox @relation(fields: [outboxId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  confirmationId String @db.VarChar(120)
+  confirmationContractVersion String @db.VarChar(64)
+  payloadDigest String @db.Char(64)
+  compensationLedgerEntryId String @unique(map: "CMRegComp_credit_ledger_key")
+  compensationLedgerEntry CustomerMoneyLedgerEntry @relation("CustomerMoneyCompensationCreditLedger", fields: [compensationLedgerEntryId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMRegComp_credit_ledger_fkey")
+  postCompensationBalancePaise BigInt
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  auditEvents CustomerMoneyRegistrationPaymentCompensationAudit[]
+
+  @@index([userId, createdAt, id], map: "CMRegComp_user_created_idx")
+  @@index([applicationId], map: "CMRegComp_application_idx")
+}
+
+model CustomerMoneyRegistrationPaymentCompensationAudit {
+  id String @id @default(uuid())
+  compensationId String
+  compensation CustomerMoneyRegistrationPaymentCompensation @relation(fields: [compensationId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CustomerMoneyRegistrationPaymentCompensationAudit_compensationI")
+  actorUserId String?
+  actor User? @relation("CustomerMoneyRegistrationCompensationAuditActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CustomerMoneyRegistrationPaymentCompensationAudit_actorUserId_f")
+  actorType String @db.VarChar(24)
+  action CustomerMoneyRegistrationPaymentCompensationAuditAction
+  details Json
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([compensationId, action], map: "CMRegCompAudit_comp_action_key")
+  @@index([compensationId, createdAt, id], map: "CMRegCompAudit_comp_created_idx")
+}
+
+model CustomerMoneyRegistrationPaymentAudit {
+  id String @id @default(uuid())
+  paymentId String
+  payment CustomerMoneyRegistrationPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  actorUserId String
+  actor User @relation("CustomerMoneyRegistrationPaymentActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  action CustomerMoneyRegistrationPaymentAuditAction
+  details Json
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([paymentId, createdAt, id], map: "CMRegPaymentAudit_payment_created_idx")
+}
+
+// A guarded, non-commercial exercise bound to one accepted immutable Jaytrade bill.
+// It is deliberately separate from registration payment evidence and legacy Marketplace money.
+model CustomerMoneyFinalServicePaymentExercise {
+  id String @id @default(uuid())
+  paymentReference String @unique(map: "CMFinalPayment_reference_key") @db.VarChar(80)
+  userId String
+  user User @relation("CustomerMoneyFinalPaymentCustomer", fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalPayment_user_fkey")
+  accountId String
+  account CustomerMoneyAccount @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalPayment_account_user_fkey")
+  applicationId String @db.VarChar(100)
+  application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalPayment_application_fkey")
+  registeredServiceId String @db.VarChar(80)
+  serviceName String @db.VarChar(200)
+  billId String @db.VarChar(36)
+  billVersion Int
+  termsVersion String @db.VarChar(36)
+  billDigest String @db.Char(64)
+  acceptanceReference String @db.VarChar(36)
+  quotationId String @unique(map: "CMFinalPayment_quote_key") @db.VarChar(36)
+  currency String @default("INR") @db.VarChar(3)
+  amountPaise BigInt
+  balanceAfterPaise BigInt
+  ledgerEntryId String @unique(map: "CMFinalPayment_ledger_key")
+  ledgerEntry CustomerMoneyLedgerEntry @relation("CustomerMoneyFinalServicePaymentLedger", fields: [ledgerEntryId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalPayment_ledger_fkey")
+  idempotencyKey String @db.VarChar(120)
+  environment String @default("SYNTHETIC_TEST") @db.VarChar(24)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  outbox CustomerMoneyFinalServicePaymentOutbox?
+  auditEvents CustomerMoneyFinalServicePaymentAudit[]
+  refund CustomerMoneyFinalServiceRefund?
+
+  @@unique([userId, idempotencyKey], map: "CMFinalPayment_user_idempotency_key")
+  @@unique([billId, billVersion], map: "CMFinalPayment_bill_version_key")
+  @@index([userId, createdAt, id], map: "CMFinalPayment_user_created_idx")
+}
+
+model CustomerMoneyFinalServiceRefund {
+  reference String @id @db.VarChar(80)
+  paymentId String @unique(map: "CMFinalRefund_payment_key")
+  payment CustomerMoneyFinalServicePaymentExercise @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalRefund_payment_fkey")
+  creditLedgerEntryId String @unique(map: "CMFinalRefund_credit_key")
+  creditLedgerEntry CustomerMoneyLedgerEntry @relation("CMFinalRefundCredit", fields: [creditLedgerEntryId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalRefund_credit_fkey")
+  approvalId String @unique(map: "CMFinalRefund_approval_key") @db.VarChar(36)
+  approvalDigest String @db.Char(64)
+  approval Json
+  receipt Json
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model CustomerMoneyFinalServicePaymentOutbox {
+  id String @id @default(uuid())
+  paymentId String @unique(map: "CMFinalOutbox_payment_key") @db.VarChar(36)
+  payment CustomerMoneyFinalServicePaymentExercise @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalOutbox_payment_fkey")
+  paymentReference String @unique(map: "CMFinalOutbox_reference_key") @db.VarChar(80)
+  contractVersion String @db.VarChar(64)
+  payload Json
+  payloadDigest String @db.Char(64)
+  status CustomerMoneyConfirmationDeliveryStatus @default(PENDING)
+  attemptCount Int @default(0)
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz(6)
+  leaseId String? @db.VarChar(120)
+  leaseExpiresAt DateTime? @db.Timestamptz(6)
+  claimGeneration BigInt @default(0)
+  failureClass String? @db.VarChar(80)
+  decisionEvidence Json?
+  decisionEvidenceMac String? @db.Char(64)
+  decisionRecordedAt DateTime? @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([status, nextAttemptAt, createdAt], map: "CMFinalOutbox_ready_idx")
+  @@index([leaseExpiresAt], map: "CMFinalOutbox_lease_expiry_idx")
+}
+
+model CustomerMoneyFinalServicePaymentAudit {
+  id String @id @default(uuid())
+  paymentId String
+  payment CustomerMoneyFinalServicePaymentExercise @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalPaymentAudit_payment_fkey")
+  actorUserId String
+  actor User @relation("CustomerMoneyFinalPaymentActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "CMFinalPaymentAudit_actor_fkey")
+  action String @db.VarChar(32)
+  details Json
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([paymentId, createdAt, id], map: "CMFinalPaymentAudit_payment_created_idx")
+}
+
 model MarketplaceOrder {
   id String @id
   userId String
@@ -292,6 +731,8 @@ model MarketplaceOrder {
 model Application {
   id              String   @id @default(uuid())
   applicationId   String   @unique
+  submissionToken String?  @unique @db.Uuid
+  submissionDigest String? @db.Char(64)
 
   userId          String?
   user            User?    @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -306,6 +747,7 @@ model Application {
   state           String
   pincode         String
   remarks         String?
+  requestedLoanAmountPaise BigInt?
 
   status          String   @default("Pending")
   submittedAt     DateTime @default(now())
@@ -313,8 +755,39 @@ model Application {
   leadId          String?
   leadSyncStatus  String   @default("PENDING")
   delivery        ApplicationDelivery?
+  documents       ApplicationDocument[]
+  customerMoneyRegistrationPayment CustomerMoneyRegistrationPayment?
+  customerMoneyRegistrationPaymentCompensations CustomerMoneyRegistrationPaymentCompensation[]
+  customerMoneyFinalServicePaymentExercises CustomerMoneyFinalServicePaymentExercise[]
 
   @@index([userId])
+}
+
+model ApplicationDocument {
+  id                String      @id @default(uuid()) @db.Uuid
+  applicationId     String      @db.VarChar(100)
+  application       Application @relation(fields: [applicationId], references: [applicationId], onDelete: Cascade, onUpdate: NoAction)
+  storageKey        String      @unique @db.VarChar(36)
+  originalFilename  String      @db.VarChar(255)
+  verifiedMimeType  String      @db.VarChar(100)
+  fileSize          BigInt
+  uploadedAt        DateTime    @default(now()) @db.Timestamptz(6)
+  securityStatus    String      @default("QUARANTINED") @db.VarChar(24)
+
+  @@index([applicationId, uploadedAt])
+}
+
+model ApplicationDocumentAudit {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String?  @db.VarChar(100)
+  documentId    String?  @db.Uuid
+  actorUserId   String?
+  actorType     String   @db.VarChar(32)
+  action        String   @db.VarChar(48)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([applicationId, createdAt])
+  @@index([documentId, createdAt])
 }
 
 model ApplicationDelivery {
@@ -367,4 +840,104 @@ model ApplicationDemoCredit {
   createdAt    DateTime  @default(now())
 
   @@index([userId, createdAt])
+}
+
+// S6: independent individual-seller catalogue; no wallet/order relation.
+enum ResaleListingStatus {
+  DRAFT
+  PENDING_APPROVAL
+  REJECTED
+  PUBLISHED
+  SOLD
+  ARCHIVED
+}
+
+model ResaleListing {
+  id          String @id @default(uuid())
+  sellerId    String
+  seller      User @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  name        String @db.VarChar(100)
+  category    String @db.VarChar(40)
+  brand       String @db.VarChar(60)
+  condition   String @db.VarChar(30)
+  pricePaise  BigInt
+  location    String @db.VarChar(100)
+  description String @db.VarChar(1500)
+  negotiable  Boolean @default(false)
+  status      ResaleListingStatus @default(DRAFT)
+  version     Int @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  publishedAt DateTime?
+  images      ResaleListingImage[]
+  moderation  ResaleModerationEvent[]
+  shoppingStates ResaleShoppingState[]
+  @@index([sellerId, status, updatedAt])
+  @@index([status, publishedAt, id])
+}
+
+model ResaleListingImage {
+  id        String @id @default(uuid())
+  listingId String
+  listing   ResaleListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  position  Int
+  mimeType  String @db.VarChar(20)
+  content   Bytes
+  size      Int
+  sha256    String @db.VarChar(64)
+  @@unique([listingId, position])
+}
+
+model ResaleModerationEvent {
+  id        String @id @default(uuid())
+  listingId String
+  listing   ResaleListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  actorId   String
+  actor     User @relation("ResaleEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  action    String @db.VarChar(20)
+  reason    String @db.VarChar(1000)
+  version   Int
+  createdAt DateTime @default(now())
+  @@unique([listingId, version])
+}
+
+// S6.2: shopping intent only; no reservation, order or payment side effects.
+model MarketplaceCartItem {
+  userId String
+  productId String
+  variantKey String @default("")
+  quantity Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product MarketplaceProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  @@id([userId, productId, variantKey])
+  @@index([productId])
+}
+
+model ResaleShoppingState {
+  userId String
+  listingId String
+  saved Boolean @default(false)
+  inCart Boolean @default(false)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing ResaleListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  @@id([userId, listingId])
+  @@index([listingId])
+}
+
+// Local-only, non-financial merchant approval. Never confers a paid subscription.
+model MerchantRegistration {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  username String @unique
+  name String
+  description String
+  businessName String
+  contactEmail String
+  contactPhone String
+  status String @default("PENDING")
+  version Int @default(1)
+  reviewReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, userId])
 }

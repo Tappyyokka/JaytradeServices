@@ -1,0 +1,60 @@
+{
+  "contractVersion": "indipay-jaytrade-registration-confirmation-v2",
+  "rules": "Recursive object keys sorted by UTF-16 code units; compact JSON; JSON.stringify-compatible string escaping; UTF-8 bytes; safe integers only; no Unicode normalization; timestamps retained exactly as supplied.",
+  "vectors": [
+    {
+      "name": "ordinary-confirmation",
+      "payload": {
+        "contractVersion": "indipay-jaytrade-registration-confirmation-v2",
+        "paymentReference": "CMREG-synthetic-0001",
+        "applicationReference": "IND-SYN-0001",
+        "leadId": 4812,
+        "offerId": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "offerVersion": "jaytrade-primary-approval-snapshot-v1",
+        "service": "Synthetic Business Registration",
+        "department": "Corporate Services",
+        "staff": "Synthetic Reviewer",
+        "amountPaise": 10000000,
+        "currency": "INR",
+        "paymentTimestamp": "2026-12-03T09:08:07.006Z",
+        "ledgerReference": "ledger-synthetic-0001",
+        "environment": "SYNTHETIC"
+      },
+      "canonicalJson": "{\"amountPaise\":10000000,\"applicationReference\":\"IND-SYN-0001\",\"contractVersion\":\"indipay-jaytrade-registration-confirmation-v2\",\"currency\":\"INR\",\"department\":\"Corporate Services\",\"environment\":\"SYNTHETIC\",\"leadId\":4812,\"ledgerReference\":\"ledger-synthetic-0001\",\"offerId\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"offerVersion\":\"jaytrade-primary-approval-snapshot-v1\",\"paymentReference\":\"CMREG-synthetic-0001\",\"paymentTimestamp\":\"2026-12-03T09:08:07.006Z\",\"service\":\"Synthetic Business Registration\",\"staff\":\"Synthetic Reviewer\"}",
+      "utf8Hex": "7b22616d6f756e745061697365223a31303030303030302c226170706c69636174696f6e5265666572656e6365223a22494e442d53594e2d30303031222c22636f6e747261637456657273696f6e223a22696e64697061792d6a617974726164652d726567697374726174696f6e2d636f6e6669726d6174696f6e2d7632222c2263757272656e6379223a22494e52222c226465706172746d656e74223a22436f72706f72617465205365727669636573222c22656e7669726f6e6d656e74223a2253594e544845544943222c226c6561644964223a343831322c226c65646765725265666572656e6365223a226c65646765722d73796e7468657469632d30303031222c226f666665724964223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c226f6666657256657273696f6e223a226a617974726164652d7072696d6172792d617070726f76616c2d736e617073686f742d7631222c227061796d656e745265666572656e6365223a22434d5245472d73796e7468657469632d30303031222c227061796d656e7454696d657374616d70223a22323032362d31322d30335430393a30383a30372e3030365a222c2273657276696365223a2253796e74686574696320427573696e65737320526567697374726174696f6e222c227374616666223a2253796e746865746963205265766965776572227d",
+      "sha256": "1f56611268f03dd0882af3c2c001f92537655c51d5947f7e18efc937310619bf"
+    },
+    {
+      "name": "nested-unicode-escaping-and-key-order",
+      "payload": {
+        "z": {
+          "😀": "emoji",
+          "a": [
+            "മലയാളം",
+            "quote: \" slash: / backslash: \\",
+            "line\nfeed\t"
+          ]
+        },
+        "𐀀": "supplementary-key",
+        "": "bmp-private-key",
+        "amountPaise": 10000000,
+        "paymentTimestamp": "2026-12-03T09:08:07.006+00:00"
+      },
+      "canonicalJson": "{\"amountPaise\":10000000,\"paymentTimestamp\":\"2026-12-03T09:08:07.006+00:00\",\"z\":{\"a\":[\"മലയാളം\",\"quote: \\\" slash: / backslash: \\\\\",\"line\\nfeed\\t\"],\"😀\":\"emoji\"},\"𐀀\":\"supplementary-key\",\"\":\"bmp-private-key\"}",
+      "utf8Hex": "7b22616d6f756e745061697365223a31303030303030302c227061796d656e7454696d657374616d70223a22323032362d31322d30335430393a30383a30372e3030362b30303a3030222c227a223a7b2261223a5b22e0b4aee0b4b2e0b4afe0b4bee0b4b3e0b482222c2271756f74653a205c2220736c6173683a202f206261636b736c6173683a205c5c222c226c696e655c6e666565645c74225d2c22f09f9880223a22656d6f6a69227d2c22f0908080223a22737570706c656d656e746172792d6b6579222c22ee8080223a22626d702d707269766174652d6b6579227d",
+      "sha256": "26f8f8972724777c68ace23eefe2127bf57fb07c441d1567b009889948fa1509"
+    },
+    {
+      "name": "minimum-amount-and-timestamp-preservation",
+      "payload": {
+        "amountPaise": 1,
+        "paymentTimestamp": "2026-01-02T03:04:05Z",
+        "currency": "INR",
+        "environment": "SYNTHETIC"
+      },
+      "canonicalJson": "{\"amountPaise\":1,\"currency\":\"INR\",\"environment\":\"SYNTHETIC\",\"paymentTimestamp\":\"2026-01-02T03:04:05Z\"}",
+      "utf8Hex": "7b22616d6f756e745061697365223a312c2263757272656e6379223a22494e52222c22656e7669726f6e6d656e74223a2253594e544845544943222c227061796d656e7454696d657374616d70223a22323032362d30312d30325430333a30343a30355a227d",
+      "sha256": "fabad98d8dd73335a6c74aacc4cf0f185bcb41c3463eb777037495df1af5f4fd"
+    }
+  ]
+}

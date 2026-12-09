@@ -1,0 +1,2 @@
+ALTER TYPE "CustomerMoneyFundingAuditAction"
+    ADD VALUE 'SYNTHETIC_VERIFICATION_CREATED';

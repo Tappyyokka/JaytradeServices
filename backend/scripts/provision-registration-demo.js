@@ -30,7 +30,10 @@ async function withDatabase(url, work) {
     }
 }
 
-async function provision(adminUrl, database, role, purpose, protectedTables) {
+async function provision(adminUrl, database, role, purpose, guardSchema, protectedTables) {
+    if (!new Set(["indipay_demo_guard", "jaytrade_demo_guard"]).has(guardSchema)) {
+        throw new Error("Refusing an unknown isolated-demo guard schema.");
+    }
     const password = randomSecret();
     await withDatabase(adminUrl, async (db) => {
         const { rows: [existing] } = await db.query(
@@ -54,11 +57,11 @@ async function provision(adminUrl, database, role, purpose, protectedTables) {
     isolated.pathname = "/" + database;
     await withDatabase(isolated, async (db) => {
         await db.query(`GRANT USAGE, CREATE ON SCHEMA public TO ${role}`);
-        await db.query("CREATE SCHEMA indipay_demo_guard");
-        await db.query("CREATE TABLE indipay_demo_guard.isolation (purpose text PRIMARY KEY, token text NOT NULL, database_name name NOT NULL, login_role name NOT NULL)");
-        await db.query("INSERT INTO indipay_demo_guard.isolation VALUES ($1, $2, current_database(), $3)", [purpose, token, role]);
-        await db.query(`GRANT USAGE ON SCHEMA indipay_demo_guard TO ${role}`);
-        await db.query(`GRANT SELECT ON indipay_demo_guard.isolation TO ${role}`);
+        await db.query(`CREATE SCHEMA ${guardSchema}`);
+        await db.query(`CREATE TABLE ${guardSchema}.isolation (purpose text PRIMARY KEY, token text NOT NULL, database_name name NOT NULL, login_role name NOT NULL)`);
+        await db.query(`INSERT INTO ${guardSchema}.isolation VALUES ($1, $2, current_database(), $3)`, [purpose, token, role]);
+        await db.query(`GRANT USAGE ON SCHEMA ${guardSchema} TO ${role}`);
+        await db.query(`GRANT SELECT ON ${guardSchema}.isolation TO ${role}`);
     });
     isolated.username = role;
     isolated.password = password;
@@ -69,9 +72,9 @@ async function main() {
     if (!jaytradeDir || fs.existsSync(output)) throw new Error("Provide the Jaytrade project path and keep any existing isolated configuration.");
     const indipayAdmin = environment(backend);
     const jaytradeAdmin = environment(jaytradeDir);
-    const indipay = await provision(indipayAdmin, "indipay_registration_phase2", "indipay_phase2_app", "indipay-registration",
+    const indipay = await provision(indipayAdmin, "indipay_registration_phase2", "indipay_phase2_app", "indipay-registration", "indipay_demo_guard",
         ['public."MarketplaceWallet"', 'public."MarketplaceLedgerEntry"', 'public."ApplicationDemoRegistration"', 'public."ApplicationDemoCredit"']);
-    const jaytrade = await provision(jaytradeAdmin, "jaytrade_registration_phase2", "jaytrade_phase2_app", "jaytrade-registration",
+    const jaytrade = await provision(jaytradeAdmin, "jaytrade_registration_phase2", "jaytrade_phase2_app", "jaytrade-registration", "jaytrade_demo_guard",
         ["public.indipay_registrations", "public.leads"]);
     fs.writeFileSync(output, [
         `INDIPAY_DEMO_DATABASE_URL=${indipay}`,

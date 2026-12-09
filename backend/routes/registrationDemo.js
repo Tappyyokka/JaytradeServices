@@ -200,6 +200,10 @@ router.post("/applications/:applicationId/pay", handle(async (req, res) => {
     let record;
     try {
         record = await prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT "applicationId" FROM "Application" WHERE "applicationId" = ${applicationId} FOR UPDATE`;
+            if (await tx.customerMoneyRegistrationPayment.findUnique({ where: { applicationId }, select: { applicationId: true } })) {
+                fail(409, "A Customer Money registration payment already exists for this application.");
+            }
             const registration = await tx.applicationDemoRegistration.create({
                 data: { applicationId, userId, reference, termsVersion: terms.version, ...offer },
             });

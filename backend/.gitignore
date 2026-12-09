@@ -28,6 +28,11 @@ pids/
 # Test coverage
 coverage/
 
+# PDF acknowledgement test environment and rendered synthetic samples
+.venv-pdf-tests/
+.venv-pdf-tests-old*/
+.tmp-pdf-tests/
+
 # Build output
 dist/
 build/
