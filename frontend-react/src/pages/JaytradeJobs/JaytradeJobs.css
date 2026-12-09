@@ -199,7 +199,6 @@
   outline: none;
   background: transparent;
   color: var(--jt-text);
-  font-size: 14px;
 }
 
 .jt-search input::placeholder {
@@ -320,7 +319,6 @@
   background: var(--jt-tint);
   padding: 22px;
   border-radius: 15px;
-  margin-bottom: 28px;
 }
 
 .jt-featured-heading {

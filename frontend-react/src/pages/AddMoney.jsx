@@ -7,13 +7,14 @@ import {
 } from "lucide-react";
 
 import AddMoneyPayment from "./AddMoneyPayment";
+import CustomerMoneyFunding from "./CustomerMoneyFunding";
 import API_BASE_URL from "../config/api";
 import { formatPaise } from "../wallet/walletData";
 import "./AddMoney.css";
 
 const requestStatuses = { pending: "Pending Verification", approved: "Approved", rejected: "Rejected" };
 
-export default function AddMoney({
+function LegacyAddMoney({
   onBack,
   onResume,
   onResultScreen,
@@ -41,7 +42,7 @@ export default function AddMoney({
       .then(async (response) => {
         if (!response.ok) throw new Error("Customer Money is temporarily unavailable.");
         const result = await response.json();
-        return { balancePaise: result.wallet.balancePaise,
+        return { balancePaise: result.customerMoney.availablePaise,
           credits: result.creditRequests.filter((entry) => !superstore || entry.purpose === "superstore"),
           paymentsAvailable: result.registrationDemoAvailable === true };
       })
@@ -99,7 +100,7 @@ export default function AddMoney({
 
           <h2>Enter Amount</h2>
 
-          <p>{wallet ? `Current Customer Money balance ${formatPaise(wallet.balancePaise)}` : "Add money to your Indipay wallet"}</p>
+          <p>{wallet ? `Available verified Customer Money ${formatPaise(wallet.balancePaise)}` : "Add money to your Indipay wallet"}</p>
           {additional > 0 && <p>Additional amount required {formatPaise(additional)}. You can submit multiple requests if needed.</p>}
 
           <div className="ip-money-amount-input">
@@ -212,7 +213,8 @@ export default function AddMoney({
         </p>
 
         <section className="ip-money-terms ip-money-history" aria-labelledby="ip-money-history-heading">
-          <h2 id="ip-money-history-heading">Wallet credit requests</h2>
+          <h2 id="ip-money-history-heading">Legacy demo credit requests</h2>
+          <p>These historical demo requests are not verified Customer Money and do not fund your genuine balance.</p>
           <button type="button" onClick={() => {
             setLoadError("");
             setRefreshCount((count) => count + 1);
@@ -224,7 +226,7 @@ export default function AddMoney({
           {wallet?.credits.length > 0 && <ul>{wallet.credits.map((entry) =>
             <li key={entry.id} aria-current={entry.id === requestId ? "true" : undefined}>
               <strong>{requestStatuses[entry.status] ?? entry.status} · {formatPaise(entry.amountPaise)}</strong>
-              <p>{entry.purpose === "superstore" ? "Super Store" : "Indipay"} · {entry.id} · {new Date(entry.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+              <p>{entry.purpose === "superstore" ? "Super Store demo" : "Indipay demo"} · {entry.id} · {new Date(entry.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
               {entry.remarks && <p>Review remarks: {entry.remarks}</p>}
               {entry.applicationId && <button type="button" onClick={() => onResume(entry.applicationId)}>Resume {entry.applicationId}</button>}
             </li>)}</ul>}
@@ -240,4 +242,14 @@ export default function AddMoney({
       </main>
     </div>
   );
+}
+
+export default function AddMoney(props) {
+  // Indipay wallet and registration funding both use the Customer Money funding
+  // request API. The legacy UPI credit flow is retained only for Superstore.
+  if (!props.superstore) {
+    return <CustomerMoneyFunding darkMode={props.darkMode} onBack={props.onBack}
+      applicationId={props.applicationId} additional={props.additional} />;
+  }
+  return <LegacyAddMoney {...props} />;
 }

@@ -26,7 +26,7 @@ export function registrationProgress(application, jaytrade, registered) {
   if (registered || jaytrade?.registration?.paid === true) return { currentStep: 4, rejected: false };
   const status = String(jaytrade?.status ?? "").toLowerCase();
   const rejected = /reject|\blost\b/.test(status) || /reject/.test(jaytrade?.customer_status?.toLowerCase() ?? "");
-  const explicit = { enquired: 0, review: 1, verification: 2, primary_approval: 3 };
+  const explicit = { enquired: 0, review: 1, verification: 2, primary_approval: 4 };
   const stage = jaytrade?.registration?.stage;
   if (Object.hasOwn(explicit, stage)) return { currentStep: explicit[stage], rejected };
   if (application.leadSyncStatus !== "SYNCED") return { currentStep: 0, rejected };

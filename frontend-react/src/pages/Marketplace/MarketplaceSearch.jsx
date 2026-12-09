@@ -99,7 +99,7 @@ export default function MarketplaceSearch({
             setOpen(true);
           }
         }}><X size={17} aria-hidden="true" /></button>}
-        <button type="submit" className="mp-search-submit">Search</button>
+        <button type="submit" className="mp-search-submit" aria-label="Search"><Search size={21} aria-hidden="true" /></button>
       </form>
       {open && (waiting || (!options.length && query)) && (
         <div className="mp-suggestion-panel" role="status">{waiting ? "Finding suggestions…" : "No suggestions. Search to see all results."}</div>

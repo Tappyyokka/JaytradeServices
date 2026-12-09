@@ -1,10 +1,13 @@
 export const serviceOptions = [
   // Financial Services
   "Housing Loan",
+  "Mudra Loan",
   "Property Loan",
   "Personal Loan",
   "Business Loan – Secured",
   "Business Loan – Unsecured",
+  "Take Over Loan",
+  "MSME Loan",
 
   // Legal Services
   "CIBIL Report",

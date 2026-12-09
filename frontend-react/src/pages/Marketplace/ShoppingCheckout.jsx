@@ -4,7 +4,7 @@ import SlideToPay from "../../components/common/SlideToPay";
 import marketplaceRequest from "../../config/marketplaceApi";
 import { formatPaise, rupeesToPaise } from "../../wallet/walletData";
 import { productImages, validQuantity } from "./productDetailUtils";
-import "./ShoppingCheckout.css";
+import "./Shopping.css";
 
 const money = (amount) => formatPaise(rupeesToPaise(amount));
 const deliveryDate = (value) => new Date(value + "T00:00:00+05:30").toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
@@ -40,7 +40,17 @@ function Selection({ lines, excluded, onSelect, label }) {
   </label>;
 }
 
-export function ShoppingCartPage({ lines, selected, excluded, loading, onSelect, onQuantity, onRemove, onProduct, onCheckout, onBrowse }) {
+export function ShoppingCartPage({
+  lines,
+  selected,
+  excluded,
+  loading,
+  onSelect,
+  onQuantity,
+  onRemove,
+  onProduct,
+  onBrowse,
+}) {
   const subtotal = selected.reduce((sum, line) => sum + (line.missing ? 0 : line.price * line.quantity), 0);
   const blocked = selected.some((line) => line.demo || line.missing || !validQuantity(line.quantity, line));
   return <section className="mp-panel mp-checkout-page">
@@ -81,7 +91,9 @@ export function ShoppingCartPage({ lines, selected, excluded, loading, onSelect,
       <div className="mp-checkout-summary">
         <span>{selected.length} selected · Subtotal <strong>{money(subtotal)}</strong></span>
         {blocked && !loading && <p role="status">Deselect unavailable or sample catalogue products to proceed. Demo checkout uses test listings from the server.</p>}
-        <button type="button" disabled={!selected.length || blocked || loading} onClick={onCheckout}>Proceed to Checkout</button>
+        <button type="button" disabled>
+  Checkout currently unavailable
+</button>
       </div>
     </>}
   </section>;
@@ -256,7 +268,7 @@ export function ShoppingCheckout({ lines, customer, draftKey, availablePaise, on
     const { quote: confirmed } = confirmation;
     return <section className="mp-panel mp-checkout-page">
       <button type="button" disabled={busy} onClick={() => setConfirmation(null)}>Back to checkout</button>
-      <h1>Confirm Customer Money payment</h1><p>Demo checkout</p>
+      <h1>Confirm legacy marketplace wallet payment</h1><p>Demo checkout</p>
       <p>Available balance {money(confirmed.balance)}</p>
       <ul>{confirmed.stores.map((store) => <li key={store.sellerId}>{store.store} · {store.lines.reduce((sum, item) => sum + item.quantity, 0)} items · {money(store.total)}</li>)}</ul>
       <p>Total payable <strong>{money(confirmed.total)}</strong></p>
@@ -314,11 +326,11 @@ export function ShoppingCheckout({ lines, customer, draftKey, availablePaise, on
         <dt>Demo delivery charges</dt><dd>{money(delivery)}</dd>
         <dt>Other charges</dt><dd>{money(0)}</dd>
         <dt>Total payable</dt><dd><strong>{money(total)}</strong></dd>
-        <dt>Available Customer Money</dt><dd>{balance == null ? "Unavailable" : money(balance)}</dd>
+        <dt>Available legacy marketplace balance</dt><dd>{balance == null ? "Unavailable" : money(balance)}</dd>
         <dt>Estimated remaining balance</dt><dd>{required === 0 ? money(balance - total) : "—"}</dd>
       </dl>
       {quote && required > 0 && <p role="status">Insufficient balance. Add {money(required)} to continue.</p>}
-      {quote && required === 0 && <p role="status">Eligible Customer Money covers this checkout.</p>}
+      {quote && required === 0 && <p role="status">Legacy marketplace balance covers this demo checkout.</p>}
       {config?.enabled && <>
         {draft.id && <button type="button" disabled={busy} onClick={checkPayment}>Check payment status</button>}
         {quote && required > 0 && <button type="button" disabled={busy} onClick={() => onAddMoney(required * 100)}>Add Money</button>}

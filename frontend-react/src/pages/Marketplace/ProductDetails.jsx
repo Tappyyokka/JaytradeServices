@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { ArrowLeft, BadgeCheck, Heart, Minus, Plus, ShoppingCart, Star, Store, Truck } from "lucide-react";
-import { rupeesToPaise } from "../../wallet/walletData";
-import WalletEstimate from "./WalletEstimate";
+
+
 import ProductGallery from "./ProductGallery";
 import ProductReviews from "./ProductReviews";
 import { ShareShopping } from "./SocialShopping";
 import { discountPercent } from "./productDiscovery";
 import { detailsRoute, productImages, productOffer, storeRating, validQuantity, variantAttributes } from "./productDetailUtils";
-import "./ProductDetails.css";
+import "./Shopping.css";
 
 function Delivery({ product, money }) {
   const [pin, setPin] = useState("");
@@ -85,9 +85,26 @@ function SellerCard({ store, products, following, onStore, onFollow }) {
 }
 
 export default function ProductDetails({
-  product, initialVariant, initialQuantity = 1, money, balance, signedIn, onEarn, saved, cartCount, cart,
-  store, storeProducts, following, onFollow, onStore, onBack, onCart, onSave, onAdd, onBuy, busy, reviewAccess,
-  recommendations, renderProduct,
+  product,
+  initialVariant,
+  initialQuantity = 1,
+  money,
+  saved,
+  cartCount,
+  cart,
+  store,
+  storeProducts,
+  following,
+  onFollow,
+  onStore,
+  onBack,
+  onCart,
+  onSave,
+  onAdd,
+  busy,
+  reviewAccess,
+  recommendations,
+  renderProduct,
 }) {
   const options = product.variantOptions ?? [];
   const attributes = variantAttributes(options);
@@ -162,12 +179,17 @@ export default function ProductDetails({
         {canBuy && !canAdd && <p className="mp-detail-muted">Your cart already contains some of this stock. Try a smaller quantity.</p>}
         <div className="mp-detail-purchase">
           <button type="button" className="mp-detail-button" disabled={!canAdd} onClick={() => onAdd(offer, count)}>Add to Cart</button>
-          <button type="button" className="mp-detail-button mp-detail-primary" disabled={!canBuy} onClick={() => onBuy(offer, count)}>Buy Now</button>
+          <button
+  type="button"
+  className="mp-detail-button mp-detail-primary"
+  disabled
+>
+  Checkout unavailable
+</button>
         </div>
       </section>
     </div>
     <div className="mp-detail-service">
-      <WalletEstimate balance={balance} subtotal={rupeesToPaise(subtotal)} subtotalLabel="Product subtotal" signedIn={signedIn} onEarn={onEarn} />
       <Delivery product={product} money={money} />
     </div>
     {store && <SellerCard store={store} products={storeProducts} following={following} onStore={onStore} onFollow={onFollow} />}

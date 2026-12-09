@@ -1,0 +1,1249 @@
+@import "./Theme.css";
+
+/* === ProductDiscovery.css === */
+.indipay-marketplace .mp-discovery-search { position: relative; min-width: 0; }
+.indipay-marketplace .mp-discovery-search .mp-search { gap: 7px; padding: 4px 6px 4px 12px; }
+.indipay-marketplace .mp-discovery-search .mp-search > svg { flex: none; color: var(--mp-muted); }
+.indipay-marketplace .mp-discovery-search .mp-search input:focus-visible { outline-offset: 1px; }
+.indipay-marketplace .mp-discovery-search .mp-search button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-height: 40px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 8px;
+  font-size: .85rem;
+}
+.indipay-marketplace .mp-discovery-search .mp-search-clear {
+  width: 36px;
+  padding: 0;
+  background: transparent;
+  color: var(--mp-muted);
+}
+.indipay-marketplace .mp-discovery-search .mp-search-submit,
+.indipay-marketplace .mp-filter-drawer form .mp-discovery-primary {
+  background: var(--mp-accent);
+  color: #182239;
+  font-weight: 700;
+}
+.indipay-marketplace .mp-suggestion-panel {
+  position: absolute;
+  z-index: 15;
+  inset: calc(100% + 5px) 0 auto;
+  max-height: min(330px, 54vh);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--mp-border);
+  border-radius: 12px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  box-shadow: 0 8px 24px #101d3625;
+}
+.indipay-marketplace .mp-suggestion-panel[role="status"] { padding: 12px; font-size: .85rem; color: var(--mp-muted); }
+.indipay-marketplace .mp-suggestion-panel ul { margin: 0; padding: 0; list-style: none; }
+.indipay-marketplace .mp-suggestion-label { padding: 9px 10px 4px; color: var(--mp-muted); font-size: .75rem; font-weight: 700; }
+.indipay-marketplace .mp-suggestion-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.indipay-marketplace .mp-suggestion-option:hover,
+.indipay-marketplace .mp-suggestion-option[aria-selected="true"] { background: var(--mp-promo-bg); color: var(--mp-promo-text); }
+.indipay-marketplace .mp-suggestion-option svg { flex: none; }
+.indipay-marketplace .mp-suggestion-option small { display: block; color: var(--mp-muted); }
+.indipay-marketplace .mp-discovery-search .mp-suggestion-clear {
+  float: right;
+  margin: 3px 3px 0 0;
+  padding: 5px 7px;
+  border: 1px solid var(--mp-border);
+  border-radius: 6px;
+  background: var(--mp-bg);
+  color: var(--mp-text);
+  font-size: .74rem;
+}
+
+.indipay-marketplace .mp-discovery-listing { min-width: 0; margin-bottom: 16px; }
+.indipay-marketplace .mp-discovery-listing :is(h1, h2) { overflow-wrap: anywhere; }
+.indipay-marketplace .mp-discovery-listing h1 { margin-bottom: 12px; }
+.indipay-marketplace .mp-discovery-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mp-text);
+}
+.indipay-marketplace .mp-discovery-toolbar,
+.indipay-marketplace .mp-filter-chips,
+.indipay-marketplace .mp-discovery-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.indipay-marketplace .mp-discovery-toolbar { margin-top: 12px; }
+.indipay-marketplace .mp-discovery-toolbar p { flex: 1 1 95px; margin: 0; color: var(--mp-muted); font-size: .9rem; }
+.indipay-marketplace .mp-discovery-section-heading h2 { flex: 1 1 145px; }
+.indipay-marketplace .mp-discovery-sort {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 5px;
+  padding-inline: 8px;
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+}
+.indipay-marketplace .mp-discovery-sort select {
+  min-height: 40px;
+  max-width: 45vw;
+  border: 0;
+  font: inherit;
+  font-size: .84rem;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+}
+.indipay-marketplace .mp-filter-chips { margin-top: 8px; }
+.indipay-marketplace .mp-discovery-listing .mp-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--mp-border);
+  border-radius: 999px;
+  background: var(--mp-promo-bg);
+  color: var(--mp-promo-text);
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+.indipay-marketplace .mp-filter-chip svg { flex: none; }
+.indipay-marketplace .mp-discovery-status { color: var(--mp-muted); }
+.indipay-marketplace .mp-card .mp-card-store {
+  display: inline;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.indipay-marketplace .mp-card .mp-card-store:hover { color: var(--mp-text); }
+
+.indipay-marketplace .mp-filter-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(100%, 410px);
+  max-width: 100%;
+  max-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--mp-border);
+  border-radius: 12px 0 0 12px;
+  color: var(--mp-text);
+  background: var(--mp-surface);
+}
+.indipay-marketplace .mp-filter-drawer::backdrop { background: #09132399; }
+.indipay-marketplace .mp-filter-drawer form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.indipay-marketplace .mp-filter-drawer :is(header, footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--mp-border);
+}
+.indipay-marketplace .mp-filter-drawer footer { border-block-start: 1px solid var(--mp-border); border-block-end: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.indipay-marketplace .mp-filter-drawer h2 { margin: 0; font-size: 1.25rem; }
+.indipay-marketplace .mp-filter-drawer small { color: var(--mp-muted); }
+.indipay-marketplace .mp-filter-drawer .mp-discovery-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  color: var(--mp-text);
+  background: var(--mp-bg);
+}
+.indipay-marketplace .mp-filter-fields { display: grid; gap: 12px; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px; }
+.indipay-marketplace .mp-filter-fields label { display: grid; gap: 4px; min-width: 0; font-size: .86rem; font-weight: 600; }
+.indipay-marketplace .mp-filter-fields fieldset { margin: 0; min-width: 0; padding: 10px; border: 1px solid var(--mp-border); border-radius: 8px; }
+.indipay-marketplace .mp-filter-fields legend { font-size: .86rem; font-weight: 700; }
+.indipay-marketplace .mp-price-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.indipay-marketplace .mp-filter-fields :is(select, input[type="number"]) {
+  box-sizing: border-box;
+  min-height: 40px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--mp-border);
+  border-radius: 7px;
+  color: var(--mp-text);
+  background: var(--mp-bg);
+  font: inherit;
+}
+.indipay-marketplace .mp-filter-fields .mp-range { margin-top: 10px; }
+.indipay-marketplace .mp-filter-fields input[type="range"] { width: 100%; margin: 0; accent-color: #d97812; }
+.indipay-marketplace .mp-filter-fields .mp-checkbox { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+.indipay-marketplace .mp-checkbox input { width: 17px; height: 17px; accent-color: #d97812; }
+.indipay-marketplace .mp-affordability strong { font-size: .88rem; }
+.indipay-marketplace .mp-filter-drawer form .mp-discovery-primary {
+  flex: 1;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+}
+.indipay-marketplace .mp-discovery-listing select:focus-visible { outline: 2px solid #d97812; outline-offset: 2px; }
+.indipay-marketplace .mp-discovery-listing button:disabled { opacity: .65; cursor: not-allowed; }
+
+@media (max-width: 650px) {
+  .indipay-marketplace .mp-filter-drawer { inset: auto 0 0; width: 100%; height: min(88dvh, 760px); border-radius: 16px 16px 0 0; }
+  .indipay-marketplace .mp-discovery-sort { padding-inline: 5px; }
+}
+
+/* === ProductDetails.css === */
+.indipay-marketplace .mp-detail-header,
+.indipay-marketplace .mp-detail-overview,
+.indipay-marketplace .mp-detail-service,
+.indipay-marketplace .mp-detail-panel {
+  min-width: 0;
+}
+.indipay-marketplace .mp-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.indipay-marketplace .mp-detail-header h1 { flex: 1; margin: 0; font-size: clamp(1.06rem, 3vw, 1.3rem); }
+.indipay-marketplace .mp-detail-panel {
+  padding: clamp(12px, 2.2vw, 20px);
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  overflow-wrap: anywhere;
+}
+.indipay-marketplace .mp-detail-panel h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.indipay-marketplace .mp-detail-panel h2 svg { vertical-align: middle; }
+.indipay-marketplace .mp-detail-panel p { margin: 8px 0; }
+.indipay-marketplace .mp-detail-muted,
+.indipay-marketplace .mp-detail-panel small { color: var(--mp-muted); font-size: .86rem; }
+.indipay-marketplace .mp-detail-button,
+.indipay-marketplace .mp-detail-gallery button,
+.indipay-marketplace .mp-image-viewer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--mp-border);
+  border-radius: 9px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  font-size: .9rem;
+}
+.indipay-marketplace .mp-detail-button:hover:not(:disabled),
+.indipay-marketplace .mp-detail-gallery button:hover,
+.indipay-marketplace .mp-detail-gallery button[aria-pressed="true"] { border-color: #d97812; }
+.indipay-marketplace .mp-detail-button:disabled { opacity: .58; cursor: not-allowed; }
+.indipay-marketplace .mp-detail-button[aria-pressed="true"] { background: var(--mp-promo-bg); color: var(--mp-promo-text); }
+.indipay-marketplace .mp-detail-icon { width: 44px; padding-inline: 0; flex: none; }
+.indipay-marketplace .mp-detail-overview,
+.indipay-marketplace .mp-detail-service { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+.indipay-marketplace .mp-detail-service,
+.indipay-marketplace .mp-product-detail > .mp-detail-panel { margin-top: 14px; }
+
+.indipay-marketplace .mp-gallery-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  max-height: 490px;
+  overflow: hidden;
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+  background: var(--mp-photo-bg);
+  color: var(--mp-muted);
+  touch-action: pan-y;
+}
+.indipay-marketplace .mp-gallery-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.indipay-marketplace .mp-gallery-stage small { position: absolute; bottom: 12px; }
+.indipay-marketplace .mp-gallery-stage button { position: absolute; width: 44px; padding: 0; }
+.indipay-marketplace .mp-gallery-prev { left: 8px; top: calc(50% - 22px); }
+.indipay-marketplace .mp-gallery-next { right: 8px; top: calc(50% - 22px); }
+.indipay-marketplace .mp-gallery-open { top: 8px; right: 8px; }
+.indipay-marketplace .mp-gallery-position { position: absolute; bottom: 8px; left: 8px; padding: 4px 8px; border-radius: 7px; background: #101d36; color: #fff; font-size: .8rem; }
+.indipay-marketplace .mp-detail-thumbnails { display: flex; gap: 8px; margin-top: 8px; padding: 3px; overflow-x: auto; }
+.indipay-marketplace .mp-detail-thumbnails button { width: 60px; height: 60px; padding: 3px; flex: none; }
+.indipay-marketplace .mp-detail-thumbnails img { width: 100%; height: 100%; object-fit: contain; }
+
+.indipay-marketplace .mp-image-viewer {
+  box-sizing: border-box;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  border: 0;
+  background: #101d36;
+  color: #fff;
+}
+.indipay-marketplace .mp-image-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
+.indipay-marketplace .mp-image-viewer header,
+.indipay-marketplace .mp-viewer-controls { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.indipay-marketplace .mp-image-viewer header span { flex: 1; }
+.indipay-marketplace .mp-viewer-photo { display: grid; place-items: center; overflow: hidden; min-height: 0; touch-action: pan-y; }
+.indipay-marketplace .mp-viewer-photo img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.indipay-marketplace .mp-viewer-zoomed { display: block; overflow: auto; touch-action: pan-x pan-y; }
+.indipay-marketplace .mp-viewer-zoomed img { width: 170%; height: 170%; max-width: none; min-width: 100%; }
+
+.indipay-marketplace .mp-detail-name { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.indipay-marketplace .mp-detail-name p { margin: 0 0 5px; }
+.indipay-marketplace .mp-detail-name h2 { font-size: clamp(1.28rem, 3vw, 1.7rem); line-height: 1.18; }
+.indipay-marketplace .mp-detail-rating,
+.indipay-marketplace .mp-detail-price,
+.indipay-marketplace .mp-review-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.indipay-marketplace .mp-detail-rating span,
+.indipay-marketplace .mp-review-meta span { display: inline-flex; align-items: center; gap: 5px; font-size: .84rem; color: var(--mp-muted); }
+.indipay-marketplace .mp-detail-rating svg,
+.indipay-marketplace .mp-rating-distribution svg { color: #c46714; fill: var(--mp-accent); }
+.indipay-marketplace .mp-detail-price { align-items: baseline; margin-top: 12px; }
+.indipay-marketplace .mp-detail-price strong { font-size: clamp(1.45rem, 3vw, 1.95rem); }
+.indipay-marketplace .mp-detail-price del { color: var(--mp-muted); }
+.indipay-marketplace .mp-detail-price span { padding: 3px 7px; border-radius: 5px; background: var(--mp-promo-bg); color: var(--mp-promo-text); font-size: .84rem; font-weight: 700; }
+.indipay-marketplace :is(.mp-detail-variants, .mp-editor-details) { border: 1px solid var(--mp-border); border-radius: 10px; margin: 12px 0; min-width: 0; padding: 10px; }
+.indipay-marketplace .mp-detail-variants { display: flex; flex-wrap: wrap; gap: 8px; }
+.indipay-marketplace .mp-detail-variants legend { font-weight: 700; font-size: .9rem; }
+.indipay-marketplace .mp-detail-variants label { flex: 1 1 120px; }
+.indipay-marketplace :is(.mp-detail-variants, .mp-delivery-form, .mp-review-controls, .mp-copy-product) label,
+.indipay-marketplace .mp-copy-product { display: grid; gap: 5px; font-size: .85rem; font-weight: 600; min-width: 0; }
+.indipay-marketplace .mp-product-detail :is(select, input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  background: var(--mp-bg);
+  color: var(--mp-text);
+  font: inherit;
+}
+.indipay-marketplace .mp-copy-product { margin-bottom: 10px; }
+.indipay-marketplace .mp-detail-quantity { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 12px 0; }
+.indipay-marketplace .mp-detail-quantity > div { display: grid; gap: 5px; }
+.indipay-marketplace .mp-detail-quantity > div > div { display: flex; align-items: center; gap: 10px; }
+.indipay-marketplace .mp-detail-quantity span { color: var(--mp-muted); font-size: .85rem; }
+.indipay-marketplace .mp-detail-quantity output { min-width: 2ch; text-align: center; }
+.indipay-marketplace .mp-detail-purchase { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.indipay-marketplace .mp-detail-purchase .mp-detail-primary { background: var(--mp-accent); border-color: transparent; color: #182239; font-weight: 750; }
+.indipay-marketplace .mp-delivery-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.indipay-marketplace .mp-delivery-form label { flex: 1 1 120px; }
+.indipay-marketplace .mp-wallet-estimate dl,
+.indipay-marketplace .mp-specifications dl { display: grid; gap: 8px; margin: 10px 0; }
+.indipay-marketplace :is(.mp-wallet-estimate, .mp-specifications) dl > div { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+.indipay-marketplace :is(.mp-wallet-estimate, .mp-specifications) dd { margin: 0; text-align: right; font-weight: 650; }
+.indipay-marketplace .mp-detail-seller { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.indipay-marketplace .mp-detail-seller h2,
+.indipay-marketplace .mp-detail-seller p { margin: 0; }
+.indipay-marketplace .mp-detail-seller div:nth-child(2) { flex: 1 1 130px; }
+.indipay-marketplace .mp-detail-seller-avatar { position: relative; display: grid; place-items: center; width: 46px; height: 46px; overflow: hidden; border-radius: 50%; background: var(--mp-promo-bg); color: var(--mp-promo-text); }
+.indipay-marketplace .mp-detail-seller-avatar img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.indipay-marketplace .mp-detail-seller p { color: var(--mp-muted); font-size: .85rem; }
+.indipay-marketplace .mp-specifications details { border-top: 1px solid var(--mp-border); padding: 9px 0; }
+.indipay-marketplace .mp-specifications summary,
+.indipay-marketplace .mp-editor-details summary { font-weight: 700; cursor: pointer; }
+
+.indipay-marketplace .mp-review-summary { display: grid; grid-template-columns: minmax(85px, auto) minmax(0, 280px); gap: 16px; align-items: center; }
+.indipay-marketplace .mp-review-summary strong { font-size: 1.4rem; }
+.indipay-marketplace .mp-rating-distribution > div { display: grid; grid-template-columns: auto minmax(0, 1fr) 2ch; align-items: center; gap: 8px; font-size: .8rem; }
+.indipay-marketplace .mp-rating-distribution progress { width: 100%; height: 8px; accent-color: #d97812; }
+.indipay-marketplace .mp-review-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.indipay-marketplace .mp-review { padding: 12px 0; border-top: 1px solid var(--mp-border); }
+.indipay-marketplace .mp-review header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.indipay-marketplace .mp-review time { color: var(--mp-muted); font-size: .82rem; }
+.indipay-marketplace .mp-review-meta { margin: 5px 0; }
+.indipay-marketplace .mp-review-photos { display: flex; gap: 6px; margin: 8px 0; }
+.indipay-marketplace .mp-review-photos img { width: 62px; height: 62px; border-radius: 7px; object-fit: contain; background: var(--mp-photo-bg); }
+.indipay-marketplace .mp-editor-details { box-sizing: border-box; width: 100%; }
+.indipay-marketplace .mp-editor-details > :is(label, fieldset, button, .mp-editor-field-grid) { margin-top: 9px; }
+.indipay-marketplace .mp-editor-details fieldset { min-width: 0; border: 1px solid var(--mp-border); border-radius: 8px; padding: 8px; }
+.indipay-marketplace .mp-editor-field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 8px; }
+.indipay-marketplace .mp-editor-details input[type="checkbox"] { width: 16px; min-height: 16px; }
+
+@media (max-width: 700px) {
+  .indipay-marketplace .mp-detail-overview,
+  .indipay-marketplace .mp-detail-service { grid-template-columns: minmax(0, 1fr); }
+  .indipay-marketplace .mp-gallery-stage { aspect-ratio: 5 / 4; max-height: 380px; }
+  .indipay-marketplace .mp-detail-purchase {
+    position: fixed;
+    z-index: 130;
+    inset: auto 0 calc(66px + env(safe-area-inset-bottom));
+    padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    border-top: 1px solid var(--mp-border);
+    background: var(--mp-surface);
+    box-shadow: 0 -4px 15px #101d3618;
+  }
+  .indipay-marketplace.mp-product-route .mp-main { padding-bottom: 185px; }
+  .indipay-marketplace.mp-product-route .indibot { bottom: calc(138px + env(safe-area-inset-bottom)); }
+  .indipay-marketplace.mp-product-route .mp-notice { bottom: calc(202px + env(safe-area-inset-bottom)); }
+}
+
+/* === StoreProfiles.css === */
+.store-plans .store-plan-grid, .store-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin-block: 20px;
+}
+.store-plan-grid article, .store-directory .store-card, .store-profile {
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+}
+.store-plan-grid article { display: flex; flex-direction: column; padding: 18px; }
+.store-plan-grid h2, .store-profile h1 { margin: 0; }
+.store-plan-grid ul { padding-left: 18px; flex: 1; line-height: 1.65; }
+.store-plan-grid article strong { font-size: 1.4rem; }
+.store-menu-link span { min-width: 0; flex: 1; }
+.store-menu-link small { display: block; color: var(--mp-muted); }
+.store-menu-link img { width: 30px; height: 30px; object-fit: cover; border-radius: 50%; }
+.indipay-marketplace .store-menu-link { background: var(--mp-promo-bg); color: var(--mp-promo-text); }
+.store-heading, .store-actions, .store-stats, .store-tabs, .store-subscription, .store-contacts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.store-heading, .store-subscription { justify-content: space-between; }
+.store-heading h2 { flex: 1; }
+.store-heading button, .store-profile button:not(.mp-card button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 12px; min-height: 40px; border-radius: 8px; border: 1px solid var(--mp-border);
+  color: var(--mp-text); background: var(--mp-surface);
+}
+.store-heading button:hover, .store-actions button:hover, .store-tabs button:hover { border-color: #cf741f; }
+.store-profile .store-primary, .store-profile .store-tabs button[aria-pressed="true"] {
+  background: var(--mp-promo-bg); color: var(--mp-promo-text); font-weight: 700;
+}
+.store-profile button:disabled { opacity: .6; cursor: default; }
+.store-directory .store-card { padding: 16px 12px; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; overflow-wrap: anywhere; }
+.store-directory .store-card:hover { border-color: #ce7729; }
+.store-card small, .store-profile small, .store-profile p { color: var(--mp-muted); }
+.store-avatar { width: 52px; height: 52px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--mp-promo-bg); color: var(--mp-promo-text); }
+.store-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.store-card strong svg, .store-profile h1 svg { vertical-align: middle; color: #4181b5; }
+.store-profile { overflow-wrap: anywhere; }
+.store-cover { overflow: hidden; border-radius: 13px 13px 0 0; height: clamp(115px, 20vw, 235px); background: linear-gradient(115deg, #101d36, #304969 74%, #b96c2d); }
+.store-cover img { width: 100%; height: 100%; object-fit: cover; }
+.store-profile-body { padding: 0 clamp(14px, 3vw, 32px) 24px; }
+.store-profile-body > .store-avatar { position: relative; margin: -34px 0 10px; width: 70px; height: 70px; border: 4px solid var(--mp-surface); }
+.store-profile-body > .store-avatar svg { width: 32px; height: 32px; }
+.store-stats { gap: 18px; margin: 16px 0; }
+.store-stats span { display: inline-flex; align-items: center; gap: 6px; }
+.store-stats svg { width: 16px; height: 16px; }
+.store-contacts a { color: inherit; }
+.store-subscription, .store-editor { background: var(--mp-bg); border: 1px solid var(--mp-border); border-radius: 12px; padding: 16px; margin-block: 16px; }
+.store-subscription p { margin: 3px 0 0; }
+.store-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
+.store-filters label { display: grid; gap: 4px; font-size: .9rem; max-width: 100%; }
+.store-filters :is(select,input), .store-profile-body > label input { box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 42px; padding: 8px; font: inherit; color: var(--mp-text); background: var(--mp-surface); border: 1px solid var(--mp-border); border-radius: 8px; }
+.store-profile label.store-inline { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+.store-profile label.store-inline input { width: auto; min-height: auto; }
+.store-profile .mp-grid > div { min-width: 0; }
+.store-profile .mp-grid .store-actions { margin-block: 6px; }
+@media (max-width: 560px) {
+  .store-filters label:not(.store-inline) { flex: 1 1 140px; }
+  .store-heading { align-items: start; }
+  .store-profile .store-actions button { font-size: .88rem; }
+}
+
+/* === ShoppingCheckout.css === */
+.indipay-marketplace .mp-checkout-page {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.indipay-marketplace .mp-checkout-page :is(button, input, select, textarea),
+.indipay-marketplace .mp-checkout-success button {
+  min-height: 44px;
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  background: var(--mp-surface, var(--mp-bg));
+  color: var(--mp-text);
+  padding: 8px 12px;
+}
+
+.indipay-marketplace .mp-checkout-page button:disabled { opacity: .5; cursor: not-allowed; }
+.indipay-marketplace .mp-checkout-page :is(input, button, select, textarea, summary):focus-visible,
+.indipay-marketplace .mp-checkout-receipt summary:focus-visible {
+  outline: 2px solid var(--mp-accent);
+  outline-offset: 3px;
+}
+
+.indipay-marketplace .mp-checkout-store,
+.indipay-marketplace .mp-checkout-summary {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  margin: 0;
+  border-radius: 12px;
+  border: 1px solid var(--mp-border);
+  background: var(--mp-surface, var(--mp-bg));
+}
+
+.indipay-marketplace .mp-checkout-store :is(h2, legend) { margin: 0 0 8px; font-size: 1rem; font-weight: 750; }
+.indipay-marketplace .mp-checkout-page p { margin: 4px 0; }
+.indipay-marketplace .mp-checkout-item {
+  display: grid;
+  grid-template-columns: auto 64px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--mp-border);
+}
+.indipay-marketplace .mp-checkout-item.compact { grid-template-columns: 64px minmax(0, 1fr); }
+.indipay-marketplace .mp-checkout-image {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--mp-bg);
+  overflow: hidden;
+}
+.indipay-marketplace .mp-checkout-image img { width: 100%; height: 100%; object-fit: cover; }
+.indipay-marketplace .mp-checkout-check,
+.indipay-marketplace .mp-checkout-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.indipay-marketplace .mp-checkout-check { min-height: 44px; cursor: pointer; }
+.indipay-marketplace .mp-checkout-check input { width: 26px; min-height: 26px; margin: 4px; accent-color: var(--mp-accent); }
+.indipay-marketplace .mp-checkout-address { padding: 8px 0; border-bottom: 1px solid var(--mp-border); margin-bottom: 8px; }
+.indipay-marketplace .mp-checkout-address-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.indipay-marketplace .mp-checkout-page label:not(.mp-checkout-check) { display: grid; gap: 5px; min-width: 0; }
+.indipay-marketplace .mp-checkout-page :is(input:not([type="radio"], [type="checkbox"]), textarea, select) { width: 100%; box-sizing: border-box; }
+.indipay-marketplace .mp-checkout-summary { align-self: start; }
+.indipay-marketplace .mp-checkout-summary dl,
+.indipay-marketplace .mp-checkout-receipt dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; }
+.indipay-marketplace :is(.mp-checkout-summary, .mp-checkout-receipt) dd { margin: 0; overflow-wrap: anywhere; }
+.indipay-marketplace .mp-checkout-summary dd { text-align: right; }
+.indipay-marketplace .mp-checkout-summary button:not(:disabled) { background: #ffad62; color: #101d36; font-weight: 750; }
+.indipay-marketplace .mp-checkout-summary button { margin: 6px 7px 0 0; }
+.indipay-marketplace .mp-checkout-receipt summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
+.indipay-marketplace .mp-checkout-empty { display: grid; justify-items: start; gap: 8px; }
+.indipay-marketplace .mp-checkout-success {
+  position: fixed;
+  z-index: 100001;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: var(--mp-bg);
+  color: var(--mp-text);
+  text-align: center;
+}
+.indipay-marketplace .mp-checkout-success svg { color: #27a86b; animation: mp-checkout-tick .25s ease-out both; }
+.indipay-marketplace .mp-checkout-success :is(h1, p) { margin: 0; }
+@keyframes mp-checkout-tick { from { opacity: .5; transform: scale(.85); } }
+@media (min-width: 800px) {
+  .indipay-marketplace .mp-checkout-page { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); }
+  .indipay-marketplace .mp-checkout-page > :not(.mp-checkout-summary) { grid-column: 1; }
+  .indipay-marketplace .mp-checkout-summary { position: sticky; top: 16px; grid-area: 2 / 2; }
+}
+@media (max-width: 799px) {
+  .indipay-marketplace .mp-checkout-summary { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; }
+}
+@media (max-width: 440px) {
+  .indipay-marketplace .mp-checkout-address-form { grid-template-columns: minmax(0, 1fr); }
+  .indipay-marketplace .mp-checkout-summary { padding: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .indipay-marketplace .mp-checkout-success svg { animation: none; }
+}
+
+/* === OrderManagement.css === */
+.mp-orders {
+  display: grid;
+  gap: 14px;
+}
+
+.mp-order-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--mp-border);
+  border-radius: 16px;
+  background: var(--mp-surface);
+}
+
+.mp-order-heading, .mp-order-lines li, .mp-order-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mp-order-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.mp-order-heading h2, .mp-order-card p {
+  margin: 0;
+}
+
+.mp-order-heading small, .mp-order-facts dd {
+  overflow-wrap: anywhere;
+}
+
+.mp-order-status {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--mp-promo-bg);
+  color: var(--mp-promo-text);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.mp-order-lines, .mp-order-timeline {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-order-lines img, .mp-order-lines li > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--mp-photo-bg);
+  object-fit: contain;
+}
+
+.mp-order-card small, .mp-order-facts dt {
+  display: block;
+  color: var(--mp-muted);
+}
+
+.mp-order-facts, .mp-order-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.mp-order-facts dd { margin: 2px 0 0; }
+.mp-order-disclosure { border-top: 1px solid var(--mp-border); }
+
+.mp-order-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.mp-order-disclosure > summary::after {
+  margin-inline-start: auto;
+  content: "+";
+}
+
+.mp-order-disclosure[open] > summary::after { content: "−"; }
+.mp-order-disclosure > summary::-webkit-details-marker { display: none; }
+.mp-order-timeline { margin-block: 14px; }
+
+.mp-order-timeline li {
+  display: grid;
+  position: relative;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  color: var(--mp-muted);
+}
+
+.mp-order-timeline li:not(:last-child)::before {
+  position: absolute;
+  inset: 24px auto -10px 11px;
+  border-inline-start: 2px solid var(--mp-border);
+  content: "";
+}
+
+.mp-order-timeline li[data-reached="true"] { color: var(--mp-text); }
+.mp-order-marker {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--mp-border);
+  border-radius: 50%;
+}
+
+.mp-order-timeline li[data-reached="true"] .mp-order-marker {
+  border-color: var(--mp-accent);
+  background: var(--mp-accent);
+  color: #142139;
+}
+
+.mp-order-timeline li[aria-current="step"] .mp-order-marker { outline: 2px solid var(--mp-text); }
+.mp-order-updates { padding-inline-start: 20px; }
+.mp-order-actions { flex-wrap: wrap; }
+.mp-order-request { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--mp-border); border-radius: 8px; }
+.mp-order-evidence { display: block; max-width: min(100%, 260px); max-height: 250px; object-fit: contain; }
+
+.mp-order-card form, .mp-order-card label, .mp-order-filter {
+  display: grid;
+  gap: 6px;
+}
+
+.mp-order-filter { width: min(100%, 18rem); }
+.mp-orders :is(button, input, textarea, select) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  font: inherit;
+}
+
+.mp-orders button { width: fit-content; }
+.mp-orders button[type="submit"] { background: var(--mp-accent); color: #142139; font-weight: 700; }
+.mp-orders button:disabled { opacity: .6; cursor: wait; }
+.mp-orders :focus-visible { outline: 2px solid var(--mp-accent); outline-offset: 2px; }
+
+@media (max-width: 440px) {
+  .mp-order-facts, .mp-order-fields { grid-template-columns: 1fr; }
+}
+
+/* === SocialShopping.css === */
+.mp-social-store-list, .mp-social-actions, .mp-social-share-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; list-style: none; padding: 0; }
+.mp-social-share > button, .mp-social-actions > button { display: inline-flex; align-items: center; gap: 6px; }
+.mp-social-share-actions { margin-block: 8px; }
+.mp-social :is(button, select, textarea), .mp-social-share button, .mp-review-form :is(button, input, select, textarea) {
+  min-height: 42px; padding: 6px 10px; border: 1px solid var(--mp-border); border-radius: 8px;
+  color: var(--mp-text); background: var(--mp-surface); font: inherit;
+}
+.mp-social button[aria-pressed="true"] { background: var(--mp-accent); color: #182239; }
+.mp-social-feed-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--mp-border); }
+.mp-social-feed-card img { object-fit: contain; border-radius: 8px; background: var(--mp-photo-bg); }
+.mp-social-feed-card h3 { margin: 5px 0; }
+.mp-social-feed-card strong { display: block; margin: 7px 0; }
+.mp-social-feed-card p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.mp-social-share input { max-width: 100%; min-width: 0; }
+.mp-review-form { display: grid; gap: 8px; margin-block: 10px; }
+.mp-review-form label { display: grid; gap: 4px; }
+.mp-review-form button { justify-self: start; }
+.mp-reviews [data-merchant-reply] { margin: 10px 0; padding: 8px 12px; border-inline-start: 3px solid var(--mp-accent); background: var(--mp-bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .mp-social-feed-card { grid-template-columns: 64px minmax(0, 1fr); } .mp-social-feed-card img { width: 64px; height: 64px; } }
+
+/* === Indibot.css === */
+.indipay-marketplace .indibot {
+  --ib-purple: #6c38ca;
+  --ib-highlight: #f2e4ff;
+  --ib-user: #eee3ff;
+  --ib-user-text: #392264;
+  --ib-link: #5c29ae;
+  position: fixed;
+  z-index: 160;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(78px + env(safe-area-inset-bottom));
+}
+
+.indipay-app-shell[data-theme="dark"] .indibot {
+  --ib-user: #362657;
+  --ib-user-text: #f2e4ff;
+  --ib-link: #d5b7ff;
+}
+
+.indipay-marketplace .indibot :is(button, input, select):focus-visible {
+  outline: 2px solid var(--ib-link);
+  outline-offset: 2px;
+}
+
+.indibot .indibot-launcher {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid #b897fb;
+  border-radius: 50%;
+  background: var(--ib-purple);
+  color: white;
+  box-shadow: 0 5px 20px #48218770;
+}
+
+.indibot .indibot-launcher[aria-expanded="false"] svg {
+  fill: var(--ib-highlight);
+  animation: indibot-zap 3.2s ease-in-out infinite;
+}
+
+@keyframes indibot-zap {
+  0%, 55%, 90%, 100% { transform: scale(1) rotate(0); filter: none; }
+  63% { transform: scale(1.16) rotate(-10deg); filter: drop-shadow(0 0 5px #f2e4ff); }
+  73% { transform: scale(1.04) rotate(7deg); }
+}
+
+.indibot .indibot-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 32px));
+  height: min(495px, calc(100dvh - 157px - env(safe-area-inset-bottom)));
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--mp-border);
+  border-radius: 16px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  box-shadow: 0 16px 45px #100d2645;
+}
+
+.indibot .indibot-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--ib-purple);
+  color: white;
+}
+.indibot .indibot-heading h2,
+.indibot .indibot-heading p { margin: 0; }
+.indibot .indibot-heading h2 { font-size: 1.05rem; }
+.indibot .indibot-heading p { color: var(--ib-highlight); font-size: .78rem; }
+.indibot .indibot-heading button { background: transparent; color: white; }
+.indibot .indibot-language {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 4px 7px;
+  border: 1px solid #c7acf7;
+  border-radius: 8px;
+  background: #50259e;
+  color: #fff;
+  font: inherit;
+  font-size: .8rem;
+}
+.indipay-marketplace .indibot .indibot-heading :is(button, select):focus-visible { outline-color: #fff; }
+.indibot .indibot-heading button,
+.indibot .indibot-form button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+}
+.indibot .indibot-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+.indibot .indibot-message {
+  width: fit-content;
+  max-width: 92%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--mp-border);
+  border-radius: 3px 12px 12px;
+  background: var(--mp-bg);
+  font-size: .88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.indibot .indibot-message p { margin: 0; }
+.indibot .indibot-user { margin-left: auto; border-color: transparent; border-radius: 12px 3px 12px 12px; background: var(--ib-user); color: var(--ib-user-text); }
+.indibot .indibot-link,
+.indibot .indibot-prompts button {
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  background: var(--mp-surface);
+  color: var(--ib-link);
+  font-size: .8rem;
+  text-align: left;
+}
+.indibot .indibot-link { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; margin-top: 6px; }
+.indibot .indibot-link svg { flex: none; }
+.indibot .indibot-prompts { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px 8px; }
+.indibot .indibot-form { display: flex; flex: none; gap: 6px; padding: 8px; border-top: 1px solid var(--mp-border); }
+.indibot .indibot-form input { flex: 1; min-width: 0; padding: 0 8px; border: 1px solid var(--mp-border); border-radius: 8px; background: var(--mp-bg); color: var(--mp-text); font: inherit; }
+.indibot .indibot-form button { background: var(--ib-purple); color: white; }
+.indibot .indibot-form button:disabled { opacity: .55; cursor: not-allowed; }
+
+@media (max-height: 490px) {
+  .indibot .indibot-prompts { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indibot .indibot-launcher[aria-expanded="false"] svg { animation: none; }
+}
+
+/* === MarketplacePreview.css === */
+.mp-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 24px;
+  background: #101d36;
+  color: #fff;
+}
+
+.mp-preview-header button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: #fff;
+  border: none;
+  padding: 5px;
+}
+
+.mp-preview-main {
+  padding-block: 24px 60px;
+}
+
+.mp-preview-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 20px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #101d36, #263e60);
+  color: #fff;
+}
+
+.mp-preview-banner > svg {
+  color: #ffb365;
+  margin-bottom: 20px;
+}
+
+.mp-preview-label {
+  color: #ffb365;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.mp-preview-banner h1 {
+  margin: 14px 0;
+  font-size: clamp(25px, 5vw, 42px);
+}
+
+.mp-preview-banner p {
+  color: #d0daea;
+  max-width: 400px;
+}
+
+.mp-preview-banner small {
+  color: #ffb365;
+  margin-top: 15px;
+}
+
+.mp-preview-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin: 24px 0;
+  border: 1px solid var(--mp-border);
+  border-radius: 12px;
+  background: var(--mp-surface);
+}
+
+.mp-preview-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--mp-text);
+  font: inherit;
+}
+
+.mp-preview-main section {
+  margin-bottom: 28px;
+}
+
+.mp-preview-main h2 {
+  font-size: 19px;
+  margin-bottom: 16px;
+}
+
+.mp-preview-stores,
+.mp-preview-categories {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 0 12px;
+}
+
+.mp-preview-stores::-webkit-scrollbar,
+.mp-preview-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-preview-stores button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 110px;
+  padding: 20px 12px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+}
+
+.mp-preview-categories button {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--mp-border);
+  border-radius: 30px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+}
+
+.mp-preview-categories button.active {
+  background: #ffb365;
+  border-color: #ffb365;
+  color: #101d36;
+}
+
+.mp-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mp-preview-card {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border);
+  border-radius: 16px;
+}
+
+.mp-preview-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.1;
+  background: var(--mp-photo-bg);
+  color: var(--mp-muted);
+}
+
+.mp-preview-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mp-preview-image img[hidden] {
+  display: none;
+}
+
+.mp-preview-card-body {
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+
+.mp-preview-card-body h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.mp-preview-card-body p {
+  font-size: 12px;
+  color: var(--mp-muted);
+}
+
+.mp-preview-card-body strong {
+  display: block;
+  margin: 10px 0;
+}
+
+.mp-preview-card-body small {
+  display: block;
+  color: var(--mp-muted);
+  font-size: 11px;
+}
+
+.mp-preview-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.mp-preview-details {
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-preview-details img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  margin-bottom: 20px;
+}
+
+.mp-preview-disabled {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--mp-photo-bg);
+  color: var(--mp-muted);
+  cursor: not-allowed !important;
+}
+
+@media (max-width: 800px) {
+  .mp-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mp-preview-banner {
+    padding: 36px 16px;
+  }
+
+  .mp-preview-card-body {
+    padding: 10px;
+  }
+
+  .mp-preview-header {
+    padding: 14px;
+  }
+}/* === Unified discovery, details, stores, cart, orders, assistant and preview === */
+.indipay-marketplace.mp-editorial-v2 .mp-discovery-search .mp-search { background:var(--mp-surface); padding:7px 7px 7px 16px; border-radius:16px; box-shadow:var(--mp-shadow); }
+.indipay-marketplace.mp-editorial-v2 .mp-search input { height:44px; }
+.indipay-marketplace.mp-editorial-v2 .mp-search .mp-search-submit { background:#101d36; color:#fff; padding-inline:18px; border-radius:12px; }
+.indipay-app-shell[data-theme="dark"] .indipay-marketplace.mp-editorial-v2 .mp-search .mp-search-submit { background:#ffb365; color:#101d36; }
+.indipay-marketplace.mp-editorial-v2 .mp-suggestion-panel { border-radius:16px; padding:10px; }
+.indipay-marketplace.mp-editorial-v2 .mp-discovery-toolbar { gap:10px; padding-block:8px; }
+.indipay-marketplace.mp-editorial-v2 .mp-discovery-sort { border-radius:999px; padding-inline:12px; }
+.indipay-marketplace.mp-editorial-v2 .mp-filter-drawer { border-radius:24px 0 0 24px; }
+.indipay-marketplace.mp-editorial-v2 .mp-filter-drawer :is(header,footer) { padding:20px; }
+.indipay-marketplace.mp-editorial-v2 .mp-filter-fields { padding:20px; gap:16px; }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-panel { border-radius:22px; border-color:var(--mp-border); box-shadow:var(--mp-shadow); padding:clamp(16px,3vw,28px); }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-header { margin-bottom:20px; }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-info h2 { font-size:clamp(1.4rem,3vw,2.3rem); letter-spacing:-.045em; line-height:1.15; }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-overview { gap:24px; }
+.indipay-marketplace.mp-editorial-v2 .mp-gallery-stage { border-radius:22px; background:var(--mp-photo-bg); }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-thumbnails button { border-radius:12px; }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-price strong { font-size:clamp(1.6rem,4vw,2.7rem); letter-spacing:-.045em; }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-button { border-radius:12px; }
+.indipay-marketplace.mp-editorial-v2 .mp-detail-purchase .mp-detail-primary { background:#ffb365; color:#101d36; }
+.indipay-marketplace.mp-editorial-v2 .store-directory .store-card { border-radius:20px; background:var(--mp-surface); border:1px solid var(--mp-border); padding:20px 12px; box-shadow:var(--mp-shadow); }
+.indipay-marketplace.mp-editorial-v2 .store-avatar { border-radius:16px; }
+.indipay-marketplace.mp-editorial-v2 .store-cover { border-radius:22px 22px 0 0; }
+.indipay-marketplace.mp-editorial-v2 .store-profile-body { padding-bottom:28px; }
+.indipay-marketplace.mp-editorial-v2 :is(.mp-checkout-store,.mp-checkout-summary,.mp-order-card) { border-radius:20px; background:var(--mp-surface); border-color:var(--mp-border); box-shadow:var(--mp-shadow); }
+.indipay-marketplace.mp-editorial-v2 .mp-checkout-image { border-radius:14px; }
+.indipay-marketplace.mp-editorial-v2 .mp-order-status { border-radius:999px; }
+.indipay-marketplace.mp-editorial-v2 .mp-social-feed-card { padding:18px 0; }
+.indipay-marketplace.mp-editorial-v2 .indibot { --ib-purple:#101d36; --ib-highlight:#ffb365; --ib-user:#fff0df; --ib-user-text:#142139; --ib-link:#86501e; }
+.indipay-app-shell[data-theme="dark"] .indipay-marketplace.mp-editorial-v2 .indibot { --ib-user:#39291e; --ib-user-text:#ffe7cb; --ib-link:#ffb365; }
+.indipay-marketplace.mp-editorial-v2 .indibot .indibot-launcher { background:#101d36; border:1px solid #ffb365; color:#ffb365; width:48px; height:48px; box-shadow:0 5px 18px #101d3630; }
+.indipay-marketplace.mp-editorial-v2 .indibot .indibot-language { background:#263750; border-color:#60728e; }
+.indipay-marketplace.mp-editorial-v2 .indibot .indibot-panel { border-radius:22px; }
+.indipay-marketplace.mp-editorial-v2 .indibot .indibot-launcher svg { animation:none; }
+/* Independent read-only storefront (MarketplacePreview.jsx). */
+.indipay-marketplace.mp-editorial-v2 .mp-preview-header { padding:20px max(16px,calc((100% - 1272px)/2)); }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-header strong { display:flex; flex-direction:column; font-size:1.45rem; letter-spacing:-.045em; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-header strong small { color:#ffb365; font-size:.65rem; letter-spacing:.1em; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-main { width:min(1320px,calc(100% - 48px)); margin-inline:auto; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-banner { align-items:flex-start; text-align:left; padding:clamp(24px,5vw,60px); background:#101d36; border-radius:26px; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-banner h1 { font-size:clamp(2rem,5vw,4rem); letter-spacing:-.055em; line-height:1.05; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-search { border-radius:16px; box-shadow:var(--mp-shadow); }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-card { min-width:0; border-radius:20px; background:var(--mp-surface); border:1px solid var(--mp-border); overflow:hidden; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-image { aspect-ratio:1; height:auto; margin:8px 8px 0; border-radius:14px; background:var(--mp-photo-bg); }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-image img { object-fit:contain; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-card-body { padding:14px; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-card-body strong { font-size:1.25rem; }
+.indipay-marketplace.mp-editorial-v2 .mp-preview-categories button { border-radius:999px; }
+@media(max-width:950px){ .indipay-marketplace.mp-editorial-v2 .mp-preview-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:650px){ .indipay-marketplace.mp-editorial-v2 .mp-preview-main { width:calc(100% - 24px); } .indipay-marketplace.mp-editorial-v2 .mp-preview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .indipay-marketplace.mp-editorial-v2 .mp-preview-card-body { padding:10px; } .indipay-marketplace.mp-editorial-v2 .mp-filter-drawer { border-radius:22px 22px 0 0; } .indipay-marketplace.mp-editorial-v2 .mp-detail-overview { gap:14px; } .indipay-marketplace.mp-editorial-v2 .mp-search .mp-search-submit { padding-inline:10px; } }
+
+/* V3 search and product discovery */
+.indipay-marketplace.mp-market-v3 .mp-discovery-search .mp-search { border-radius:5px; padding:0 0 0 12px; box-shadow:none; gap:8px; overflow:hidden; }
+.indipay-marketplace.mp-market-v3 .mp-search .mp-search-submit { background:#ffb365; color:#101d36; border-radius:0; min-height:46px; padding-inline:18px; }
+.mp-market-v3 .mp-market-header-search .mp-search { background:#fff; color:#142139; border:0; }
+.mp-market-v3 .mp-market-header-search .mp-search input { color:#142139; }
+.mp-market-v3 .mp-market-header-search .mp-search input::placeholder { color:#52617a; }
+.indipay-app-shell[data-theme="dark"] .indipay-marketplace.mp-market-v3 .mp-market-header-search .mp-search { background:var(--mp-surface); color:var(--mp-text); }
+.indipay-app-shell[data-theme="dark"] .indipay-marketplace.mp-market-v3 .mp-market-header-search .mp-search input { color:var(--mp-text); }
+.indipay-marketplace.mp-market-v3 :is(.mp-detail-panel,.mp-gallery-stage,.mp-checkout-store,.mp-checkout-summary,.mp-order-card,.store-card) { border-radius:5px; box-shadow:none; }
+.indipay-marketplace.mp-market-v3 .mp-detail-purchase .mp-detail-primary { background:#ffd45e; color:#101d36; }
+.indipay-marketplace.mp-market-v3 .mp-preview-header { display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; gap:12px; padding:12px 16px; background:#101d36; }
+.indipay-marketplace.mp-market-v3 .mp-preview-header .mp-preview-search { margin:0; border-radius:5px; color:var(--mp-text); background:var(--mp-surface); }
+.indipay-marketplace.mp-market-v3 .mp-preview-main { width:min(1480px,calc(100% - 32px)); }
+.indipay-marketplace.mp-market-v3 .mp-preview-banner { border-radius:4px; background:#26384f; padding:clamp(22px,4vw,44px); }
+.indipay-marketplace.mp-market-v3 .mp-preview-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+.indipay-marketplace.mp-market-v3 .mp-preview-card { border-radius:5px; }
+.indipay-marketplace.mp-market-v3 .mp-preview-image { margin:0; border-radius:0; }
+@media(max-width:950px){ .indipay-marketplace.mp-market-v3 .mp-preview-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:650px){ .indipay-marketplace.mp-market-v3 .mp-preview-header { grid-template-columns:auto minmax(0,1fr) auto; } .indipay-marketplace.mp-market-v3 .mp-preview-header .mp-preview-search { grid-column:1/-1; grid-row:2; } .indipay-marketplace.mp-market-v3 .mp-preview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.indipay-marketplace.mp-market-v3 .mp-market-header-search .mp-search { background:var(--mp-surface); color:var(--mp-text); border:0; }
+.indipay-marketplace.mp-market-v3 .mp-market-header-search .mp-search input, .indipay-marketplace.mp-market-v3 .mp-market-header-search .mp-search input::placeholder { color:var(--mp-text); }
+.indipay-app-shell[data-theme="dark"] .indipay-marketplace.mp-market-v3 .mp-search .mp-search-submit { background:#ffb365; color:#101d36; }
+/* V4 reference header search */
+.indipay-marketplace.mp-reference-v4 .mp-market-header-search .mp-search { min-height:54px; border-radius:8px; padding-left:14px; gap:5px; }
+.indipay-marketplace.mp-reference-v4 .mp-market-header-search .mp-search > svg { display:none; }
+.indipay-marketplace.mp-reference-v4 .mp-market-header-search .mp-search input { font-size:16px;min-height:44px; }
+.indipay-marketplace.mp-reference-v4 .mp-market-header-search .mp-search-submit { width:52px;min-height:54px;padding:0;background:#ffb365;color:#101d36;border-radius:0; }

@@ -114,7 +114,7 @@ export function answerIndibot(question, catalog, previousProductId, language = "
     [/\b(merchant login|merchant plans?|merchant registration|become a merchant|seller login|seller registration|register as a seller|list my products?|sell on|publish|business verification|seller approval)\b/, copy.support.merchant, "shop"],
     [/\b(refunds?|returns?|cancel(?:lation)?|money back)\b/, copy.support.refund, "orders"],
     [/\b(track(?:ing)?|delivery status|shipping status|my orders?|order history|where is my order)\b/, copy.support.orders, "orders"],
-    [/\b(wallet|balance|credits?|payment|pay|checkout)\b/, copy.support.wallet, "wallet"],
+    [/\b(wallet|balance|credits?|payment|pay|checkout)\b/, copy.support.wallet],
     [/\b(wishlist|wish list|saved items?|favorites?)\b/, copy.support.wishlist, "wishlist"],
     [/\b(cart|basket|quantit(?:y|ies))\b/, copy.support.cart, "cart"],
     [/\b(categories|browse all|all products|shopping categories)\b/, copy.support.categories, "categories"],

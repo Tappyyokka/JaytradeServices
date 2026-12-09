@@ -16,9 +16,9 @@ export const collectionNames = {
   recent: "Recently Viewed",
 };
 
-const filterKeys = ["category", "min", "max", "budget", "brand", "store", "rating", "discount", "availability", "verified", "affordable"];
+const filterKeys = ["category", "min", "max", "budget", "brand", "store", "rating", "discount", "availability", "verified"];
 const numericKeys = new Set(["min", "max", "budget", "rating", "discount"]);
-const booleanKeys = new Set(["verified", "affordable"]);
+const booleanKeys = new Set(["verified"]);
 
 // Keep the query and collection context when clearing filters.
 export function clearFilters(params) {
@@ -44,7 +44,13 @@ export function readProductParams(search = "") {
 export function productRoute(params = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== "") query.set(key, value);
+    if (
+  key !== "affordable" &&
+  value !== undefined &&
+  value !== ""
+) {
+  query.set(key, value);
+}
   }
   const search = query.toString();
   return search ? "products?" + search : "products";
@@ -82,7 +88,7 @@ function newestValue(product) {
   return Date.parse(product.createdAt) || 0;
 }
 
-export function discoverProducts(products, params, balance) {
+export function discoverProducts(products, params) {
   const scored = [];
   for (const product of products) {
     if (params.scope && product.storeId !== params.scope) continue;
@@ -97,7 +103,7 @@ export function discoverProducts(products, params, balance) {
     if (params.availability === "in" && !(product.stock > 0)) continue;
     if (params.availability === "out" && product.stock !== 0) continue;
     if (params.verified && !product.verified) continue;
-    if (params.affordable && (!Number.isFinite(balance) || product.price > balance)) continue;
+    
     const score = matchScore(product, params.q);
     if (score >= 0) scored.push({ product, score });
   }
@@ -134,7 +140,7 @@ export function filterChips(params, money, stores) {
     discount: (value) => value + "%+ off",
     availability: (value) => value === "in" ? "In stock" : "Out of stock",
     verified: () => "Verified sellers",
-    affordable: () => "Within my balance",
+    
   };
   return filterKeys.filter((key) => params[key]).map((key) => ({ key, label: labels[key](params[key]) }));
 }

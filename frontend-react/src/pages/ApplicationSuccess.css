@@ -1,0 +1,208 @@
+/* =========================================
+   APPLICATION SUCCESS PAGE
+========================================= */
+
+.indipay-application-success {
+  --success-bg: #f4f6f9;
+  --success-card: #ffffff;
+  --success-text: #101d36;
+  --success-muted: #69758a;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 30px 22px;
+
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+/* Main content */
+
+.application-success-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: min(100%, 420px);
+  text-align: center;
+
+  animation: success-content-enter 0.4s ease both;
+}
+
+/* Green tick */
+
+.application-success-circle {
+  display: grid;
+  place-items: center;
+
+  width: 110px;
+  height: 110px;
+  margin: 0 auto 36px;
+
+  border-radius: 50%;
+
+  background: #22a65b;
+  color: #ffffff;
+
+  box-shadow: 0 0 0 14px rgba(34, 166, 91, 0.12);
+
+  animation: success-tick-enter 0.5s
+    cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
+}
+
+/* Heading */
+
+.application-success-content h1 {
+  margin: 0 0 12px;
+
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+
+  color: var(--success-text);
+}
+
+.application-success-content > p {
+  margin: 0;
+
+  color: var(--success-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Application reference number */
+
+.application-success-reference {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  margin: 28px 0;
+  padding: 24px 16px;
+
+  border-radius: 16px;
+  background: var(--success-card);
+
+  box-shadow: 0 6px 24px rgba(16, 29, 54, 0.06);
+}
+
+.application-success-reference span {
+  color: var(--success-muted);
+  font-size: 12px;
+}
+
+.application-success-reference strong {
+  color: var(--success-text);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  overflow-wrap: anywhere;
+}
+
+/* Action buttons */
+
+.application-success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.application-success-actions button {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 18px;
+
+  border: none;
+  border-radius: 12px;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.application-success-primary {
+  background: #f28c28;
+  color: #101d36;
+}
+
+.application-success-secondary {
+  background: transparent;
+  color: var(--success-muted);
+}
+
+@media (hover: hover) {
+  .application-success-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(242, 140, 40, 0.2);
+  }
+}
+
+/* Animations */
+
+@keyframes success-tick-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes success-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode
+.indipay-application-success {
+  --success-bg: #0b1424;
+  --success-card: #14233a;
+  --success-text: #edf2fa;
+  --success-muted: #bac8dc;
+}
+
+/* Accessibility */
+
+.application-success-actions button:focus-visible {
+  outline: 3px solid #f28c28;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .application-success-content,
+  .application-success-circle {
+    animation: none;
+  }
+
+  .application-success-actions button {
+    transition: none;
+  }
+
+  .application-success-primary:hover {
+    transform: none;
+  }
+}

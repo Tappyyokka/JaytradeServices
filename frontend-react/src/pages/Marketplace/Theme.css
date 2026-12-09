@@ -1,0 +1,34 @@
+.indipay-marketplace {
+  --mp-bg: #f4f6fa;
+  --mp-surface: #fff;
+  --mp-text: #142139;
+  --mp-muted: #52617a;
+  --mp-border: #dce3ed;
+  --mp-accent: #ffb365;
+  --mp-photo-bg: #e9edf3;
+  --mp-promo-bg: #ffe7cb;
+  --mp-promo-text: #182239;
+  min-height: 100vh;
+  color: var(--mp-text);
+  background: var(--mp-bg);
+}
+
+.indipay-app-shell[data-theme="dark"] .indipay-marketplace {
+  color-scheme: dark;
+  --mp-bg: #0d1524;
+  --mp-surface: #172438;
+  --mp-text: #f3f6fc;
+  --mp-muted: #afbdd1;
+  --mp-border: #34465f;
+  --mp-photo-bg: #23334b;
+  --mp-promo-bg: #39291e;
+  --mp-promo-text: #ffe7cb;
+}
+
+
+/* Shared design tokens. No external font dependency. */
+.indipay-marketplace { --mp-bg:#f6f7f9; --mp-surface:#fff; --mp-text:#142139; --mp-muted:#536176; --mp-border:#e1e6ed; --mp-photo-bg:#edf0f4; --mp-promo-bg:#fff0df; --mp-accent:#ffb365; --mp-radius:20px; --mp-shadow:0 5px 20px #101d360a; font-family:Inter,"Segoe UI",system-ui,sans-serif; }
+.indipay-app-shell[data-theme="dark"] .indipay-marketplace { --mp-bg:#0e1726; --mp-surface:#18263a; --mp-text:#f4f6fb; --mp-muted:#b5c2d4; --mp-border:#34465f; --mp-photo-bg:#22334b; --mp-promo-bg:#39291e; --mp-shadow:0 5px 20px #0003; }
+.indipay-marketplace *, .indipay-marketplace *::before, .indipay-marketplace *::after { box-sizing:border-box; }
+.indipay-marketplace :is(button,input,select,textarea,summary,a):focus-visible { outline:2px solid #d97812; outline-offset:3px; }
+.indipay-marketplace button:disabled { cursor:not-allowed; }

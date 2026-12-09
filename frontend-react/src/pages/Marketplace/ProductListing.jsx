@@ -2,14 +2,25 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowDownUp, SlidersHorizontal, X } from "lucide-react";
 import MarketplaceSearch from "./MarketplaceSearch";
 import { clearFilters, collectionNames, discoverProducts, filterChips, sortOptions } from "./productDiscovery";
-import "./ProductDiscovery.css";
+import "./Shopping.css";
 
 function Options({ values, label }) {
   return <><option value="">{label}</option>{values.map((value) => <option key={value}>{value}</option>)}</>;
 }
 
-function FilterDrawer({ params, products, stores, money, balance, signedIn, onLogin, onApply, onClose }) {
-  const [draft, setDraft] = useState(params);
+function FilterDrawer({
+  params,
+  products,
+  stores,
+  money,
+  balance,
+  onApply,
+  onClose, resale = false
+}) {
+  const [draft, setDraft] = useState(() => ({
+  ...params,
+  affordable: undefined,
+}));
   const [error, setError] = useState("");
   const dialog = useRef(null);
   const titleId = useId();
@@ -68,10 +79,11 @@ function FilterDrawer({ params, products, stores, money, balance, signedIn, onLo
           {brands.length > 0 && <label>Brand<select value={draft.brand ?? ""} onChange={(event) => set("brand", event.target.value)}>
             <Options label="All brands" values={brands} />
           </select></label>}
-          {!params.scope && <label>Store<select value={draft.store ?? ""} onChange={(event) => set("store", event.target.value)}>
+          {!resale && !params.scope && <label>Store<select value={draft.store ?? ""} onChange={(event) => set("store", event.target.value)}>
             <option value="">All stores</option>
             {stores.map((store) => <option value={store.id} key={store.id}>{store.name}</option>)}
           </select></label>}
+          {!resale && <>
           <label>Customer rating<select value={draft.rating ?? ""} onChange={(event) => set("rating", event.target.value)}>
             <option value="">Any rating</option><option value="3">3 stars and up</option><option value="4">4 stars and up</option><option value="4.5">4.5 stars and up</option>
           </select></label>
@@ -82,14 +94,8 @@ function FilterDrawer({ params, products, stores, money, balance, signedIn, onLo
             <option value="">Any availability</option><option value="in">In stock</option><option value="out">Out of stock</option>
           </select></label>
           <label className="mp-checkbox"><input type="checkbox" checked={Boolean(draft.verified)} onChange={(event) => set("verified", event.target.checked ? "1" : "")} /> Verified sellers only</label>
-          <fieldset className="mp-affordability">
-            <legend>Superstore balance</legend>
-            <label className="mp-checkbox"><input type="checkbox" checked={Boolean(draft.affordable)} disabled={balance === null}
-              onChange={(event) => set("affordable", event.target.checked ? "1" : "")} /> Within my Indipay balance</label>
-            {balance !== null ? <strong>{money.format(balance)} available</strong>
-              : signedIn ? <small>Your Superstore balance is currently unavailable.</small>
-                : <button className="mp-promotion-button" type="button" onClick={onLogin}>Sign in to use your balance</button>}
-          </fieldset>
+          </>}
+
           {error && <p role="alert">{error}</p>}
         </div>
         <footer>
@@ -103,7 +109,7 @@ function FilterDrawer({ params, products, stores, money, balance, signedIn, onLo
 
 export function ProductListing({
   products, stores, params, onChange, renderProduct, money, balance, signedIn, onLogin,
-  searchProps, loading, error, onRetry, onBack, backLabel = "Superstore", onClearRecent, inline = false,
+  searchProps, loading, error, onRetry, onBack, backLabel = "Superstore", onClearRecent, inline = false, resale = false, hideSearch = false,
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const filterButton = useRef(null);
@@ -125,12 +131,12 @@ export function ProductListing({
   return (
     <section className="mp-discovery-listing">
       {onBack && <button type="button" className="mp-discovery-back" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> {backLabel}</button>}
-      <Heading tabIndex={-1} data-listing-heading>{heading}</Heading>
-      <MarketplaceSearch key={params.q ?? ""} {...searchProps} products={candidates} stores={stores} initialQuery={params.q} withinStore={Boolean(params.scope)}
+      {!resale && <Heading tabIndex={-1} data-listing-heading>{heading}</Heading>}
+      {!hideSearch && <MarketplaceSearch key={params.q ?? ""} {...searchProps} products={candidates} stores={stores} initialQuery={params.q} withinStore={Boolean(params.scope)}
         onSearch={(q) => {
           searchProps.onSearch(q);
           onChange({ ...params, q: q || undefined });
-        }} />
+        }} />}
       <div className="mp-discovery-toolbar">
         <p role="status">{matches.length} {matches.length === 1 ? "product" : "products"}</p>
         {onClearRecent && <button type="button" className="mp-promotion-button" onClick={onClearRecent}>Clear history</button>}
@@ -141,7 +147,7 @@ export function ProductListing({
           <ArrowDownUp size={16} aria-hidden="true" />
           <span className="mp-visually-hidden">Sort products</span>
           <select value={params.sort ?? "relevance"} onChange={(event) => onChange({ ...params, sort: event.target.value })}>
-            {Object.entries(sortOptions).map(([sort, label]) => <option key={sort} value={sort}>{label}</option>)}
+            {Object.entries(sortOptions).filter(([sort]) => !resale || ["relevance", "priceAsc", "priceDesc", "newest"].includes(sort)).map(([sort, label]) => <option key={sort} value={sort}>{label}</option>)}
           </select>
         </label>
       </div>
@@ -154,7 +160,7 @@ export function ProductListing({
       </div>}
       {params.affordable && <p className="mp-discovery-status">Matches product prices. Delivery and other charges may affect checkout.</p>}
       {error && <p className="mp-discovery-status" role="alert">{error} <button className="mp-promotion-button" type="button" disabled={loading} onClick={onRetry}>Try again</button></p>}
-      {loading && <p className="mp-discovery-status" role="status">Loading Superstore listings…</p>}
+      {loading && <p className="mp-discovery-status" role="status">Loading listings…</p>}
       {matches.length > 0 ? <div className="mp-grid">{matches.map((product) => renderProduct(product))}</div>
         : !loading && <div className="mp-empty">
           <p>{params.affordable
@@ -164,7 +170,7 @@ export function ProductListing({
           {chips.length > 0 ? <button type="button" onClick={() => onChange(clearFilters(params))}>Clear filters</button>
             : params.q && <button type="button" onClick={() => onChange({ ...params, q: undefined })}>Clear search</button>}
         </div>}
-      {filterOpen && <FilterDrawer params={params} products={candidates} stores={stores} money={money} balance={balance}
+      {filterOpen && <FilterDrawer resale={resale} params={params} products={candidates} stores={stores} money={money} balance={balance}
         signedIn={signedIn} onLogin={onLogin} onClose={closeFilters} onApply={(next) => {
           closeFilters();
           onChange(next);

@@ -69,7 +69,7 @@ function Overview({ wallet, visible, onToggle, onView, onShop, onAffordable, onM
   const totals = summarizeWallet(wallet.transactions);
   const hasLedger = wallet.availablePaise !== null;
   const metrics = [
-    ["Total Indipay Money", wallet.totalPaise],
+    ["Legacy marketplace balance", wallet.totalPaise],
     ["Eligible money earned", hasLedger ? totals.earned : null],
     ["Superstore spending", hasLedger ? totals.spent : null],
     ["Pending credits", wallet.pendingPaise],

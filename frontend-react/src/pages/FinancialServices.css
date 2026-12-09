@@ -1,0 +1,1516 @@
+/* =========================================
+   INDIPAY - FINANCIAL SERVICES CATEGORY
+========================================= */
+
+.financial-category-page {
+  --finance-bg: #f4f6f9;
+  --finance-card: #ffffff;
+  --finance-text: #101d36;
+  --finance-muted: #69758a;
+  --finance-orange: #bd641c;
+  --finance-icon-bg: #fff1e3;
+
+  min-height: 100vh;
+  background: var(--finance-bg);
+  color: var(--finance-text);
+}
+
+/* Header */
+
+.financial-category-page .finance-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  min-height: 64px;
+  padding: 8px clamp(14px, 5vw, 60px);
+
+  background: #101d36;
+  color: #ffffff;
+}
+
+.finance-header > span {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.finance-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.financial-category-page .finance-header button {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.07);
+  color: white;
+}
+
+/* Main layout */
+
+.finance-container {
+  width: min(1000px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 110px;
+}
+
+.finance-page-heading {
+  margin-bottom: 20px;
+}
+
+.finance-page-heading h1 {
+  margin: 0 0 6px;
+  font-size: clamp(23px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  color: var(--finance-text);
+}
+
+.finance-page-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--finance-muted);
+}
+
+/* Landscape storyboard slider */
+
+.finance-banner {
+  width: min(100%, 720px);
+  margin: 0 auto 26px;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard {
+  width: 100%;
+  margin: 0;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-heading {
+  display: none;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-slider.financial-storyboard {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+
+  background: #101d36;
+  box-shadow: 0 8px 24px rgba(16, 29, 54, 0.12);
+}
+
+.financial-category-page .finance-banner
+.service-detail-slide {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #ffffff;
+}
+
+.financial-category-page .finance-banner
+.service-detail-slide img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+  object-fit: contain;
+}
+
+/* Services section */
+
+.finance-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.finance-section-heading h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.finance-section-heading > span {
+  font-size: 12px;
+  color: var(--finance-muted);
+}
+
+/* Floating service cards */
+
+.finance-services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+}
+
+.financial-category-page .finance-service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 150px;
+  padding: 18px 12px;
+
+  border: 0;
+  border-radius: 18px;
+
+  background: var(--finance-card);
+  color: var(--finance-text);
+  text-align: center;
+
+  box-shadow: 0 5px 18px rgba(16, 29, 54, 0.07);
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.finance-service-icon {
+  display: grid;
+  place-items: center;
+
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 50%;
+
+  background: var(--finance-icon-bg);
+  color: var(--finance-orange);
+}
+
+.finance-service-card strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Floating financial service cards */
+
+@media (hover: hover) {
+  .financial-category-page .finance-service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(16, 29, 54, 0.12);
+  }
+}
+
+.finance-service-card:active {
+  transform: scale(0.97);
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode .financial-category-page {
+  --finance-bg: #0b1424;
+  --finance-card: #14233a;
+  --finance-text: #edf2fa;
+  --finance-muted: #bac8dc;
+  --finance-orange: #ffb269;
+  --finance-icon-bg: rgba(242, 140, 40, 0.12);
+
+  background: var(--finance-bg);
+  color: var(--finance-text);
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .finance-container {
+    width: calc(100% - 28px);
+    padding-top: 18px;
+  }
+
+  .finance-services-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .financial-category-page .finance-service-card {
+    min-height: 124px;
+    padding: 13px 6px;
+    border-radius: 15px;
+    gap: 10px;
+  }
+
+  .finance-service-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .finance-service-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .finance-service-card strong {
+    font-size: 12px;
+  }
+
+  .finance-banner {
+    margin-bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .financial-category-page .finance-service-card {
+    transition: none;
+  }
+
+  .financial-category-page .finance-service-card:hover,
+  .financial-category-page .finance-service-card:active {
+    transform: none;
+  }
+}
+.finance-service-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+@media (max-width: 700px) {
+  .finance-service-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* Financial service icons — homepage style */
+
+.financial-category-page .financial-brand-icon {
+  --financial-icon-ink: #101d36;
+
+  width: 48px;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+  margin: 0 auto 10px;
+
+  border-radius: 12px;
+  background: #fff2e2;
+}
+
+.financial-brand-icon svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+/* Dark mode */
+
+[data-customer-ui="dark"] .financial-brand-icon,
+[data-theme="dark"] .financial-brand-icon,
+.dark-mode .financial-brand-icon {
+  --financial-icon-ink: #dce6f5;
+
+  background: #293246;
+}
+
+/* =========================================
+   DIRECT SEARCH & CORPORATE SERVICES
+========================================= */
+
+.finance-direct-section,
+.finance-corporate-section {
+  margin-bottom: 28px;
+}
+
+.finance-new-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.finance-heading-icon {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  border-radius: 12px;
+  background: var(--finance-icon-bg);
+  color: var(--finance-orange);
+}
+
+.finance-new-heading h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 750;
+  color: var(--finance-text);
+}
+
+.finance-new-heading p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--finance-muted);
+}
+
+
+/* BANK GRID */
+
+.finance-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.financial-category-page .finance-bank-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 110px;
+  padding: 15px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 16px;
+
+  background: var(--finance-card);
+  color: var(--finance-text);
+
+  text-align: center;
+  text-decoration: none;
+
+  box-shadow: 0 5px 18px rgba(16, 29, 54, 0.05);
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.finance-bank-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.finance-bank-card strong {
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.finance-bank-logo {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+
+  border-radius: 12px;
+  background: var(--finance-icon-bg);
+  color: var(--finance-orange);
+}
+
+.finance-bank-card small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--finance-orange);
+}
+
+@media (hover: hover) {
+  .finance-bank-card[href]:hover {
+    transform: translateY(-3px);
+    border-color: var(--finance-orange);
+  }
+}
+
+.finance-direct-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--finance-muted);
+}
+
+
+/* CORPORATE FUNDING CARD */
+
+.finance-funding-card {
+  display: grid;
+  gap: 14px;
+
+  padding: 24px;
+  border-radius: 18px;
+
+  background: var(--finance-card);
+
+  box-shadow: 0 5px 18px rgba(16, 29, 54, 0.06);
+}
+
+.finance-funding-card h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 750;
+  color: var(--finance-text);
+}
+
+.finance-funding-card label {
+  color: var(--finance-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.finance-funding-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 60px;
+  padding: 12px 16px;
+
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  border-radius: 12px;
+
+  background: var(--finance-bg);
+}
+
+.finance-funding-input:focus-within {
+  border-color: var(--finance-orange);
+}
+
+.finance-funding-input > span {
+  font-size: 24px;
+  font-weight: 750;
+  color: var(--finance-text);
+}
+
+.finance-funding-input input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+
+  border: 0;
+  outline: none;
+  background: transparent;
+
+  color: var(--finance-text);
+  font-family: inherit;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.finance-funding-input input::placeholder {
+  color: var(--finance-muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.finance-amount-readout {
+  margin: -6px 0 0;
+
+  color: var(--finance-orange);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* QUICK AMOUNT OPTIONS */
+
+.finance-quick-amounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.financial-category-page .finance-amount-chip {
+  min-height: 42px;
+  padding: 10px 6px;
+
+  border: 1px solid rgba(128, 128, 128, 0.18);
+  border-radius: 10px;
+
+  background: var(--finance-bg);
+  color: var(--finance-text);
+
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.financial-category-page .finance-amount-chip.active {
+  border-color: var(--finance-orange);
+  background: var(--finance-icon-bg);
+  color: var(--finance-orange);
+}
+
+.financial-category-page .finance-amount-chip:hover {
+  border-color: var(--finance-orange);
+}
+
+
+/* APPLY NOW */
+
+.financial-category-page .finance-corporate-apply {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: #101d36;
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.finance-corporate-apply:not(:disabled):hover {
+  background: #f28c28;
+  color: #101d36;
+}
+
+.finance-corporate-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* SELECTED FUNDING AMOUNT */
+
+.finance-selected-amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  margin-bottom: 24px;
+  padding: 22px;
+
+  border-radius: 16px;
+
+  background: #101d36;
+  color: #ffffff;
+}
+
+.finance-selected-amount > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.finance-selected-amount span {
+  color: #c7d2e4;
+  font-size: 12px;
+}
+
+.finance-selected-amount strong {
+  font-size: clamp(20px, 5vw, 30px);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.finance-selected-amount button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 10px 13px;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  flex-shrink: 0;
+
+  font-size: 12px;
+  cursor: pointer;
+}
+
+
+/* DARK MODE */
+
+.indipay-app-shell.dark-mode
+.finance-corporate-apply {
+  background: #f28c28;
+  color: #101d36;
+}
+
+.indipay-app-shell.dark-mode
+.finance-selected-amount {
+  background: #14233a;
+}
+
+
+/* KEYBOARD ACCESSIBILITY */
+
+.financial-category-page
+:is(
+  .finance-bank-card,
+  .finance-amount-chip,
+  .finance-corporate-apply,
+  .finance-selected-amount button
+):focus-visible {
+  outline: 2px solid var(--finance-orange);
+  outline-offset: 3px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+  .finance-direct-section,
+  .finance-corporate-section {
+    margin-bottom: 22px;
+  }
+
+  .finance-bank-grid {
+    gap: 9px;
+  }
+
+  .financial-category-page .finance-bank-card {
+    min-height: 100px;
+    padding: 12px 5px;
+    border-radius: 13px;
+  }
+
+  .finance-bank-card strong {
+    font-size: 12px;
+  }
+
+  .finance-bank-logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .finance-funding-card {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  .finance-new-heading h2 {
+    font-size: 18px;
+  }
+
+  .finance-funding-card h3 {
+    font-size: 16px;
+  }
+
+  .finance-selected-amount {
+    padding: 17px;
+  }
+
+  .finance-quick-amounts {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finance-bank-card,
+  .finance-corporate-apply {
+    transition: none;
+  }
+
+  .finance-bank-card[href]:hover {
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   FINANCIAL SERVICES - UI REFRESH
+========================================= */
+
+.financial-category-page {
+  --finance-bg: #ffffff;
+  --finance-card: #ffffff;
+  --finance-border: #e7eaf0;
+  --finance-surface: #f6f8fb;
+  --finance-text: #101d36;
+  --finance-muted: #748094;
+}
+
+/* White page background */
+
+.indipay-home.indipay-service-detail-page.financial-category-page {
+  background: var(--finance-bg);
+}
+
+.financial-category-page .finance-container {
+  background: transparent;
+  padding-top: 24px;
+}
+
+/* Page heading */
+
+.financial-category-page .finance-page-heading {
+  margin-bottom: 24px;
+}
+
+.financial-category-page .finance-page-heading h1 {
+  font-size: clamp(23px, 4vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+
+.financial-category-page .finance-page-heading p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Section headings */
+
+.financial-category-page .finance-new-heading {
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.financial-category-page .finance-heading-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--finance-surface);
+  color: var(--finance-text);
+}
+
+.financial-category-page .finance-new-heading h2 {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.financial-category-page .finance-new-heading p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Bank cards */
+
+.financial-category-page .finance-bank-grid {
+  gap: 12px;
+}
+
+.financial-category-page .finance-bank-card {
+  min-height: 128px;
+  padding: 16px 8px;
+  gap: 9px;
+
+  border: 1px solid var(--finance-border);
+  border-radius: 15px;
+
+  background: var(--finance-card);
+
+  box-shadow: 0 3px 10px rgba(16, 29, 54, 0.035);
+}
+
+.financial-category-page .finance-bank-logo {
+  width: 46px;
+  height: 46px;
+
+  border-radius: 12px;
+
+  background: var(--finance-surface);
+  color: var(--finance-text);
+}
+
+.financial-category-page .finance-bank-card strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.financial-category-page .finance-bank-card small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--finance-muted);
+}
+
+/* Only hover on available banks */
+
+@media (hover: hover) {
+  .financial-category-page .finance-bank-card[href]:hover {
+    transform: translateY(-3px);
+    border-color: var(--finance-text);
+    box-shadow: 0 8px 20px rgba(16, 29, 54, 0.08);
+  }
+}
+
+/* Direct search note */
+
+.financial-category-page .finance-direct-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+
+  border-radius: 10px;
+  background: var(--finance-surface);
+
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Corporate services */
+
+.financial-category-page .finance-direct-section {
+  margin-bottom: 30px;
+}
+
+.financial-category-page .finance-funding-card {
+  padding: 24px;
+  gap: 16px;
+
+  border: 1px solid var(--finance-border);
+  border-radius: 18px;
+
+  background: var(--finance-card);
+  box-shadow: none;
+}
+
+.financial-category-page .finance-funding-card h3 {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+
+/* Amount input */
+
+.financial-category-page .finance-funding-input {
+  min-height: 64px;
+
+  border: 1px solid var(--finance-border);
+  border-radius: 12px;
+
+  background: var(--finance-surface);
+}
+
+.financial-category-page .finance-funding-input:focus-within {
+  border-color: var(--finance-orange);
+  box-shadow: 0 0 0 3px rgba(189, 100, 28, 0.08);
+}
+
+/* Quick amount buttons */
+
+.financial-category-page .finance-amount-chip {
+  min-height: 44px;
+  border: 1px solid var(--finance-border);
+  border-radius: 10px;
+  background: var(--finance-card);
+}
+
+.financial-category-page .finance-amount-chip.active {
+  border-color: var(--finance-orange);
+  background: var(--finance-icon-bg);
+  color: var(--finance-orange);
+}
+
+/* Apply button */
+
+.financial-category-page .finance-corporate-apply {
+  min-height: 52px;
+  border-radius: 12px;
+}
+
+/* Financial service selection cards */
+
+.financial-category-page .finance-service-card {
+  border: 1px solid var(--finance-border);
+  box-shadow: none;
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode .financial-category-page,
+[data-customer-ui="dark"] .financial-category-page,
+[data-theme="dark"] .financial-category-page {
+  --finance-bg: #0b1424;
+  --finance-card: #14233a;
+  --finance-surface: #1b2b43;
+  --finance-border: #293950;
+  --finance-text: #edf2fa;
+  --finance-muted: #bac8dc;
+  --finance-orange: #ffb269;
+  --finance-icon-bg: rgba(242, 140, 40, 0.12);
+}
+
+/* Mobile layout */
+
+@media (max-width: 700px) {
+  .financial-category-page .finance-container {
+    width: calc(100% - 28px);
+    padding-top: 20px;
+  }
+
+  .financial-category-page .finance-bank-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .financial-category-page .finance-bank-card {
+    min-height: 108px;
+    padding: 13px 5px;
+    border-radius: 13px;
+    gap: 8px;
+  }
+
+  .financial-category-page .finance-bank-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .financial-category-page .finance-bank-card strong {
+    font-size: 11px;
+  }
+
+  .financial-category-page .finance-bank-card small {
+    font-size: 10px;
+  }
+
+  .financial-category-page .finance-funding-card {
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  .financial-category-page .finance-funding-card h3 {
+    font-size: 17px;
+  }
+}
+
+/* =========================================
+   FINANCIAL SERVICES - STORYBOARD POLISH
+========================================= */
+
+/* Banner wrapper */
+.financial-category-page .finance-banner {
+  width: min(100%, 720px);
+  margin: 0 auto 28px;
+}
+
+/* Storyboard shell */
+.financial-category-page .finance-banner .indipay-simple-storyboard {
+  position: relative;
+}
+
+/* Main slide area */
+.financial-category-page
+  .finance-banner
+  .indipay-simple-storyboard-slider.financial-storyboard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #0f1f3a;
+  box-shadow: 0 10px 24px rgba(16, 29, 54, 0.12);
+}
+
+/* Make image fill better */
+.financial-category-page .finance-banner .service-detail-slide img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* -----------------------------------------
+   GENERIC BUTTON STYLING INSIDE STORYBOARD
+   (arrows + pause button)
+----------------------------------------- */
+
+.financial-category-page .finance-banner button {
+  font-family: inherit;
+}
+
+/* Arrow buttons inside slider */
+.financial-category-page .finance-banner .storyboard-arrow,
+.financial-category-page .finance-banner .storyboard-nav,
+.financial-category-page .finance-banner .storyboard-control-arrow,
+.financial-category-page .finance-banner .indipay-simple-storyboard-slider > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+
+  background: rgba(16, 29, 54, 0.58);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .financial-category-page .finance-banner .storyboard-arrow:hover,
+  .financial-category-page .finance-banner .storyboard-nav:hover,
+  .financial-category-page .finance-banner .storyboard-control-arrow:hover,
+  .financial-category-page .finance-banner .indipay-simple-storyboard-slider > button:hover {
+    background: rgba(189, 100, 28, 0.95);
+    border-color: rgba(189, 100, 28, 0.95);
+    transform: translateY(-1px);
+  }
+}
+
+.financial-category-page .finance-banner .storyboard-arrow:active,
+.financial-category-page .finance-banner .storyboard-nav:active,
+.financial-category-page .finance-banner .storyboard-control-arrow:active,
+.financial-category-page .finance-banner .indipay-simple-storyboard-slider > button:active {
+  transform: scale(0.96);
+}
+
+/* -----------------------------------------
+   STORYBOARD FOOTER CONTROLS AREA
+----------------------------------------- */
+
+.financial-category-page .finance-banner .indipay-simple-storyboard-controls,
+.financial-category-page .finance-banner .storyboard-controls,
+.financial-category-page .finance-banner .service-detail-storyboard-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+/* Dot group */
+.financial-category-page .finance-banner .indipay-simple-storyboard-dots,
+.financial-category-page .finance-banner .storyboard-dots,
+.financial-category-page .finance-banner .service-detail-storyboard-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Dots */
+.financial-category-page .finance-banner .indipay-simple-storyboard-dots button,
+.financial-category-page .finance-banner .storyboard-dots button,
+.financial-category-page .finance-banner .service-detail-storyboard-dots button {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  min-height: 10px;
+  padding: 0;
+
+  border: 0;
+  border-radius: 999px;
+
+  background: #b7c0cf;
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* Active dot */
+.financial-category-page .finance-banner .indipay-simple-storyboard-dots button[aria-current="true"],
+.financial-category-page .finance-banner .indipay-simple-storyboard-dots button[aria-selected="true"],
+.financial-category-page .finance-banner .indipay-simple-storyboard-dots button.active,
+.financial-category-page .finance-banner .storyboard-dots button[aria-current="true"],
+.financial-category-page .finance-banner .storyboard-dots button[aria-selected="true"],
+.financial-category-page .finance-banner .storyboard-dots button.active,
+.financial-category-page .finance-banner .service-detail-storyboard-dots button[aria-current="true"],
+.financial-category-page .finance-banner .service-detail-storyboard-dots button[aria-selected="true"],
+.financial-category-page .finance-banner .service-detail-storyboard-dots button.active {
+  width: 28px;
+  border-radius: 999px;
+  background: #bd641c;
+}
+
+/* Pause button */
+.financial-category-page .finance-banner .indipay-simple-storyboard-toggle,
+.financial-category-page .finance-banner .storyboard-toggle,
+.financial-category-page .finance-banner .service-detail-storyboard-toggle,
+.financial-category-page .finance-banner .pause-slides-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 0 16px;
+
+  border: 1px solid var(--finance-border, #e7eaf0);
+  border-radius: 14px;
+
+  background: #ffffff;
+  color: #101d36;
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(16, 29, 54, 0.06);
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .financial-category-page .finance-banner .indipay-simple-storyboard-toggle:hover,
+  .financial-category-page .finance-banner .storyboard-toggle:hover,
+  .financial-category-page .finance-banner .service-detail-storyboard-toggle:hover,
+  .financial-category-page .finance-banner .pause-slides-button:hover {
+    border-color: #bd641c;
+    transform: translateY(-1px);
+  }
+}
+
+/* Focus states */
+.financial-category-page .finance-banner button:focus-visible {
+  outline: 2px solid #bd641c;
+  outline-offset: 3px;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .financial-category-page
+    .finance-banner
+    .indipay-simple-storyboard-slider.financial-storyboard {
+    border-radius: 20px;
+  }
+
+  .financial-category-page .finance-banner .storyboard-arrow,
+  .financial-category-page .finance-banner .storyboard-nav,
+  .financial-category-page .finance-banner .storyboard-control-arrow,
+  .financial-category-page .finance-banner .indipay-simple-storyboard-slider > button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .financial-category-page .finance-banner .indipay-simple-storyboard-controls,
+  .financial-category-page .finance-banner .storyboard-controls,
+  .financial-category-page .finance-banner .service-detail-storyboard-controls {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .financial-category-page .finance-banner .indipay-simple-storyboard-dots,
+  .financial-category-page .finance-banner .storyboard-dots,
+  .financial-category-page .finance-banner .service-detail-storyboard-dots {
+    gap: 8px;
+  }
+
+  .financial-category-page .finance-banner .indipay-simple-storyboard-toggle,
+  .financial-category-page .finance-banner .storyboard-toggle,
+  .financial-category-page .finance-banner .service-detail-storyboard-toggle,
+  .financial-category-page .finance-banner .pause-slides-button {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+}
+
+
+/* =========================================
+   FINANCIAL SERVICES - COMPACT STORYBOARD
+========================================= */
+
+.financial-category-page .finance-banner {
+  width: min(100%, 720px);
+  margin: 0 auto 24px;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard {
+  position: relative;
+}
+
+/* Storyboard container */
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-slider.financial-storyboard {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+
+  overflow: hidden;
+  border: none;
+  border-radius: 18px;
+
+  background: #101d36;
+  box-shadow: none;
+}
+
+/* Preserve existing images without cropping */
+
+.financial-category-page .finance-banner
+.service-detail-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Navigation arrows */
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+
+  background: rgba(16, 29, 54, 0.55);
+  color: #ffffff;
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  box-shadow: none;
+  cursor: pointer;
+
+  transform: translateY(-50%);
+
+  transition:
+    background 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-arrow.prev {
+  left: 10px;
+  right: auto;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-arrow.next {
+  right: 10px;
+  left: auto;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-arrow svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+@media (hover: hover) {
+  .financial-category-page .finance-banner
+  .indipay-simple-storyboard-arrow:hover {
+    background: rgba(16, 29, 54, 0.95);
+  }
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+/* Controls underneath the banner */
+
+.financial-category-page .finance-banner
+.service-detail-storyboard-controls {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 40px;
+  margin: 4px 0 0;
+  padding: 0 42px;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Centered indicator group */
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Indicator touch targets */
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-dots button {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: 22px;
+  height: 32px;
+  min-width: 22px;
+  min-height: 32px;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* Remove old indicator styling */
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-dots button::after {
+  content: none;
+}
+
+/* Visible dots */
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-dots button::before {
+  content: "";
+  display: block;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 999px;
+  background: #cbd2dc;
+
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
+}
+
+/* Active indicator */
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-dots button.active {
+  width: 28px;
+  min-width: 28px;
+  background: transparent;
+}
+
+.financial-category-page .finance-banner
+.indipay-simple-storyboard-dots button.active::before {
+  width: 22px;
+  background: var(--finance-text);
+}
+
+/* Compact pause/play button */
+
+.financial-category-page .finance-banner
+.finance-storyboard-playback {
+  position: absolute;
+  right: 0;
+  top: 50%;
+
+  display: grid;
+  place-items: center;
+
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+
+  border: 1px solid var(--finance-border);
+  border-radius: 50%;
+
+  background: var(--finance-surface);
+  color: var(--finance-text);
+
+  box-shadow: none;
+  cursor: pointer;
+
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) {
+  .financial-category-page .finance-banner
+  .finance-storyboard-playback:hover {
+    background: var(--finance-border);
+  }
+}
+
+/* Keyboard accessibility */
+
+.financial-category-page .finance-banner
+button:focus-visible {
+  outline: 2px solid var(--finance-orange);
+  outline-offset: 3px;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .financial-category-page .finance-banner {
+    margin-bottom: 18px;
+  }
+
+  .financial-category-page .finance-banner
+  .indipay-simple-storyboard-slider.financial-storyboard {
+    border-radius: 16px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .financial-category-page .finance-banner button,
+  .financial-category-page .finance-banner button::before {
+    transition: none;
+  }
+}

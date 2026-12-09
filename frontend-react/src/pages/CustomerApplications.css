@@ -854,3 +854,744 @@
 .customer-applications-back {
   color: #93b4ff;
 }
+
+/* =========================================
+   APPLICATIONS PAGE REDESIGN
+========================================= */
+
+.customer-applications-page.applications-redesign {
+  --app-bg: #f4f6f9;
+  --app-card: #ffffff;
+  --app-text: #101d36;
+  --app-muted: #69758a;
+  --app-soft: #eef1f6;
+  --app-accent: #b66320;
+  --app-tint: #fff1e3;
+  --app-line: #e5e9ef;
+
+  min-height: 100vh;
+  padding: 0 0 110px;
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+.applications-redesign .applications-header {
+  min-height: 0;
+}
+
+/* Main container */
+
+.applications-redesign .customer-applications-container {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+/* Remove oversized outer panel */
+
+.applications-redesign .customer-applications-list {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* Heading and refresh */
+
+.applications-redesign .customer-applications-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.applications-redesign
+.customer-applications-toolbar h1 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: clamp(24px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.applications-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.applications-redesign
+.customer-applications-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: var(--app-card);
+  color: var(--app-accent);
+  box-shadow: 0 3px 12px #101d360a;
+}
+
+.applications-redesign
+.customer-applications-updated {
+  margin: 0 0 18px;
+  font-size: 11px;
+  color: var(--app-muted);
+}
+
+/* Search and sorting */
+
+.applications-redesign
+.customer-applications-controls {
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.applications-redesign
+.customer-applications-search {
+  min-height: 48px;
+  background: var(--app-card);
+  color: var(--app-muted);
+  border: 1px solid var(--app-line);
+  border-radius: 12px;
+}
+
+.applications-redesign
+.customer-applications-search input {
+  background: transparent;
+  color: var(--app-text);
+}
+
+/* Compact application cards */
+
+.applications-redesign
+.customer-applications-cards {
+  align-items: start;
+  gap: 16px;
+}
+
+.applications-redesign
+.customer-application-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--app-line);
+  border-radius: 18px;
+  background: var(--app-card);
+  color: var(--app-text);
+  box-shadow: 0 5px 18px #101d3608;
+  transition: transform .2s ease,
+              box-shadow .2s ease;
+}
+
+/* Floating hover only */
+
+@media (hover: hover) {
+  .applications-redesign
+  .customer-application-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px #101d3612;
+  }
+}
+
+/* Card identity */
+
+.applications-redesign
+.customer-application-card-top {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.customer-application-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.applications-redesign
+.customer-application-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--app-accent);
+  overflow: hidden;
+}
+
+.customer-application-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+  box-sizing: border-box;
+}
+
+.customer-application-title {
+  min-width: 0;
+}
+
+.applications-redesign
+.customer-application-title h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+  color: var(--app-text);
+  overflow-wrap: anywhere;
+}
+
+.applications-redesign
+.customer-application-id {
+  margin: 0;
+  font-size: 11px;
+  color: var(--app-muted);
+  overflow-wrap: anywhere;
+}
+
+.applications-redesign
+.customer-application-status {
+  font-size: 11px;
+  padding: 7px 9px;
+}
+
+.applications-redesign
+.customer-application-status svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Submission date */
+
+.applications-redesign
+.customer-application-meta {
+  padding: 12px 0;
+  font-size: 12px;
+  border-color: var(--app-line);
+}
+
+/* Horizontal progress bar */
+
+.application-compact-progress {
+  margin: 12px 0 18px;
+}
+
+.application-progress-segments {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
+.application-progress-segment {
+  flex: 1;
+  height: 6px;
+  border-radius: 20px;
+  background: var(--app-line);
+}
+
+.application-progress-segment.is-current {
+  background: #f28c28;
+}
+
+.application-progress-segment.is-complete {
+  background: #24a164;
+}
+
+.application-progress-segment.is-rejected {
+  background: #dc4040;
+}
+
+.application-compact-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--app-muted);
+}
+
+.application-compact-progress-label strong {
+  color: var(--app-text);
+  font-weight: 700;
+}
+
+/* Tracking button */
+
+.applications-redesign
+.customer-tracking-toggle {
+  margin-top: 12px;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 11px;
+  background: var(--app-soft);
+  color: var(--app-text);
+  font-size: 12px;
+}
+
+.applications-redesign
+.customer-tracking-toggle:hover {
+  background: var(--app-soft);
+  color: var(--app-text);
+}
+
+/* Expanded details */
+
+.applications-redesign
+.customer-jaytrade-tracking {
+  margin-top: 14px;
+  padding: 15px;
+  background: var(--app-soft);
+  border: none;
+  border-radius: 13px;
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode
+.applications-redesign {
+  --app-bg: #0b1424;
+  --app-card: #14233a;
+  --app-text: #edf2fa;
+  --app-muted: #bac8dc;
+  --app-soft: #1b2c47;
+  --app-accent: #ffb269;
+  --app-tint: rgba(242, 140, 40, .12);
+  --app-line: #344660;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .applications-redesign
+  .customer-applications-container {
+    width: calc(100% - 28px);
+    padding-top: 18px;
+  }
+
+  .applications-redesign
+  .customer-applications-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .applications-redesign
+  .customer-application-card {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .applications-redesign
+  .customer-applications-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .applications-redesign
+  .customer-application-title h3 {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .applications-redesign
+  .customer-application-card {
+    transition: none;
+  }
+
+  .applications-redesign
+  .customer-application-card:hover {
+    transform: none;
+  }
+}
+
+/* =========================================
+   APPLIED & REGISTERED TABS
+========================================= */
+
+.applications-redesign .applications-type-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.applications-redesign .applications-type-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+
+  min-width: 0;
+  padding: 18px;
+
+  border: 1px solid var(--app-line);
+  border-radius: 17px;
+
+  background: var(--app-card);
+  color: var(--app-text);
+
+  text-align: left;
+  cursor: pointer;
+
+  box-shadow: 0 4px 16px rgba(16, 29, 54, 0.05);
+
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.applications-tab-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.applications-tab-top svg {
+  color: var(--app-accent);
+}
+
+.applications-tab-top strong {
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.applications-type-tab > span {
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.applications-type-tab > small {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+
+/* Selected tab */
+
+.applications-redesign
+.applications-type-tab.is-active {
+  background: #101d36;
+  border-color: #101d36;
+  color: #ffffff;
+}
+
+.applications-type-tab.is-active svg {
+  color: #ffb269;
+}
+
+.applications-type-tab.is-active small {
+  color: #c2cddd;
+}
+
+/* Floating hover only */
+
+@media (hover: hover) {
+  .applications-redesign .applications-type-tab:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(16, 29, 54, .10);
+  }
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode
+.applications-type-tab.is-active {
+  background: #243b5e;
+  border-color: #ffb269;
+}
+
+/* Search and sort */
+
+.applications-redesign
+.customer-applications-controls {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .applications-redesign .applications-type-tab {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .applications-type-tab > span {
+    font-size: 14px;
+  }
+
+  .applications-type-tab > small {
+    font-size: 10px;
+  }
+
+  .applications-tab-top strong {
+    font-size: 25px;
+  }
+
+  .applications-redesign
+  .customer-applications-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .applications-redesign .applications-type-tab {
+    transition: none;
+  }
+
+  .applications-redesign .applications-type-tab:hover {
+    transform: none;
+  }
+}
+
+/* Application detail polish — scoped to My Applications only. */
+.applications-redesign {
+  --journey-success: #17744b;
+  --journey-success-bg: #e7f5ed;
+  --journey-danger: #b42318;
+  --journey-danger-bg: #fff0ef;
+}
+.indipay-app-shell.dark-mode .applications-redesign,
+[data-customer-ui][data-theme="dark"] .applications-redesign {
+  --journey-success: #7ee2ad;
+  --journey-success-bg: #203f34;
+  --journey-danger: #ffaaa4;
+  --journey-danger-bg: #482b2d;
+}
+.applications-redesign .customer-application-status.status-registration-completed {
+  background: var(--journey-success-bg);
+  color: var(--journey-success);
+}
+.applications-redesign .customer-application-card .application-payment-summary {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--app-line);
+  border-radius: 14px;
+  color: var(--app-text);
+  background: var(--app-card);
+}
+.application-payment-summary-heading { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.application-payment-symbol {
+  display: grid; place-items: center; flex: 0 0 42px; height: 42px;
+  border-radius: 12px; background: var(--app-tint); color: var(--app-accent);
+}
+.is-registration-completed .application-payment-symbol { background: var(--journey-success-bg); color: var(--journey-success); }
+.application-payment-status-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.application-payment-status-copy strong { display: block; color: var(--app-text); font-size: 15px; line-height: 1.4; }
+.application-payment-status-copy p { margin: 3px 0 0; color: var(--app-muted); font-size: 12px; line-height: 1.5; }
+.is-registration-completed .application-payment-status-copy p:last-child { color: var(--journey-success); font-weight: 650; }
+.application-payment-total {
+  display: grid; gap: 6px; padding: 13px 15px; border-radius: 11px;
+  background: var(--app-soft); min-width: 0;
+}
+.application-payment-total span { color: var(--app-muted); font-size: 12px; }
+.application-payment-total strong { color: var(--app-text); font-size: clamp(23px, 5vw, 30px); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.application-payment-metadata, .application-journey-extra { min-width: 0; }
+.applications-redesign :is(.application-payment-metadata,.application-journey-extra) > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 40px; cursor: pointer; list-style: none;
+  font-size: 12px; font-weight: 700; color: var(--app-text);
+}
+.applications-redesign :is(.application-payment-metadata,.application-journey-extra) > summary::-webkit-details-marker { display: none; }
+.applications-redesign :is(.application-payment-metadata,.application-journey-extra)[open] > summary svg { transform: rotate(180deg); }
+.application-payment-metadata .registration-details { margin: 0; padding: 4px 0; gap: 0; }
+.application-payment-metadata .registration-details > div {
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px;
+  border-top: 1px solid var(--app-line); padding: 9px 0; font-size: 12px; line-height: 1.5;
+}
+.application-payment-metadata .registration-details dt { color: var(--app-muted); }
+.application-payment-metadata .registration-details dd { min-width: 0; overflow-wrap: anywhere; color: var(--app-text); }
+.applications-redesign .customer-application-card button.application-payment-ack {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px;
+  padding: 11px 13px; margin: 0; box-sizing: border-box; border: 0; border-radius: 10px;
+  background: #101d36; color: #fff; font: inherit; font-size: 12px; font-weight: 650;
+  text-align: left; cursor: pointer;
+}
+.application-payment-ack span { flex: 1; min-width: 0; }
+.application-payment-ack svg { flex: none; }
+.applications-redesign .customer-application-card .application-journey {
+  margin-top: 16px; padding: 15px; border: 1px solid var(--app-line);
+  border-radius: 14px; background: var(--app-card); color: var(--app-text); min-width: 0;
+}
+.applications-redesign .application-journey .customer-jaytrade-heading { gap: 8px; margin: 0 0 16px; color: var(--app-text); }
+.application-journey .customer-jaytrade-heading h4 { font-size: 14px; }
+.applications-redesign .application-journey .application-progress {
+  display: flex; flex-direction: column; align-items: stretch; padding: 0; margin: 0 0 16px; overflow: visible;
+}
+.applications-redesign .application-journey .application-progress-step {
+  flex-direction: row; align-items: flex-start; text-align: left; justify-content: flex-start;
+  gap: 11px; min-height: 49px; padding: 0 0 13px; color: var(--app-text); box-sizing: border-box;
+}
+.applications-redesign .application-journey .application-progress-step:last-child { min-height: 29px; padding-bottom: 0; }
+.applications-redesign .application-journey .application-progress-marker {
+  width: 27px; height: 27px; flex: 0 0 27px; box-sizing: border-box; border: 1px solid var(--app-line);
+  background: var(--app-soft); color: var(--app-muted); font-size: 11px; box-shadow: none;
+}
+.applications-redesign .application-journey .application-progress-step:not(:last-child)::after {
+  top: 27px; left: 13px; width: 1px; height: calc(100% - 27px); background: var(--app-line); border-radius: 0;
+}
+.applications-redesign .application-journey .application-progress-step.is-complete .application-progress-marker {
+  background: var(--journey-success-bg); color: var(--journey-success); border-color: transparent;
+}
+.applications-redesign .application-journey .application-progress-step.is-complete:not(:last-child)::after { background: var(--journey-success); opacity: .45; }
+.applications-redesign .application-journey .application-progress-step.is-current .application-progress-marker {
+  background: var(--app-tint); border-color: var(--app-accent); color: var(--app-accent);
+}
+.application-journey-step-copy { display: grid; gap: 3px; min-width: 0; padding-top: 1px; }
+.application-journey-step-copy strong { color: var(--app-text); font-size: 12px; line-height: 1.4; }
+.application-journey-step-copy small { color: var(--app-muted); font-size: 11px; line-height: 1.3; }
+.application-journey .is-complete .application-journey-step-copy small { color: var(--journey-success); }
+.application-journey .is-current .application-journey-step-copy small { color: var(--app-accent); }
+.applications-redesign .application-journey .application-progress.is-rejected .is-current .application-progress-marker { background: var(--journey-danger-bg); color: var(--journey-danger); border-color: var(--journey-danger); }
+.application-journey .application-progress.is-rejected .is-current .application-journey-step-copy small { color: var(--journey-danger); }
+.applications-redesign .application-journey .application-executive-card {
+  display: grid; gap: 12px; margin: 0; padding: 13px; min-width: 0;
+  background: var(--app-soft); border: 1px solid var(--app-line); border-radius: 12px;
+}
+.application-executive-label { color: var(--app-muted); font-weight: 700; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
+.application-executive-profile { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.application-executive-avatar { display: grid; place-items: center; flex: 0 0 42px; height: 42px; background: var(--app-card); color: var(--app-text); border-radius: 50%; }
+.application-executive-profile > div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.application-executive-profile strong { color: var(--app-text); font-size: 14px; }
+.application-executive-profile small { color: var(--app-muted); font-size: 12px; }
+.application-executive-contact { display: grid; gap: 8px; min-width: 0; }
+.application-executive-contact a { display: flex; gap: 7px; align-items: center; color: var(--app-accent); font-size: 12px; overflow-wrap: anywhere; text-decoration: none; }
+.application-executive-contact a svg { flex: none; }
+.application-executive-note { font-size: 12px; line-height: 1.55; color: var(--app-muted); margin: 0; }
+.application-journey-extra { margin-top: 10px; }
+.application-journey-extra :is(.customer-application-meta,.customer-application-sync,.customer-jaytrade-detail) { font-size: 12px; border-color: var(--app-line); }
+.application-journey-extra :is(.customer-application-meta,.customer-application-sync,.customer-jaytrade-detail) strong { overflow-wrap: anywhere; min-width: 0; }
+/* Keep the actual secure document component intact, but avoid cramped nested cards. */
+.applications-redesign .application-service-documents { min-width: 0; margin-top: 12px; }
+.applications-redesign .application-service-documents > .registration-card { margin: 0; padding: 14px; border-radius: 14px; border: 1px solid var(--app-line); background: var(--app-card); }
+.applications-redesign .application-service-documents :is(h2,h3,h4) { font-size: 15px; margin: 0 0 6px; line-height: 1.4; }
+.applications-redesign .application-service-documents p { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.applications-redesign .application-service-documents button { flex-shrink: 0; max-width: 100%; word-break: normal; overflow-wrap: normal; font-size: 12px; }
+.applications-redesign .application-service-documents :is(header,.registration-card > div:first-child) { flex-wrap: wrap; gap: 8px; }
+.applications-redesign .application-service-documents :is(header,.registration-card > div:first-child) > button { min-width: max-content; margin: 0; white-space: nowrap; }
+.applications-redesign :is(.application-payment-ack,.application-payment-metadata > summary,.application-journey-extra > summary):focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
+@media(max-width: 360px) {
+  .applications-redesign .customer-application-card :is(.application-payment-summary,.application-journey) { padding: 12px; }
+  .application-payment-summary-heading { gap: 9px; }
+  .application-payment-symbol { flex-basis: 36px; height: 36px; }
+  .application-payment-metadata .registration-details > div { grid-template-columns: minmax(0,1fr); gap: 3px; }
+  .application-payment-metadata .registration-details dd { text-align: left; }
+}
+
+
+/* Horizontal application journey and compact payment disclosure. */
+.applications-redesign .customer-application-card .application-journey-horizontal {
+  padding: 14px 0 12px;
+  margin: 12px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--app-line);
+}
+.applications-redesign .application-journey-horizontal .customer-jaytrade-heading {
+  margin: 0 0 13px;
+}
+.applications-redesign .application-journey-horizontal .application-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: 0;
+  margin: 0;
+  padding: 2px 0 0;
+  overflow: visible;
+}
+.applications-redesign .application-journey-horizontal .application-progress-step,
+.applications-redesign .application-journey-horizontal .application-progress-step:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 7px;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 2px;
+}
+.applications-redesign .application-journey-horizontal .application-progress-step:not(:last-child)::after {
+  top: 13px;
+  left: calc(50% + 14px);
+  width: max(0px, calc(100% - 28px));
+  height: 2px;
+  border-radius: 2px;
+}
+.applications-redesign .application-journey-horizontal .application-journey-step-copy {
+  width: 100%;
+  min-width: 0;
+  gap: 4px;
+  padding: 0;
+}
+.applications-redesign .application-journey-horizontal .application-journey-step-copy strong {
+  font-size: clamp(9px, 2.35vw, 11px);
+  line-height: 1.25;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.applications-redesign .application-journey-horizontal .application-journey-step-copy small {
+  font-size: 9px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.applications-redesign .customer-application-card .application-payment-disclosure {
+  display: block;
+  padding: 14px;
+}
+.applications-redesign .application-payment-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  list-style: none;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--app-text);
+}
+.application-payment-disclosure > summary::-webkit-details-marker { display: none; }
+.application-payment-disclosure > summary::marker { content: ""; }
+.application-payment-disclosure-copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.application-payment-disclosure-copy strong { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.application-payment-disclosure-amount { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.application-payment-disclosure-copy small { color: var(--app-muted); font-size: 11px; line-height: 1.4; }
+.application-payment-disclosure-chevron { flex: none; color: var(--app-muted); transition: transform .18s ease; }
+.application-payment-disclosure[open] > summary .application-payment-disclosure-chevron { transform: rotate(180deg); }
+.application-payment-disclosure > summary:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 4px; border-radius: 8px; }
+.application-payment-disclosure-body { display: grid; gap: 12px; min-width: 0; margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--app-line); }
+.application-payment-disclosure:not([open]) > .application-payment-disclosure-body { display: none; }
+/* The header already contains the current payment status title. */
+.application-payment-disclosure-body .application-payment-status-copy > [role="status"] > strong { display: none; }
+.applications-redesign .customer-application-card .application-executive-details { padding: 12px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .application-payment-disclosure-chevron { transition: none; } }
+
+.application-payment-disclosure[open] > summary .application-payment-disclosure-copy small { display: none; }
+
+.applications-redesign .application-journey-horizontal .registered-service-journey {
+  grid-template-columns: repeat(var(--stage-count), minmax(42px, 1fr));
+  overflow-x: auto;
+  padding-bottom: 6px;
+}

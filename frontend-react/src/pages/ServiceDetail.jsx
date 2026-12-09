@@ -1,3 +1,4 @@
+import { serviceStoryboards } from "./serviceStoryboards";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -6,6 +7,10 @@ import {
   UserRound,
   Users,
   Bell,
+  ChevronLeft,
+ChevronRight,
+Pause,
+Play,
   ChevronDown,
   ClipboardPenLine,
   FileSearch,
@@ -349,79 +354,7 @@ const legalServices = {
 
 
 
-const serviceStoryboards = {
-  "Housing Loan": [
-    {
-      image: asset("storyboards/housing-1.jpeg"),
-      alt: "Housing Loan storyboard 1",
-    },
-    {
-      image: asset("storyboards/housing-2.jpeg"),
-      alt: "Housing Loan storyboard 2",
-    },
-     {
-      image: asset("storyboards/housing-3.jpeg"),
-      alt: "Housing Loan storyboard 3",
-    },
 
-  ],
-
-  "Property Loan": [
-    {
-      image: asset("storyboards/property-1.jpeg"),
-      alt: "Property Loan storyboard 1",
-    },
-    {
-      image: asset("storyboards/property-2.jpeg"),
-      alt: "Property Loan storyboard 2",
-    },
-  ],
-
-  "Personal Loan": [
-    {
-      image: asset("storyboards/personal-1.jpeg"),
-      alt: "Personal Loan storyboard 1",
-    },
-    {
-      image: asset("storyboards/personal-2.jpeg"),
-      alt: "Personal Loan storyboard 2",
-    },
-    {
-      image: asset("storyboards/personal-3.jpeg"),
-      alt: "Personal Loan storyboard 3",
-    },
-  ],
-
-  "Business Loan – Secured": [
-    {
-      image: asset("storyboards/secured-1.jpeg"),
-      alt: "Secured Business Loan storyboard 1",
-    },
-    {
-      image: asset("storyboards/secured-2.jpeg"),
-      alt: "Secured Business Loan storyboard 2",
-    },
-    {
-      image: asset("storyboards/secured-3.jpeg"),
-      alt: "Secured Business Loan storyboard 3",
-    },
-  ],
-
-  "Business Loan – Unsecured": [
-    {
-      image: asset("storyboards/secured-1.jpeg"),
-      alt: "Unsecured Business Loan storyboard 1",
-    },
-    {
-      image: asset("storyboards/secured-2.jpeg"),
-      alt: "Secured Business Loan storyboard 2",
-    },
-    {
-      image: asset("storyboards/secured-3.jpeg"),
-      alt: "Secured Business Loan storyboard 3",
-    },
-  ],
-};
 
 const normalizeService = (name = "") => name.normalize("NFKC")
   .toLowerCase()
@@ -575,7 +508,7 @@ function ServiceIcon({ image }) {
   );
 }
 
-function Storyboard({ slides }) {
+function Storyboard({ slides, compact = false }) {
   const region = useRef(null);
   const [active, setActive] = useState(0);
   const [animate, setAnimate] = useState(true);
@@ -629,10 +562,16 @@ function Storyboard({ slides }) {
         {controls && (
           <>
             <button type="button" className="indipay-simple-storyboard-arrow prev" aria-label="Previous storyboard slide" onClick={() => move(-1)}>
-              <ArrowLeft size={19} aria-hidden="true" />
+              {compact
+  ? <ChevronLeft size={20} aria-hidden="true" />
+  : <ArrowLeft size={19} aria-hidden="true" />
+}
             </button>
             <button type="button" className="indipay-simple-storyboard-arrow next" aria-label="Next storyboard slide" onClick={() => move(1)}>
-              <ArrowRight size={19} aria-hidden="true" />
+              {compact
+  ? <ChevronRight size={20} aria-hidden="true" />
+  : <ArrowRight size={19} aria-hidden="true" />
+}
             </button>
           </>
         )}
@@ -647,10 +586,26 @@ function Storyboard({ slides }) {
             ))}
           </div>
           {!reduceMotion && (
-            <button type="button" className="service-detail-secondary" onClick={() => setAnimate((current) => !current)}>
-              {animate ? "Pause slides" : "Resume slides"}
-            </button>
-          )}
+  <button
+    type="button"
+    className={
+      compact
+        ? "finance-storyboard-playback"
+        : "service-detail-secondary"
+    }
+    aria-label={animate ? "Pause slides" : "Resume slides"}
+    title={animate ? "Pause slides" : "Resume slides"}
+    onClick={() => setAnimate((current) => !current)}
+  >
+    {compact ? (
+      animate
+        ? <Pause size={16} aria-hidden="true" />
+        : <Play size={16} aria-hidden="true" />
+    ) : (
+      animate ? "Pause slides" : "Resume slides"
+    )}
+  </button>
+)}
         </div>
       )}
     </section>
@@ -701,13 +656,31 @@ function ServiceContent({ service, onBack, onApplyNow, onSelectService }) {
   }
 
   return (
-    <main className="indipay-detail-container">
+    <main className={`indipay-detail-container${isLoan ? " financial-loan-detail" : ""}`}>
+      {isLoan && (
+  <div className="financial-loan-top">
+    <h1>{service.name}</h1>
+
+    {slides?.length > 0 ? (
+      <Storyboard slides={slides} />
+    ) : (
+      <div className="financial-loan-banner-fallback">
+        <Landmark size={42} strokeWidth={1.5} />
+        <strong>{service.name}</strong>
+        <span>Financial Services</span>
+      </div>
+    )}
+  </div>
+)}
+{!isLoan && (
       <nav className="service-detail-breadcrumb" aria-label="Breadcrumb">
         <button type="button" onClick={onBack}>Services</button>
         <span aria-hidden="true">›</span><span>{category}</span>
         <span aria-hidden="true">›</span><span aria-current="page">{service.name}</span>
       </nav>
+      )}
       <div className="service-detail-layout">
+        {!isLoan && (
         <div className="service-detail-overview">
           <section className="indipay-simple-service-intro">
             <ServiceIcon image={service.image} />
@@ -735,6 +708,7 @@ function ServiceContent({ service, onBack, onApplyNow, onSelectService }) {
             </ol>
           </section>
         </div>
+        )}
         <section className="indipay-simple-application" ref={applyCard} tabIndex={-1} aria-labelledby={headingId}>
           <h2 id={headingId}>Apply for this service</h2>
           {isLoan ? (
@@ -774,8 +748,14 @@ function ServiceContent({ service, onBack, onApplyNow, onSelectService }) {
           </button>
           <p className="service-detail-feedback" id={feedbackId} aria-live="polite">{reason}</p>
         </section>
-        {slides && <Storyboard slides={slides} />}
+        {!isLoan && slides && <Storyboard slides={slides} />}
       </div>
+      {isLoan && (
+  <details className="financial-loan-about">
+    <summary>About this service</summary>
+    <p>{description}</p>
+  </details>
+)}
       {onSelectService && (
         <section className="service-detail-related">
           <h2>You may also need</h2>
@@ -836,3 +816,4 @@ export default function ServiceDetail({ service, onBack, onApplyNow, onOpenAnnou
     </div>
   );
 }
+export { Storyboard };

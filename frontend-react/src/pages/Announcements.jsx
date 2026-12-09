@@ -3,7 +3,8 @@ import PublishedAdminContent, { SupportRequestForm } from "./PublishedAdminConte
 import { ArrowLeft, Megaphone, CalendarDays, Pin } from "lucide-react";
 import "./Announcements.css";
 import { registrationRequest } from "../wallet/registrationDemo";
-import { serviceProcessingRequest } from "../wallet/serviceProcessing";
+import { customerMoneyServiceRequest, serviceProcessingRequest } from "../wallet/serviceProcessing";
+import API_BASE_URL from "../config/api";
 import marketplaceRequest from "../config/marketplaceApi";
 
 const announcements = [
@@ -27,6 +28,25 @@ const announcements = [
   },
 ];
 
+async function registeredServiceUpdates(signal) {
+  const response = await fetch(API_BASE_URL + "/api/my-applications", { credentials: "include", signal });
+  if (!response.ok) return { events: [] };
+  const { registrationPayments = [] } = await response.json();
+  const services = await Promise.allSettled(registrationPayments.map(({ applicationId, paymentReference }) =>
+    customerMoneyServiceRequest(applicationId, paymentReference, { signal })));
+  const events = new Map();
+  services.forEach((result, index) => {
+    if (result.status !== "fulfilled") return;
+    const { applicationId, paymentReference } = registrationPayments[index];
+    for (const update of result.value.customerProgress?.updates ?? []) {
+      if (!Number.isInteger(update.id)) continue;
+      const key = `cmreg:${paymentReference}:${update.id}`;
+      events.set(key, { key, id: applicationId, title: update.message, date: update.timestamp, section: "completed" });
+    }
+  });
+  return { events: [...events.values()] };
+}
+
 function Announcements({ onBack, customer, onOpenRegistrationActivity, onOpenSuperstoreActivity }) {
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
   const [registrationUpdates, setRegistrationUpdates] = useState(null);
@@ -38,6 +58,7 @@ function Announcements({ onBack, customer, onOpenRegistrationActivity, onOpenSup
     Promise.allSettled([
       registrationRequest("/notifications", undefined, controller.signal),
       serviceProcessingRequest("/updates", { signal: controller.signal }),
+      registeredServiceUpdates(controller.signal),
     ]).then((results) => {
       if (!controller.signal.aborted) setRegistrationUpdates({
         customerId,

@@ -1,0 +1,248 @@
+/* =========================================
+   SHARED MEDIA & BUSINESS PAGE HEADER
+========================================= */
+
+.financial-category-page.package-page-header {
+  min-height: 0;
+}
+
+/* =========================================
+   LANDSCAPE HERO BANNERS
+========================================= */
+
+.times-page .times-hero,
+.bd-page .bd-hero {
+  box-sizing: border-box;
+  position: relative;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr);
+  align-items: center;
+  gap: 24px;
+
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+
+  height: auto;
+  min-height: 0;
+  margin: 0 auto 24px;
+  padding: clamp(22px, 4vw, 36px);
+
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Hero content */
+
+.times-page .times-hero-content,
+.bd-page .bd-hero-content {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.times-page .times-eyebrow,
+.bd-page .bd-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.6px;
+}
+
+.times-page .times-hero h1,
+.bd-page .bd-hero h1 {
+  margin: 16px 0 12px;
+
+  font-size: clamp(25px, 4vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.6px;
+}
+
+.times-page .times-hero h1 span,
+.bd-page .bd-hero h1 span {
+  display: block;
+}
+
+.times-page .times-hero-content p,
+.bd-page .bd-hero-content p {
+  margin: 0 0 18px;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Banner buttons */
+
+.times-page .times-hero-button,
+.bd-page .bd-hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/* Hero artwork */
+
+.times-page .times-hero-visual,
+.bd-page .bd-hero-visual {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+
+  margin: 0;
+}
+
+.times-page .times-hero-icon,
+.bd-page .bd-hero-main-icon {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: clamp(85px, 14vw, 140px);
+  height: auto;
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+  transform: none;
+}
+
+.times-page .times-hero-icon svg,
+.bd-page .bd-hero-main-icon svg {
+  width: 52%;
+  height: 52%;
+}
+
+/* Smaller decorative floating icons */
+
+.times-page .times-hero-floating,
+.bd-page .bd-hero-floating {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.times-page .times-hero-floating svg,
+.bd-page .bd-hero-floating svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Mobile description hidden on desktop */
+
+.package-mobile-description {
+  display: none;
+}
+
+/* =========================================
+   MOBILE LANDSCAPE BANNERS
+========================================= */
+
+@media (max-width: 700px) {
+  .times-page .times-hero,
+  .bd-page .bd-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.38fr);
+
+    gap: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+  }
+
+  .times-page .times-eyebrow,
+  .bd-page .bd-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.2px;
+    gap: 5px;
+  }
+
+  .times-page .times-eyebrow svg,
+  .bd-page .bd-eyebrow svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  .times-page .times-hero h1,
+  .bd-page .bd-hero h1 {
+    font-size: clamp(16px, 4.8vw, 25px);
+    line-height: 1.15;
+    margin: 10px 0;
+  }
+
+  /* Move long descriptions below the banner */
+
+  .times-page .times-hero-content p,
+  .bd-page .bd-hero-content p {
+    display: none;
+  }
+
+  .package-mobile-description {
+    display: block;
+
+    width: min(100%, 720px);
+    margin: 0 auto 20px;
+
+    color: #69758a;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .times-page .times-hero-button,
+  .bd-page .bd-hero-button {
+    min-height: 44px;
+    padding: 7px 10px;
+
+    font-size: 11px;
+    gap: 5px;
+    border-radius: 8px;
+  }
+
+  .times-page .times-hero-button svg,
+  .bd-page .bd-hero-button svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .times-page .times-hero-icon,
+  .bd-page .bd-hero-main-icon {
+    width: min(100%, 88px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /* Remove oversized decorative artwork on mobile */
+
+  .times-page .times-hero-floating,
+  .bd-page .bd-hero-floating {
+    display: none;
+  }
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode
+.package-mobile-description {
+  color: #bac8dc;
+}

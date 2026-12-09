@@ -40,7 +40,10 @@ export default function ServiceProgress({ applicationId }) {
     setUploading(documentId);
     setMessage("");
     try {
-      const progress = await serviceProcessingRequest(path + "/documents/" + encodeURIComponent(documentId), { file });
+      const currentDocument = result?.documents.find((entry) => entry.id === documentId);
+      const progress = await serviceProcessingRequest(path + "/documents/" + encodeURIComponent(documentId), {
+        file, submissionVersion: currentDocument?.submissionVersion,
+      });
       setResult(progress);
       form.reset();
       setMessage("Document uploaded for review.");

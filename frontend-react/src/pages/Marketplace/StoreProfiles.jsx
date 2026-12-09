@@ -5,7 +5,7 @@ import { ShareShopping } from "./SocialShopping";
 import { readStoreImage } from "./storeImages";
 import { storeRating } from "./productDetailUtils";
 import { findStores } from "./productDiscovery";
-import "./StoreProfiles.css";
+import "./Shopping.css";
 
 function Avatar({ store }) {
   return <span className="store-avatar">{store.logo ? <img src={store.logo} alt="" /> : <Store aria-hidden="true" />}</span>;
@@ -15,7 +15,7 @@ export function StoreDirectory({ stores, products, discovery, onVisit, onDiscove
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const visible = discovery ? findStores(stores, search).filter((store) => !category || store.category === category) : stores;
-  return <section className="store-directory mp-section">
+  return <section className={`store-directory mp-section${discovery ? "" : " mp-store-strip"}`}>
     <header className="store-heading">{discovery ? <h1>Explore stores</h1> : <><h2>Shop by store</h2><button onClick={onDiscover}>View all <ChevronRight size={16} /></button></>}</header>
     {discovery && <div className="store-filters"><label>Search stores<input type="search" placeholder="Store name" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
       <label>Business category<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All categories</option>{[...new Set(stores.map((s) => s.category))].sort().map((c) => <option key={c}>{c}</option>)}</select></label></div>}

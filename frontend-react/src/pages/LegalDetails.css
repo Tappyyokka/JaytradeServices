@@ -117,3 +117,223 @@
   font-size: 13px;
   line-height: 1.65;
 }
+
+/* =========================================
+   LEGAL DETAILS - BUSINESS OPTIONS
+========================================= */
+
+.legal-service-detail-page .legal-purpose-container {
+  width: min(680px, calc(100% - 32px));
+}
+
+.legal-service-detail-page .legal-banner {
+  width: 100%;
+}
+
+/* Section heading */
+
+.legal-purpose-heading {
+  margin: 0 0 18px;
+}
+
+.legal-purpose-heading h2 {
+  margin: 0 0 6px;
+  color: var(--finance-text);
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.legal-purpose-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--finance-muted);
+}
+
+/* Business option layout */
+
+.legal-purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Business cards */
+
+.legal-service-detail-page .legal-purpose-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 210px;
+  padding: 22px;
+
+  border: 0;
+  border-radius: 20px;
+
+  text-align: left;
+  color: var(--finance-text);
+  background: var(--finance-card);
+
+  box-shadow: 0 6px 24px rgba(16, 29, 54, 0.08);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Start a Business */
+
+.legal-service-detail-page .start-business {
+  background: linear-gradient(
+    145deg,
+    #fff4e8,
+    #ffe3c5
+  );
+}
+
+/* Develop a Business */
+
+.legal-service-detail-page .develop-business {
+  background: var(--finance-card);
+}
+
+/* Icons */
+
+.legal-purpose-icon {
+  display: grid;
+  place-items: center;
+
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+
+  border-radius: 17px;
+
+  background: var(--finance-icon-bg);
+  color: var(--finance-orange);
+}
+
+.start-business .legal-purpose-icon {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Button text */
+
+.legal-purpose-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legal-purpose-copy strong {
+  color: inherit;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.legal-purpose-copy small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--finance-muted);
+}
+
+.legal-purpose-arrow {
+  align-self: flex-end;
+  margin-top: auto;
+  color: var(--finance-orange);
+}
+
+/* Floating hover only */
+
+@media (hover: hover) {
+  .legal-service-detail-page .legal-purpose-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(16, 29, 54, 0.14);
+  }
+}
+
+.legal-purpose-card:active {
+  transform: scale(0.98);
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode
+.legal-service-detail-page .start-business {
+  background: linear-gradient(
+    145deg,
+    #382a20,
+    #292523
+  );
+}
+
+.indipay-app-shell.dark-mode
+.start-business .legal-purpose-icon {
+  background: rgba(242, 140, 40, 0.12);
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .legal-service-detail-page .legal-purpose-container {
+    width: calc(100% - 28px);
+  }
+
+  .legal-purpose-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .legal-service-detail-page .legal-purpose-card {
+    display: grid;
+    grid-template-columns: 55px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 125px;
+    padding: 18px;
+    border-radius: 17px;
+  }
+
+  .legal-purpose-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 14px;
+  }
+
+  .legal-purpose-icon svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .legal-purpose-copy strong {
+    font-size: 17px;
+  }
+
+  .legal-purpose-copy small {
+    font-size: 12px;
+  }
+
+  .legal-purpose-arrow {
+    align-self: center;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-service-detail-page .legal-purpose-card {
+    transition: none;
+  }
+
+  .legal-service-detail-page .legal-purpose-card:hover,
+  .legal-service-detail-page .legal-purpose-card:active {
+    transform: none;
+  }
+}

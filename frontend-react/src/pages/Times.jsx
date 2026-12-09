@@ -1,22 +1,21 @@
-
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
-  Newspaper,
-  Megaphone,
-  Video,
-  BriefcaseBusiness,
+  Bell,
+  Check,
+  ClipboardList,
 } from "lucide-react";
 
+import indipayLogo from "../assets/images/logo-transparent2.png";
 import "./Times.css";
 
 const packages = [
   {
+    shortName: "Grow Up",
     name: "Grow Up Package",
     serviceName: "Growup Package",
     price: "₹15,000",
-    description: "Build your brand visibility with promotional media services.",
     features: [
       "Anchoring video promotion",
       "One page story",
@@ -25,10 +24,10 @@ const packages = [
     ],
   },
   {
+    shortName: "Standard",
     name: "Standard Package",
     serviceName: "Standard Package",
     price: "₹25,000",
-    description: "Get your business featured across digital and media platforms.",
     features: [
       "1 page story",
       "1 week social media promotion",
@@ -39,10 +38,10 @@ const packages = [
     ],
   },
   {
+    shortName: "Premium",
     name: "Premium Package",
     serviceName: "Premium Package",
     price: "₹50,000",
-    description: "Expand your reach with premium media and business benefits.",
     features: [
       "2 page story",
       "15 days social media promotion",
@@ -53,10 +52,10 @@ const packages = [
     ],
   },
   {
+    shortName: "Corporate",
     name: "Corporate Package",
     serviceName: "Corporate Package",
     price: "₹1,00,000",
-    description: "A complete promotional and business support package.",
     features: [
       "2 page story",
       "1 month social media promotion",
@@ -69,138 +68,185 @@ const packages = [
   },
 ];
 
-function Times({ onBack, onSelectPackage, }) {
+function Times({
+  onBack,
+  onSelectPackage,
+  onOpenAnnouncements,
+  onOpenApplicationStatus,
+}) {
+  const [selectedIndex, setSelectedIndex] = useState(3);
+
+  const selectedPackage = packages[selectedIndex];
+
+  function handleEnquiry() {
+    onSelectPackage?.({
+      name: selectedPackage.serviceName,
+      packageName: selectedPackage.name,
+      packageType: "times",
+    });
+  }
 
   return (
-    <div className="times-page">
-      <main className="times-container">
-        <button className="times-back-button" onClick={onBack}>
-          <ArrowLeft size={17} />
-          Back
-        </button>
+    <div className="media-swiss-page">
 
-        <section className="times-hero">
-          <div className="times-hero-content">
-            <span className="times-eyebrow">
-              <Newspaper size={16} />
-              JAYTRADE TIMES & TECHNOLOGIES
-            </span>
+      {/* HEADER */}
+
+      <header className="media-swiss-header">
+        <div className="media-swiss-header-left">
+          <button
+            type="button"
+            className="media-swiss-icon-button"
+            aria-label="Go back"
+            onClick={onBack}
+          >
+            <ArrowLeft size={21} strokeWidth={1.8} />
+          </button>
+
+          <img
+            src={indipayLogo}
+            className="media-swiss-logo"
+            alt="Indipay"
+          />
+        </div>
+
+        <div className="media-swiss-header-actions">
+          <button
+            type="button"
+            className="media-swiss-icon-button"
+            aria-label="My applications"
+            onClick={onOpenApplicationStatus}
+          >
+            <ClipboardList size={20} strokeWidth={1.7} />
+          </button>
+
+          <button
+            type="button"
+            className="media-swiss-icon-button"
+            aria-label="Notifications"
+            onClick={onOpenAnnouncements}
+          >
+            <Bell size={20} strokeWidth={1.7} />
+          </button>
+        </div>
+      </header>
+
+      <main className="media-swiss-container">
+
+        {/* MEDIA INTRODUCTION */}
+
+        <section className="media-swiss-intro">
+          <div className="media-swiss-partner">
+            <span>MEDIA PARTNER</span>
 
             <h1>
-              Your Business.
-              <span> Your Story.</span>
-              Your Growth.
+              Jaytrade Times &amp;
+              <br />
+              Technologies
             </h1>
-
-            <p>
-              Promote your business, build your brand presence,
-              and explore media and business support packages
-              from Jaytrade Times.
-            </p>
-
-            <a href="#times-packages" className="times-hero-button">
-              Explore Packages
-              <ArrowRight size={18} />
-            </a>
           </div>
 
-          <div className="times-hero-visual">
-            <div className="times-hero-icon">
-              <Megaphone size={65} />
-            </div>
-            <div className="times-hero-floating times-float-one">
-              <Video size={24} />
-            </div>
-            <div className="times-hero-floating times-float-two">
-              <Newspaper size={24} />
-            </div>
-            <div className="times-hero-floating times-float-three">
-              <BriefcaseBusiness size={24} />
-            </div>
+          <div className="media-swiss-tagline">
+            <strong>Your Business. Your Story.</strong>
+            <span>Your Growth.</span>
           </div>
         </section>
 
-        <section className="times-intro">
-          <span>OUR MEDIA SOLUTIONS</span>
-          <h2>Choose Your Package</h2>
-          <p>
-            From promotional stories to corporate media coverage,
-            find the package that matches your business goals.
-          </p>
-        </section>
+        {/* PACKAGE SELECTOR */}
 
-        <section className="times-packages-grid" id="times-packages">
+        <div
+          className="media-swiss-selector"
+          role="group"
+          aria-label="Choose a media package"
+        >
           {packages.map((item, index) => (
-            <article className="times-package-card" key={item.name}>
+            <button
+              type="button"
+              key={item.serviceName}
+              className={`media-swiss-option ${
+                selectedIndex === index ? "is-selected" : ""
+              }`}
+              aria-pressed={selectedIndex === index}
+              onClick={() => setSelectedIndex(index)}
+            >
+              <span>{item.shortName}</span>
+              <strong>{item.price}</strong>
+            </button>
+          ))}
+        </div>
 
-              <div className="times-package-content">
-                <span className="times-package-number">
-                  PACKAGE 0{index + 1}
+        {/* SELECTED PACKAGE */}
+
+        <section
+          className="media-swiss-details"
+          aria-label="Selected package details"
+          aria-live="polite"
+        >
+          <div className="media-swiss-detail-heading">
+            <span className="media-swiss-label">
+              SELECTED PACKAGE
+            </span>
+
+            <strong className="media-swiss-price">
+              {selectedPackage.price}
+            </strong>
+
+            <h2>{selectedPackage.name}</h2>
+          </div>
+
+          {/* BENEFITS */}
+
+          <ol
+            className="media-swiss-features"
+            key={selectedPackage.serviceName}
+          >
+            {selectedPackage.features.map((feature, index) => (
+              <li key={feature}>
+                <span
+                  className="media-swiss-feature-number"
+                  aria-hidden="true"
+                >
+                  {String(index + 1).padStart(2, "0")}
                 </span>
 
-                <h3>{item.name}</h3>
-                <p className="times-package-description">
-                  {item.description}
-                </p>
+                <span className="media-swiss-feature-text">
+                  {feature}
+                </span>
 
-                <div className="times-package-price">
-                  <span>Offer Price</span>
-                  <strong>{item.price}</strong>
-                </div>
-
-                <div className="times-feature-heading">
-                  Package includes
-                </div>
-
-                <ul className="times-feature-list">
-                  {item.features.map((feature) => (
-                    <li key={feature}>
-                      <CheckCircle2 size={17} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  className="times-package-button"
-                  onClick={() =>
-                    onSelectPackage?.({
-                      name: item.serviceName,
-                      packageName: item.name,
-                      packageType: "times",
-                    })
-                  }
-                >
-                  Enquire Now
-                  <ArrowRight size={17} />
-                </button>
-              </div>
-            </article>
-          ))}
+                <Check
+                  size={15}
+                  strokeWidth={1.6}
+                  className="media-swiss-check"
+                  aria-hidden="true"
+                />
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <section className="times-bottom-banner">
-          <div>
-            <span>LET'S GROW TOGETHER</span>
-            <h2>Ready to promote your business?</h2>
-            <p>
-              Choose a package and connect with the Jaytrade Times team.
-            </p>
-          </div>
+        {/* BOTTOM ENQUIRY ACTION */}
+
+        <div className="media-swiss-bottom-action">
           <button
-            onClick={() =>
-              onSelectPackage?.({
-                name: "Growup Package",
-                packageName: "Grow Up Package",
-                packageType: "times",
-              })
-            }
+            type="button"
+            className="media-swiss-enquire"
+            onClick={handleEnquiry}
           >
-            Get Started <ArrowRight size={17} />
-          </button>
-        </section>
-      </main>
+            <span className="media-swiss-enquire-label">
+              Enquire Now
+            </span>
 
+            <strong>{selectedPackage.price}</strong>
+
+            <span
+              className="media-swiss-enquire-arrow"
+              aria-hidden="true"
+            >
+              <ArrowRight size={17} strokeWidth={2} />
+            </span>
+          </button>
+        </div>
+
+      </main>
     </div>
   );
 }

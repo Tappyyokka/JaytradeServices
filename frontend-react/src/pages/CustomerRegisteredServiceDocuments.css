@@ -1,0 +1,150 @@
+/* Scoped to the registered-service document panel; does not style payment cards. */
+.registered-documents {
+  --rd-panel: #fff;
+  --rd-soft: #f5f7fa;
+  --rd-text: #142139;
+  --rd-muted: #65748a;
+  --rd-line: #e3e8ef;
+  --rd-accent: #ac5b15;
+  --rd-tint: #fff0df;
+  --rd-green: #17744b;
+  --rd-green-bg: #e7f5ed;
+  --rd-red: #b42318;
+  --rd-red-bg: #fff0ef;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 14px 0 0;
+  padding: 16px;
+  background: var(--rd-panel);
+  color: var(--rd-text);
+  border: 1px solid var(--rd-line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.indipay-app-shell.dark-mode .registered-documents,
+[data-theme="dark"] .registered-documents,
+.registered-documents[data-theme="dark"] {
+  --rd-panel: #172438;
+  --rd-soft: #101c2e;
+  --rd-text: #edf2f9;
+  --rd-muted: #b4c2d5;
+  --rd-line: #34465e;
+  --rd-accent: #ffb36f;
+  --rd-tint: #3d3026;
+  --rd-green: #85e2ae;
+  --rd-green-bg: #203f34;
+  --rd-red: #ffaaa4;
+  --rd-red-bg: #482b2d;
+  color-scheme: dark;
+}
+.application-service-documents > .registered-documents { margin: 0; }
+.registered-documents .registered-documents-heading {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.registered-documents-heading-icon, .registered-document-file-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--rd-tint);
+  color: var(--rd-accent);
+  flex: none;
+}
+.registered-documents-heading-copy, .registered-document-title-copy { min-width: 0; }
+.registered-documents .registered-documents-heading h3,
+.registered-documents .registered-document-title h4 {
+  margin: 0;
+  color: var(--rd-text);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.registered-documents .registered-documents-heading p {
+  margin: 3px 0 0;
+  color: var(--rd-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.registered-documents button.registered-documents-refresh {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rd-line);
+  border-radius: 10px;
+  background: var(--rd-soft);
+  color: var(--rd-text);
+  cursor: pointer;
+}
+.registered-documents button:disabled { opacity: .55; cursor: not-allowed; }
+.registered-documents button:focus-visible,
+.registered-documents input:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: 3px; }
+.registered-documents .registered-documents-state {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 20px 12px;
+  border-radius: 11px;
+  background: var(--rd-soft);
+  color: var(--rd-muted);
+  text-align: center;
+}
+.registered-documents .registered-documents-state strong { color: var(--rd-text); font-size: 13px; }
+.registered-documents .registered-documents-state p { margin: 0; color: var(--rd-muted); font-size: 12px; line-height: 1.55; }
+.registered-documents .registered-documents-state.is-error { background: var(--rd-red-bg); color: var(--rd-red); }
+.registered-documents .registered-documents-state.is-error :is(strong,p) { color: var(--rd-red); }
+.registered-documents .registered-documents-service { margin: 0; color: var(--rd-muted); font-size: 11px; line-height: 1.5; }
+.registered-documents-count { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--rd-muted); }
+.registered-documents-count strong { color: var(--rd-green); font-weight: 650; }
+.registered-documents-list { display: grid; gap: 10px; min-width: 0; }
+.registered-documents .registered-document-request { display: grid; gap: 12px; min-width: 0; padding: 13px; border: 1px solid var(--rd-line); border-radius: 11px; background: var(--rd-panel); }
+.registered-document-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.registered-document-file-icon { background: var(--rd-soft); color: var(--rd-text); }
+.registered-document-requirement { display: block; color: var(--rd-muted); font-size: 11px; margin-top: 3px; }
+.registered-documents .registered-document-status { display: inline-flex; justify-self: start; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; padding: 5px 9px; border-radius: 7px; background: var(--rd-soft); color: var(--rd-muted); font-size: 11px; line-height: 1.4; font-weight: 650; }
+.registered-document-status svg { flex: none; }
+.registered-documents .registered-document-status.is-verified { background: var(--rd-green-bg); color: var(--rd-green); }
+.registered-documents .registered-document-status.is-pending { background: var(--rd-tint); color: var(--rd-accent); }
+.registered-documents .registered-document-status.is-attention { background: var(--rd-red-bg); color: var(--rd-red); }
+.registered-document-dates { display: grid; gap: 6px; margin: 0; font-size: 11px; }
+.registered-document-dates > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+.registered-document-dates dt { color: var(--rd-muted); }
+.registered-document-dates dd { margin: 0; color: var(--rd-text); }
+.registered-documents .registered-document-reason { display: flex; align-items: flex-start; gap: 8px; padding: 10px; background: var(--rd-soft); border-radius: 8px; color: var(--rd-muted); }
+.registered-document-reason svg { flex: none; margin-top: 1px; }
+.registered-documents .registered-document-reason p { margin: 0; font-size: 12px; line-height: 1.5; }
+.registered-document-upload { display: grid; gap: 10px; min-width: 0; }
+.registered-document-upload label { display: grid; gap: 9px; min-width: 0; padding: 11px; border: 1px dashed var(--rd-line); border-radius: 10px; background: var(--rd-soft); color: var(--rd-text); font-size: 12px; }
+.registered-document-upload label > span { display: flex; align-items: center; gap: 7px; font-weight: 650; }
+.registered-document-upload label > span svg { color: var(--rd-accent); flex: none; }
+.registered-document-upload small { color: var(--rd-muted); font-size: 10px; line-height: 1.5; }
+.registered-documents .registered-document-upload input[type="file"] { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; color: var(--rd-muted); font: inherit; font-size: 11px; }
+.registered-document-upload input::file-selector-button { margin-right: 7px; padding: 8px; border: 1px solid var(--rd-line); border-radius: 6px; color: var(--rd-text); background: var(--rd-panel); font: inherit; cursor: pointer; }
+.registered-documents .registered-document-upload button[type="submit"] { width: 100%; box-sizing: border-box; min-height: 44px; margin: 0; padding: 10px 12px; border: 0; border-radius: 9px; background: #101d36; color: #fff; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+[data-theme="dark"] .registered-documents .registered-document-upload button[type="submit"],
+.indipay-app-shell.dark-mode .registered-documents .registered-document-upload button[type="submit"] { background: #f28c28; color: #101d36; }
+.registered-documents .registered-documents-note { margin: 0; color: var(--rd-muted); font-size: 11px; line-height: 1.5; }
+.registered-documents .registered-documents-notice { margin: 0; padding: 10px; background: var(--rd-soft); border: 1px solid var(--rd-line); border-radius: 9px; color: var(--rd-text); font-size: 12px; line-height: 1.5; }
+.registered-documents .is-spinning { animation: registered-documents-spin .9s linear infinite; }
+@keyframes registered-documents-spin { to { transform: rotate(360deg); } }
+@media (max-width: 380px) {
+  .registered-documents { padding: 12px; }
+  .registered-documents .registered-documents-heading { grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; }
+  .registered-documents-heading-icon { display: none; }
+  .registered-documents .registered-document-request { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .registered-documents .is-spinning { animation: none; } }

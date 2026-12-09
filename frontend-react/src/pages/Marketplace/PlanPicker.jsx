@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import API from "../../config/api";
 import { formatPaise } from "../../wallet/walletData";
 import { listingAllowance, subscriptionPlans } from "./subscriptionPlans";
-import "./StoreProfiles.css";
+import "./Shopping.css";
 
 export default function PlanPicker({ onChoose, onLogin }) {
   const [plans, setPlans] = useState(null);

@@ -1,0 +1,413 @@
+/* =========================================
+   HOMEPAGE - SIX SERVICE CATEGORY CARDS
+========================================= */
+
+.indipay-home-redesign .home-overview {
+  --overview-section-gap: clamp(18px, 3vw, 30px);
+}
+
+.indipay-home-redesign .home-account-row {
+  width: 100%;
+  min-width: 0;
+}
+
+.indipay-home-redesign .home-promo-carousel {
+  margin: 0;
+}
+
+/* Services section */
+
+.indipay-home-redesign .home-category-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.indipay-home-redesign .home-category-heading {
+  margin-bottom: 16px;
+}
+
+.indipay-home-redesign .home-category-heading h2 {
+  font-size: clamp(20px, 4vw, 25px);
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  color: var(--overview-ink);
+}
+
+/* Category grid */
+
+.indipay-home-redesign .home-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Floating cards */
+
+.indipay-home-redesign .home-category-card {
+  isolation: isolate;
+  overflow: hidden;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 150px;
+  padding: 20px;
+  border-radius: 18px;
+
+  text-align: left;
+  cursor: pointer;
+
+  box-shadow:
+    0 3px 8px rgba(16, 29, 54, 0.04),
+    0 8px 24px rgba(16, 29, 54, 0.07);
+
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Decorative background */
+
+.indipay-home-redesign .home-category-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+
+  width: 130px;
+  height: 130px;
+
+  right: -45px;
+  top: -55px;
+
+  border-radius: 50%;
+  background: rgba(242, 140, 40, 0.07);
+
+  pointer-events: none;
+}
+
+/* Icon and arrow */
+
+.indipay-home-redesign .home-category-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.indipay-home-redesign .home-category-icon {
+  display: grid;
+  place-items: center;
+
+  width: 50px;
+  height: 50px;
+
+  border-radius: 14px;
+
+  background: var(--overview-soft);
+  color: var(--overview-accent);
+
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.indipay-home-redesign .home-category-arrow {
+  color: var(--overview-muted);
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+/* Category title */
+
+.indipay-home-redesign .home-category-card strong {
+  max-width: 100%;
+
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+
+  color: inherit;
+}
+
+.indipay-home-redesign .home-category-card small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--overview-muted);
+}
+
+/* Hover effect */
+/* Floating category hover */
+
+@media (hover: hover) {
+  .indipay-home-redesign
+  .home-category-card:not(:disabled):hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(16, 29, 54, 0.12);
+  }
+}
+
+  .indipay-home-redesign
+  .home-category-card:not(:disabled):hover
+  .home-category-icon {
+    background: rgba(242, 140, 40, 0.15);
+    color: #ffab55;
+  }
+
+  .indipay-home-redesign
+  .home-category-card:not(:disabled):hover
+  .home-category-arrow {
+    color: #ffab55;
+    transform: translate(2px, -2px);
+  }
+
+.indipay-home-redesign .home-category-card:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.indipay-home-redesign .home-category-card:disabled {
+  cursor: default;
+}
+
+/* Dark mode */
+
+.indipay-home-redesign.dark-mode .home-category-card {
+
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Mobile - two cards per row */
+
+@media (max-width: 700px) {
+  .indipay-home-redesign .home-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .indipay-home-redesign .home-category-card {
+    min-height: 122px;
+    padding: 14px;
+    border-radius: 15px;
+    gap: 12px;
+  }
+
+  .indipay-home-redesign .home-category-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .indipay-home-redesign .home-category-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .indipay-home-redesign .home-category-card strong {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .indipay-home-redesign .home-category-heading {
+    margin-bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indipay-home-redesign .home-category-card,
+  .indipay-home-redesign .home-category-card * {
+    transition: none;
+  }
+
+  .indipay-home-redesign .home-category-card:hover,
+  .indipay-home-redesign .home-category-card:active {
+    transform: none;
+  }
+}
+
+/* =========================================
+   SERVICE CATEGORY CARDS - VERSION 2
+========================================= */
+
+.indipay-home-redesign .home-category-grid {
+  gap: 16px;
+  grid-auto-rows: 1fr;
+}
+
+.indipay-home-redesign .home-category-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+
+  min-height: 165px;
+  padding: 20px 12px 28px;
+  gap: 12px;
+
+  border: none;
+  border-radius: 20px;
+
+  background: var(--overview-surface);
+  color: var(--overview-ink);
+
+  text-align: center;
+
+  box-shadow:
+    0 4px 8px rgba(16, 29, 54, 0.035),
+    0 8px 22px rgba(16, 29, 54, 0.08);
+}
+
+/* Remove decorative circles */
+
+.indipay-home-redesign .home-category-card::before {
+  display: none;
+}
+
+/* Remove corner arrows */
+
+.indipay-home-redesign .home-category-arrow {
+  display: none;
+}
+
+.indipay-home-redesign .home-category-card-top {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Larger category icons */
+
+.indipay-home-redesign .home-category-icon {
+  width: 66px;
+  height: 66px;
+
+  border-radius: 50%;
+
+  background: #fff1e3;
+  color: #bc641c;
+
+  transition: transform 0.25s ease,
+              background 0.25s ease,
+              color 0.25s ease;
+}
+
+.indipay-home-redesign .home-category-icon svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.6;
+}
+
+/* Card title */
+
+.indipay-home-redesign .home-category-card strong {
+  display: block;
+
+  max-width: 180px;
+
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Coming soon label without changing card height */
+
+.indipay-home-redesign .home-category-card small {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  right: 0;
+
+  font-size: 10px;
+  text-align: center;
+}
+
+/* Dark mode */
+
+.indipay-home-redesign.dark-mode .home-category-card {
+  background: var(--overview-surface);
+}
+
+.indipay-home-redesign.dark-mode .home-category-icon {
+  background: rgba(242, 140, 40, 0.12);
+  color: #ffb269;
+}
+
+/* Hover */
+
+@media (hover: hover) {
+  .indipay-home-redesign
+  .home-category-card:not(:disabled):hover {
+    background: #101d36;
+    color: #ffab55;
+
+    transform: translateY(-4px);
+
+    box-shadow: 0 10px 24px rgba(16, 29, 54, 0.18);
+  }
+
+  .indipay-home-redesign
+  .home-category-card:not(:disabled):hover
+  .home-category-icon {
+    background: rgba(242, 140, 40, 0.15);
+    color: #ffab55;
+    transform: scale(1.08);
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .indipay-home-redesign .home-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .indipay-home-redesign .home-category-card {
+    min-height: 138px;
+    padding: 15px 10px 24px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+
+  .indipay-home-redesign .home-category-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .indipay-home-redesign .home-category-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .indipay-home-redesign .home-category-card strong {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indipay-home-redesign .home-category-card,
+  .indipay-home-redesign .home-category-icon {
+    transition: none;
+  }
+
+  .indipay-home-redesign .home-category-card:hover,
+  .indipay-home-redesign .home-category-card:hover
+  .home-category-icon {
+    transform: none;
+  }
+}
+.indipay-home-redesign .home-category-icon svg {
+  width: 38px;
+  height: 38px;
+}
+
+@media (max-width: 700px) {
+  .indipay-home-redesign .home-category-icon svg {
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -1,0 +1,142 @@
+/* Customer Money funding — scoped to the current wallet flow. */
+.ip-funding {
+  --funding-ink: #14233d; --funding-muted: #64748b;
+  --funding-surface: #fff; --funding-soft: #f5f7fa;
+  --funding-border: #e1e6ee; --funding-orange: #c66816;
+  --funding-danger: #b42332; --funding-green: #197345;
+  min-height: 100dvh; background: #f2f5f9; color: var(--funding-ink);
+  font-size: 15px; line-height: 1.5;
+}
+.ip-funding.dark-mode {
+  color-scheme: dark; --funding-ink: #eef3fb; --funding-muted: #aebed2;
+  --funding-surface: #172438; --funding-soft: #202e43;
+  --funding-border: #34445c; --funding-orange: #ffad62;
+  --funding-danger: #ff9ca5; --funding-green: #80dbab; background: #0d1524;
+}
+.ip-funding *, .ip-funding *::before, .ip-funding *::after { box-sizing: border-box; }
+.ip-funding button, .ip-funding input, .ip-funding select { font: inherit; }
+.ip-funding button { cursor: pointer; }
+.ip-funding button:disabled { cursor: not-allowed; }
+.ip-funding :is(button,input,select,summary,a):focus-visible { outline: 2px solid var(--funding-orange); outline-offset: 3px; }
+.ip-funding-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ip-funding-header { min-height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 10px max(16px,calc((100vw - 640px)/2)); background: #14233d; color: #fff; gap: 12px; }
+.ip-funding-header h1 { font-size: 19px; font-weight: 700; margin: 0; }
+.ip-funding-header button { background: transparent; color: inherit; border: 0; border-radius: 10px; display: grid; place-items: center; width: 44px; height: 44px; }
+.ip-funding-content { width: min(640px,calc(100% - 28px)); margin: 0 auto; padding: 20px 0 calc(128px + env(safe-area-inset-bottom,0px)); display: grid; gap: 14px; }
+.ip-funding-balance { position: relative; overflow: hidden; display: grid; gap: 8px; padding: 24px; border-radius: 20px; background: linear-gradient(125deg,#14233d,#223b5b); color: #fff; box-shadow: 0 8px 22px #14233d20; }
+.ip-funding-balance::after { content: ""; position: absolute; width: 200px; height: 200px; border: 24px solid #ffffff08; border-radius: 50%; right: -60px; top: -55px; pointer-events: none; }
+.ip-funding-balance-top,.ip-funding-balance-bottom { display: flex; align-items: center; gap: 8px; color: #c8d5e6; font-size: 13px; position: relative; z-index: 1; }
+.ip-funding-balance-top svg { margin-left: auto; color: #ffad62; }
+.ip-funding-balance > strong { font-size: clamp(28px,8vw,38px); line-height: 1.2; font-weight: 750; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ip-funding-balance-bottom button { margin-left: auto; background: #ffffff15; border: 0; border-radius: 8px; color: white; width: 34px; height: 34px; display: grid; place-items: center; }
+.ip-funding-balance-bottom > svg { color: #ffad62; }
+.ip-funding-context { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 12px; background: var(--funding-surface); border: 1px solid var(--funding-border); }
+.ip-funding-context > svg { color: var(--funding-orange); flex: none; }
+.ip-funding-context p { margin: 3px 0; font-size: 13px; color: var(--funding-muted); overflow-wrap: anywhere; }
+.ip-funding-panel { min-width: 0; margin: 0; padding: 19px; border: 1px solid var(--funding-border); border-radius: 16px; background: var(--funding-surface); box-shadow: 0 3px 12px #14233d06; }
+.ip-funding-panel h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 700; }
+.ip-funding-panel > p { margin: 8px 0 0; color: var(--funding-muted); }
+.ip-funding-form { display: grid; gap: 14px; min-width: 0; margin: 0; }
+.ip-funding-amount { display: grid; gap: 14px; }
+.ip-funding-amount > label { font-size: 15px; font-weight: 700; }
+.ip-funding-amount-input { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--funding-border); padding: 0 4px 10px; }
+.ip-funding-amount-input:focus-within { border-color: var(--funding-orange); }
+.ip-funding-amount-input > span { font-size: 32px; font-weight: 700; }
+.ip-funding-amount-input input { min-width: 0; width: 100%; border: 0; background: transparent; color: inherit; font-size: clamp(30px,8vw,40px); font-weight: 700; padding: 0; outline: none; appearance: textfield; }
+.ip-funding-amount-input input::-webkit-inner-spin-button,.ip-funding-amount-input input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.ip-funding-amount-input input::placeholder { color: var(--funding-muted); opacity: .55; }
+.ip-funding-quick { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
+.ip-funding-quick button { padding: 9px 3px; min-height: 40px; background: var(--funding-soft); color: var(--funding-ink); border: 1px solid var(--funding-border); border-radius: 9px; font-size: 13px; font-weight: 650; transition: background .18s,border-color .18s; }
+.ip-funding-quick button[aria-pressed="true"] { border-color: var(--funding-orange); background: #ed92251a; color: var(--funding-orange); }
+.ip-funding-fields { display: grid; gap: 14px; }
+.ip-funding-fields > label:not(.ip-funding-confirm) { display: grid; gap: 7px; font-size: 13px; font-weight: 650; min-width: 0; }
+.ip-funding-fields input:not([type="checkbox"]):not([type="file"]),.ip-funding-fields select { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--funding-border); border-radius: 10px; padding: 10px 12px; color: var(--funding-ink); background: var(--funding-soft); font-size: 16px; }
+.ip-funding-fields .ip-funding-method-select { display: flex !important; align-items: center; gap: 10px; padding: 4px 12px; border: 1px solid var(--funding-border); border-radius: 12px; background: var(--funding-soft); }
+.ip-funding-method-select > svg { flex: none; color: var(--funding-orange); }
+.ip-funding-method-select select { border: 0; background: transparent; padding-inline: 0; }
+.ip-funding-test-notice { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border-radius: 10px; background: #e78b2314; color: var(--funding-ink) !important; font-size: 13px; margin: 0 !important; }
+.ip-funding-test-notice svg { flex: none; color: var(--funding-orange); margin-top: 2px; }
+.ip-funding summary { cursor: pointer; list-style: none; }
+.ip-funding summary::-webkit-details-marker { display: none; }
+.ip-funding-instructions summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; color: var(--funding-orange); font-weight: 650; font-size: 13px; }
+.ip-funding details[open] > summary > svg:last-child { transform: rotate(180deg); }
+.ip-funding-instruction-body { display: grid; gap: 8px; }
+.ip-funding-instruction-body > small { color: var(--funding-muted); }
+.ip-funding-method { padding: 12px; background: var(--funding-soft); border-radius: 10px; font-size: 13px; overflow-wrap: anywhere; }
+.ip-funding-method strong,.ip-funding-method span { display: block; }
+.ip-funding-method span,.ip-funding-method ul { color: var(--funding-muted); }
+.ip-funding-method p { margin: 6px 0; font-weight: 650; }
+.ip-funding-method ul { padding-left: 18px; margin: 6px 0 0; }
+.ip-funding-file { position: relative; }
+.ip-funding-upload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px 10px; border: 1px dashed var(--funding-border); background: var(--funding-soft); border-radius: 12px; text-align: center; }
+.ip-funding-upload svg { color: var(--funding-orange); }
+.ip-funding-upload small { color: var(--funding-muted); font-weight: 400; }
+.ip-funding-file input[type="file"] { position: absolute; inset: 25px 0 0; width: 100%; height: calc(100% - 25px); opacity: 0; cursor: pointer; }
+.ip-funding-file:focus-within .ip-funding-upload { outline: 2px solid var(--funding-orange); outline-offset: 3px; }
+.ip-funding-file-note { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 9px; background: var(--funding-soft); font-size: 13px; }
+.ip-funding-file-note > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ip-funding-file-note small { display: block; color: var(--funding-muted); }
+.ip-funding-file-note button { border: 0; background: transparent; color: inherit; padding: 8px; }
+.ip-funding-preview { display: block; max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; margin: auto; }
+.ip-funding-confirm { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--funding-muted); }
+.ip-funding-confirm input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--funding-orange); }
+.ip-funding-submit { min-height: 52px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #f28c28; color: #14233d; font-weight: 750 !important; transition: background .18s,opacity .18s; }
+.ip-funding-submit:hover:not(:disabled) { background: #ffa54e; }
+.ip-funding-submit:disabled { opacity: .45; }
+.ip-funding-footnote { margin: 0 !important; color: var(--funding-muted) !important; font-size: 12px; }
+.ip-funding-alert,.ip-funding-success { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; margin: 0; padding: 12px; border-radius: 10px; font-size: 13px; }
+.ip-funding-alert { background: #d8404012; color: var(--funding-danger); }
+.ip-funding-success { background: #2b986418; color: var(--funding-green); }
+.ip-funding-success svg { flex: none; }
+.ip-funding-panel-heading { display: flex; align-items: center; gap: 9px; }
+.ip-funding-panel-heading > svg { color: var(--funding-orange); flex: none; }
+.ip-funding-panel-heading button { margin-left: auto; background: var(--funding-soft); border: 1px solid var(--funding-border); border-radius: 9px; color: inherit; display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.ip-funding-history { scroll-margin-top: 16px; }
+.ip-funding-history > ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.ip-funding-history li + li { border-top: 1px solid var(--funding-border); }
+.ip-funding-request summary { display: flex; align-items: center; gap: 10px; padding: 14px 0; min-width: 0; }
+.ip-funding-status-icon { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--funding-orange); background: #e78b231c; }
+.ip-funding-status-icon[data-status="APPROVED"] { color: var(--funding-green); background: #20995a1c; }
+.ip-funding-status-icon[data-status="REJECTED"] { color: var(--funding-danger); background: #dc44441a; }
+.ip-funding-request-info { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 13px; }
+.ip-funding-request-info small { color: var(--funding-muted); font-size: 11px; }
+.ip-funding-status-label { font-size: 11px; color: var(--funding-orange); font-weight: 650; }
+.ip-funding-status-label[data-status="APPROVED"] { color: var(--funding-green); }
+.ip-funding-status-label[data-status="REJECTED"] { color: var(--funding-danger); }
+.ip-funding-request-amount { font-size: 14px; text-align: right; overflow-wrap: anywhere; max-width: 38%; }
+.ip-funding-chevron { color: var(--funding-muted); flex: none; transition: transform .2s; }
+.ip-funding-request-details { padding: 12px; margin: 0 0 12px; background: var(--funding-soft); border-radius: 10px; font-size: 13px; overflow-wrap: anywhere; }
+.ip-funding-request-details p { margin: 0 0 7px; color: var(--funding-muted); }
+.ip-funding-request-details a { color: var(--funding-orange); font-weight: 650; }
+.ip-funding-rejection { color: var(--funding-danger) !important; }
+.ip-funding-more { width: 100%; background: var(--funding-soft); color: var(--funding-orange); border: 1px solid var(--funding-border); padding: 10px; border-radius: 9px; margin-top: 10px; font-weight: 650; }
+@media(max-width: 380px) { .ip-funding-content { width: calc(100% - 20px); } .ip-funding-panel { padding: 14px; } .ip-funding-request summary { gap: 6px; } .ip-funding-status-icon { width: 32px; height: 32px; } .ip-funding-quick button { font-size: 12px; } }
+@media(prefers-reduced-motion: reduce) { .ip-funding * { transition: none !important; scroll-behavior: auto !important; } }
+
+
+/* Two-step payment preview. The placeholder has no payable data. */
+.ip-funding [hidden] { display: none !important; }
+.ip-funding-header-spacer { width: 44px; height: 44px; flex: none; }
+.ip-funding-continue { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.ip-funding-pay-total { display: grid; justify-items: center; gap: 4px; padding: 23px 16px; text-align: center; }
+.ip-funding-pay-total > span { color: var(--funding-muted); font-size: 13px; }
+.ip-funding-pay-total > strong { font-size: clamp(27px, 8vw, 38px); line-height: 1.3; font-weight: 750; overflow-wrap: anywhere; max-width: 100%; }
+.ip-funding-qr-section { display: grid; justify-items: center; gap: 8px; padding: 18px 0 14px; text-align: center; }
+.ip-funding-qr-section > h2 { font-size: 19px; }
+.ip-funding-qr-section > p { margin: 0; color: var(--funding-muted); font-size: 13px; }
+.ip-funding-qr { width: min(224px, 100%); aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; background: #fff; color: #14233d; border: 1px dashed #c4cdd9; border-radius: 16px; margin: 12px 0; padding: 12px; }
+.ip-funding-qr > strong { font-size: 12px; }
+.ip-funding-qr > small { font-size: 10px; color: #64748b; }
+.ip-funding-upi-label { color: var(--funding-muted); font-size: 12px; }
+.ip-funding-upi-apps { display: grid; width: min(340px,100%); grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; margin: 4px auto 0; }
+.ip-funding-upi-app { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; }
+.ip-funding-upi-icon { display: grid; place-items: center; width: 47px; height: 47px; border-radius: 12px; background: #fff; color: #14233d; border: 1px solid #e1e6ee; }
+.ip-funding-upi-icon.phonepe { color: #5f259f; }
+.ip-funding-upi-icon.paytm { color: #003b71; }
+.ip-funding-upi-app > small { color: var(--funding-muted); font-size: 11px; overflow-wrap: anywhere; }
+.ip-funding-bank { border-top: 1px solid var(--funding-border); padding-top: 8px; }
+.ip-funding-bank summary > span { flex: 1; }
+.ip-funding-bank dl { margin: 9px 0 0; display: grid; gap: 8px; font-size: 13px; }
+.ip-funding-bank dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ip-funding-bank dt { color: var(--funding-muted); }
+.ip-funding-bank dd { margin: 0; text-align: right; overflow-wrap: anywhere; }

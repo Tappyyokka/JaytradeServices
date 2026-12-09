@@ -1,0 +1,77 @@
+.final-service-bill__document {
+  border: 1px solid var(--border, #dce2eb);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface, #fff);
+  color: var(--text, #172338);
+}
+
+.final-service-bill__nonpayable {
+  border-left: 3px solid #d47724;
+  padding: 9px 12px;
+  background: color-mix(in srgb, #d47724 8%, var(--surface, #fff));
+  line-height: 1.5;
+}
+
+.final-service-bill__exercise,
+.final-service-bill__receipt {
+  margin-top: 14px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border, #dce2eb);
+}
+
+.final-service-bill__exercise h5,
+.final-service-bill__receipt h5 {
+  margin: 0 0 8px;
+  color: var(--navy, #142c4c);
+  font-size: 1rem;
+}
+
+.final-service-bill__receipt dl {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.final-service-bill__receipt dl > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.7fr) minmax(0, 1.3fr);
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border, #dce2eb);
+}
+
+.final-service-bill__receipt dt {
+  color: var(--muted, #637188);
+  font-size: 0.9rem;
+}
+
+.final-service-bill__receipt dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.final-service-bill__error {
+  color: #a33a31;
+}
+
+@media (max-width: 480px) {
+  .final-service-bill__document { padding: 12px; }
+  .final-service-bill__receipt dl > div { grid-template-columns: 1fr; gap: 2px; }
+}
+
+[data-customer-ui][data-theme="dark"] .final-service-bill__document,
+.indipay-app-shell[data-theme="dark"] .final-service-bill__document,
+.dark-mode .final-service-bill__document {
+  --surface: #162236;
+  --text: #edf3fb;
+  --border: #334259;
+  --muted: #b2bfd1;
+  --navy: #d7e6fb;
+}
+
+[data-customer-ui][data-theme="dark"] .final-service-bill__error,
+.indipay-app-shell[data-theme="dark"] .final-service-bill__error,
+.dark-mode .final-service-bill__error { color: #ffaaa0; }

@@ -75,7 +75,7 @@ export default function MarketplaceAdmin({ request, onChange, money }) {
               <OrderRequestSummary key={order.management?.request?.at ?? "none"} order={order} />
               {order.refunded ? <span>Refunded</span> : canRefund && (refundId === order.id ? (
                 <>
-                  <button type="button" onClick={() => void mutate(`/admin/orders/${order.id}/refund`, "POST", undefined, "Refund credited to Customer Money.")}>Confirm refund</button>
+                  <button type="button" onClick={() => void mutate(`/admin/orders/${order.id}/refund`, "POST", undefined, "Refund credited to the legacy marketplace wallet.")}>Confirm refund</button>
                   <button type="button" onClick={() => setRefundId(null)}>Cancel</button>
                 </>
               ) : <button type="button" onClick={() => setRefundId(order.id)}>{order.checkoutDetails?.demo ? "Approve demo refund" : "Refund"}</button>)}

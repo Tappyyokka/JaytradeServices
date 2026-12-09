@@ -1,0 +1,502 @@
+/* Indipay Home polish. Replaces the HomeRefresh import on Home only. */
+.indipay-home.indipay-home-refresh {
+  --refresh-panel: #fff;
+  --overview-background: #faf9f6;
+  --service-icon-ink: #14243b;
+  font-family: "Inter Variable", Inter, "Segoe UI", Arial, sans-serif;
+  --refresh-ink: #14243b;
+  --refresh-muted: #637186;
+  --refresh-line: #e6e9ef;
+  --refresh-accent: #ac5515;
+  --refresh-soft: #fff0e0;
+  --refresh-shadow: 0 6px 20px rgb(16 29 54 / 6%);
+}
+.indipay-home-refresh.dark-mode {
+  --refresh-panel: #15253d;
+  --overview-background: #0b1424;
+  --service-icon-ink: #14243b;
+  --refresh-ink: #eef3fa;
+  --refresh-muted: #b5c3d7;
+  --refresh-line: #30425d;
+  --refresh-accent: #ffb269;
+  --refresh-soft: #352b28;
+  --refresh-shadow: 0 6px 20px rgb(0 0 0 / 15%);
+}
+/* Shared home layout and typography */
+.indipay-home.indipay-home-refresh { background:var(--overview-background); }
+.indipay-home.indipay-home-refresh .home-overview { gap:20px; font-size:14px; padding-top:16px; }
+.indipay-home-refresh .home-category-section { min-width:0; margin:0; }
+.indipay-home-refresh :is(button,input,select,textarea) { font-family:inherit; }
+.refresh-section-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.indipay-home.indipay-home-refresh .refresh-section-heading h2 { color:var(--refresh-ink); font-size:20px; line-height:1.3; letter-spacing:-.4px; font-weight:650; }
+.indipay-home-refresh .refresh-view-all { display:flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; padding:0 2px; border:0; background:transparent; color:var(--refresh-accent); font-size:12px; font-weight:600; }
+.refresh-service-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-auto-rows:1fr; gap:12px; }
+.indipay-home-refresh .refresh-service-card { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:9px; text-align:center; width:100%; min-width:0; min-height:132px; padding:16px 8px 12px; border:1px solid var(--refresh-line); border-radius:15px; color:var(--refresh-ink); background:var(--refresh-panel); box-shadow:0 2px 6px rgb(16 29 54 / 3%); transition:transform .2s ease,box-shadow .2s ease; }
+.indipay-home-refresh .refresh-service-card:disabled { cursor:default; opacity:1; }
+.refresh-service-art { display:grid; place-items:center; flex:none; width:56px; height:56px; border-radius:15px; background:#fff3e6; }
+.refresh-service-art svg { width:39px; height:39px; display:block; }
+.refresh-service-copy { display:grid; gap:3px; width:100%; min-width:0; }
+.refresh-service-copy strong { color:inherit; font-weight:600; font-size:14px; line-height:1.3; overflow-wrap:anywhere; }
+.refresh-service-copy small { color:var(--refresh-muted); font-size:10px; line-height:1.4; }
+.refresh-service-investment .refresh-service-copy small { color:var(--refresh-accent); font-weight:600; }
+.indipay-home-refresh.dark-mode .refresh-service-art { background:#e9ded2; }
+@media (hover:hover) { .indipay-home-refresh .refresh-service-card:not(:disabled):hover { transform:translateY(-3px); box-shadow:0 8px 18px rgb(16 29 54 / 9%); } }
+.indipay-home-refresh .refresh-service-card:not(:disabled):active { transform:scale(.98); }
+/* Preserve account markup, actions and balance source; compact presentation only. */
+.indipay-home.indipay-home-refresh .indipay-account-card { min-height:0; padding:16px 18px 0; border-radius:16px; background:#101d36; box-shadow:none; }
+.indipay-home.indipay-home-refresh .indipay-account-card-top { font-size:11px; letter-spacing:.6px; }
+.indipay-home.indipay-home-refresh .home-overview .indipay-account-card h2 { margin:8px 0 2px; font-size:19px; font-weight:600; }
+.indipay-home.indipay-home-refresh .indipay-account-id-row { margin-top:0; }
+.indipay-home.indipay-home-refresh .indipay-account-id-row strong { font-size:15px; letter-spacing:.5px; font-variant-numeric:tabular-nums; }
+.indipay-home.indipay-home-refresh .home-overview .indipay-account-card p { margin:0 0 6px; font-size:11px; }
+.indipay-home.indipay-home-refresh .indipay-wallet-preview { margin-top:6px; padding:8px 12px; border-radius:12px; background:#ffffff0d; }
+.indipay-home.indipay-home-refresh .indipay-wallet-preview strong { font-size:23px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:.2px; }
+.indipay-home.indipay-home-refresh .indipay-wallet-preview button { justify-content:center; }
+.indipay-home.indipay-home-refresh .indipay-account-card-links { margin:12px -18px 0; }
+.indipay-home.indipay-home-refresh .indipay-account-card-links button { min-height:54px; padding:8px 4px; font-size:11px; gap:5px; }
+@media(max-width:900px) { .refresh-service-grid {grid-template-columns:repeat(3,minmax(0,1fr));} }
+/* Distinctive light promotional artwork; original image ads remain uncropped. */
+.indipay-home-refresh .home-promo-carousel { margin:0; }
+.indipay-home-refresh .home-promo-carousel-container { border-radius:20px; box-shadow:var(--refresh-shadow); }
+.indipay-home-refresh .home-promo-slide { aspect-ratio:16/9; height:auto; min-height:0; padding:clamp(18px,4vw,42px); gap:12px; border-radius:20px; color:#14243b; }
+.indipay-home-refresh .home-promo-slide.rewards { background:linear-gradient(125deg,#fff8ee 0%,#ffe1ba 100%); }
+.indipay-home-refresh .home-promo-slide.referral { background:linear-gradient(125deg,#f3f6fa,#dce7f5); }
+.indipay-home-refresh .home-promo-slide.business { background:linear-gradient(125deg,#fff6ec,#f4d5b8); }
+.indipay-home-refresh .home-promo-slide:not(.home-promo-ad)::before { content:""; position:absolute; z-index:-1; right:-14%; top:-45%; width:70%; aspect-ratio:1; border-radius:50%; border:1px solid rgb(156 93 37 / 16%); box-shadow:0 0 0 24px rgb(255 255 255 / 20%),0 0 0 48px rgb(255 255 255 / 13%); }
+.indipay-home-refresh .home-promo-content { flex:1; min-width:0; }
+.indipay-home-refresh .home-promo-eyebrow { color:#9b4b10; font-size:clamp(9px,1.3vw,12px); letter-spacing:1px; margin-bottom:7px; }
+.indipay-home.indipay-home-refresh .home-promo-content h2 { color:#14243b; font-size:clamp(21px,4.1vw,38px); font-weight:700; letter-spacing:-.6px; line-height:1.1; margin:0 0 8px; }
+.indipay-home.indipay-home-refresh .home-promo-content p { color:#4d5c70; font-size:clamp(11px,1.6vw,15px); line-height:1.45; margin:0 0 13px; }
+.indipay-home.indipay-home-refresh .home-promo-action { background:#182b46; color:white; border:0; border-radius:11px; min-height:44px; padding:9px 13px; font-size:clamp(11px,1.5vw,14px); transition:transform .2s ease,box-shadow .2s ease; }
+.indipay-home.indipay-home-refresh .home-promo-action:hover { background:#182b46; color:white; transform:translateY(-2px); box-shadow:0 6px 16px #101d3620; }
+.indipay-home-refresh .home-promo-illustration { width:clamp(74px,24%,180px); height:auto; aspect-ratio:1; flex-shrink:0; }
+.indipay-home-refresh .home-promo-icon-circle { width:85%; height:auto; aspect-ratio:1; border-radius:25%; transform:rotate(-9deg); border:1px solid #ffffffc0; background:linear-gradient(145deg,#fff,#ffffff65); color:#ad591b; box-shadow:0 12px 24px #a6602320; }
+.indipay-home-refresh .home-promo-icon-circle svg { width:64%; height:64%; transform:rotate(9deg); }
+.indipay-home-refresh .home-promo-illustration::before { border:0; }
+.indipay-home.indipay-home-refresh .home-promo-slide.home-promo-ad { aspect-ratio:16/9; padding:0; background:#101d36; border-radius:20px; }
+.indipay-home-refresh .home-promo-ad-image { object-fit:contain; }
+.indipay-home-refresh.dark-mode .home-promo-slide.rewards { background:linear-gradient(130deg,#352922,#4a3425); }
+.indipay-home-refresh.dark-mode .home-promo-slide.referral { background:linear-gradient(130deg,#1b2b43,#2b405f); }
+.indipay-home-refresh.dark-mode .home-promo-slide.business { background:linear-gradient(130deg,#342b27,#473729); }
+.indipay-home.indipay-home-refresh.dark-mode .home-promo-content h2 { color:#fff7ef; }
+.indipay-home.indipay-home-refresh.dark-mode .home-promo-content p { color:#d5ddeb; }
+.indipay-home-refresh.dark-mode .home-promo-eyebrow { color:#ffb269; }
+.indipay-home.indipay-home-refresh.dark-mode .home-promo-action { background:#ffad59; color:#14243b; }
+.indipay-home-refresh.dark-mode .home-promo-icon-circle { background:#ffffff12; border-color:#ffffff25; color:#ffb269; box-shadow:none; }
+/* Compact controls with accessible 44px arrow targets; no moving dot offset. */
+.indipay-home.indipay-home-refresh .home-promo-controls { width:100%; gap:4px; margin:4px auto 0; }
+.indipay-home.indipay-home-refresh .home-promo-arrow { min-width:44px; min-height:44px; width:44px; height:44px; flex:0 0 44px; box-shadow:none; border:0; background:transparent; color:var(--refresh-ink); }
+.indipay-home-refresh .home-promo-dots { gap:0; height:44px; }
+.indipay-home.indipay-home-refresh .home-promo-dot { min-width:0; width:24px; height:44px; flex:0 0 24px; }
+.indipay-home-refresh .home-promo-dot::after { width:6px; height:6px; background:var(--refresh-muted); opacity:.6; }
+.indipay-home-refresh .home-promo-dot.active::after { width:18px; height:6px; background:#f28c28; opacity:1; transform:none; }
+.indipay-home-refresh .refresh-carousel-pause { border:0; background:transparent; color:var(--refresh-muted); font-size:11px; padding:0 5px; }
+/* Rewards and upcoming services, compact instead of nested panels. */
+.indipay-home-refresh .home-overview-section { padding:0; background:transparent; border:0; box-shadow:none; }
+.indipay-home-refresh .home-overview-heading { align-items:center; flex-direction:row; }
+.indipay-home-refresh .home-overview .home-overview-heading h2 { font-size:20px; font-weight:650; letter-spacing:-.3px; }
+.indipay-home-refresh .home-overview-heading p { font-size:12px; }
+.indipay-home-refresh .home-overview-wallet-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.indipay-home-refresh .home-overview-dashboard-link { min-height:96px; padding:12px 10px; border-radius:15px; box-shadow:var(--refresh-shadow); border-color:var(--refresh-line); background:var(--refresh-panel); color:var(--refresh-ink); transition:transform .2s ease,box-shadow .2s ease; }
+.indipay-home-refresh .home-overview-dashboard-link:last-child { grid-column:auto; }
+.indipay-home-refresh .home-overview-dashboard-link > svg:last-child { width:14px; height:14px; top:10px; right:10px; color:var(--refresh-muted); }
+.indipay-home-refresh .home-overview-dashboard-link strong { font-size:13px; }
+.indipay-home-refresh .home-overview-dashboard-link span:not(.home-overview-symbol) { font-size:11px; line-height:1.4; }
+.indipay-home-refresh .home-overview-dashboard-link:hover { border-color:var(--refresh-line); background:var(--refresh-panel); color:var(--refresh-ink); }
+.indipay-home-refresh .home-overview-coming-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.indipay-home-refresh .home-overview-coming-grid article { justify-items:center; text-align:center; padding:12px 6px; gap:6px; border-radius:14px; border-color:var(--refresh-line); background:var(--refresh-panel); }
+.indipay-home-refresh .home-overview-coming-grid h3 { font-size:12px; }
+.indipay-home-refresh .home-overview-coming-grid article > span:last-child { font-size:10px; }
+.indipay-home-refresh .home-overview-callout { background:var(--refresh-soft); border:0; border-radius:18px; }
+.indipay-home-refresh .home-overview .home-overview-callout h2 { font-size:19px; }
+.indipay-home-refresh .home-overview .home-overview-callout p { font-size:12px; }
+/* Preserve drawer navigation, remove excess logo whitespace. */
+.indipay-home-refresh .indipay-drawer-brand { margin:0 0 15px; padding:14px 8px; }
+.indipay-home-refresh .indipay-drawer-brand img { max-height:64px; width:145px; object-fit:contain; }
+@media (min-width:850px) {
+  .indipay-home-refresh .home-promo-carousel-container { max-width:780px; margin-inline:auto; }
+}
+@media (max-width:700px) {
+  .indipay-home.indipay-home-refresh .home-overview { width:calc(100% - 28px); gap:16px; padding-top:12px; }
+  .refresh-service-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+  .indipay-home-refresh .refresh-service-card { min-height:112px; padding:11px 5px 10px; border-radius:13px; gap:7px; }
+  .refresh-service-art { width:46px; height:46px; border-radius:12px; }
+  .refresh-service-art svg { width:34px; height:34px; }
+  .refresh-service-copy strong { font-size:12px; }
+  .refresh-service-copy small { font-size:10px; }
+  .indipay-home-refresh .home-promo-slide { padding:16px; }
+  .indipay-home-refresh .home-overview-wallet-grid { gap:8px; }
+  .indipay-home-refresh .home-overview-dashboard-link { padding:10px 8px; min-height:96px; }
+  .indipay-home-refresh .home-overview-coming-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .indipay-home-refresh .home-overview-coming-grid article { grid-template-columns:auto 1fr; justify-items:start; text-align:left; align-items:center; padding:10px; }
+  .indipay-home-refresh .home-overview-coming-grid article .home-overview-symbol { grid-row:1 / 3; width:36px; height:36px; }
+  .indipay-home-refresh .home-overview-coming-grid article > span:last-child { grid-column:2; }
+}
+@media (max-width:360px) {
+  .indipay-home-refresh .home-promo-slide { aspect-ratio:auto; min-height:190px; }
+  .indipay-home-refresh .home-promo-content h2 { font-size:19px; }
+  .indipay-home-refresh .home-overview-wallet-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .indipay-home-refresh .home-overview-wallet-grid > :last-child { grid-column:1 / -1; }
+}
+@media (prefers-reduced-motion:reduce) { .indipay-home-refresh :is(.refresh-service-card,.home-promo-action,.home-overview-dashboard-link) { transition:none; } .indipay-home-refresh :is(.refresh-service-card,.home-promo-action,.home-overview-dashboard-link):is(:hover,:active) { transform:none; } }
+
+/* =========================================
+   Compact homepage header
+========================================= */
+
+.indipay-home.indipay-app-home .home-header-compact {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) repeat(4, 44px);
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  height: auto;
+  min-height: 64px;
+}
+
+/* Header logo */
+
+.home-header-compact .home-header-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.home-header-brand img {
+  display: block;
+  width: 140px;
+  max-width: 100%;
+  height: 40px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Make the navy logo visible on the navy header */
+
+.home-header-brand img {
+  filter: brightness(0) invert(1);
+}
+
+/* Header buttons */
+
+.indipay-home .home-header-compact .indipay-header-icon,
+.indipay-home .home-header-compact .indipay-app-menu {
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-header-compact .home-search-toggle.active {
+  color: #f28c28;
+  background: rgba(242, 140, 40, 0.12);
+}
+
+/* Expandable search */
+
+.home-header-compact .home-expanded-search {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  animation: home-search-appear 0.18s ease-out;
+}
+
+.home-expanded-search svg {
+  flex-shrink: 0;
+}
+
+.home-expanded-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.home-expanded-search input::placeholder {
+  color: #c4cfde;
+}
+
+.home-expanded-search:focus-within {
+  border-color: #f28c28;
+}
+
+@keyframes home-search-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Drawer without logo */
+
+.indipay-home.indipay-app-home .indipay-app-drawer {
+  justify-content: flex-start;
+  padding-top: 24px;
+  overflow-y: auto;
+}
+
+/* Mobile header */
+
+@media (max-width: 600px) {
+  .indipay-home.indipay-app-home .home-header-compact {
+    grid-template-columns: 36px minmax(0, 1fr) repeat(4, 36px);
+    gap: 6px;
+    padding: 10px 12px;
+    min-height: 58px;
+  }
+
+  .indipay-home .home-header-compact .indipay-header-icon,
+  .indipay-home .home-header-compact .indipay-app-menu {
+    width: 36px;
+    height: 36px;
+  }
+
+  .home-header-brand img {
+    height: 32px;
+    width: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-header-compact .home-expanded-search {
+    animation: none;
+  }
+}
+/* ========================================
+   Homepage navigation drawer
+======================================== */
+
+.indipay-home.indipay-app-home .home-menu-drawer {
+  --drawer-bg: #f8fafc;
+  --drawer-text: #14243d;
+  --drawer-muted: #8490a1;
+  --drawer-divider: #e5e9ef;
+  --drawer-hover: #edf1f6;
+  --drawer-active: #ffedd9;
+  --drawer-accent: #b96722;
+  --drawer-profile: #14243d;
+  --drawer-danger: #bf4545;
+
+  width: min(340px, 86vw);
+  max-height: 100%;
+  padding: 20px 16px;
+  gap: 4px;
+  background: var(--drawer-bg);
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
+/* Drawer heading */
+
+.home-menu-drawer .home-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 10px;
+  flex-shrink: 0;
+}
+
+.home-menu-heading > span {
+  color: var(--drawer-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.indipay-home .home-menu-heading > button {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--drawer-muted);
+  cursor: pointer;
+}
+
+/* Navigation items */
+
+.indipay-home.indipay-app-home .home-menu-drawer > button {
+  width: 100%;
+  min-height: 46px;
+  flex-shrink: 0;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--drawer-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.indipay-home.indipay-app-home .home-menu-drawer > button:hover {
+  background: var(--drawer-hover);
+}
+
+.home-menu-drawer > button > svg {
+  flex-shrink: 0;
+}
+
+/* Profile card */
+
+.indipay-home.indipay-app-home
+.home-menu-drawer > button.home-menu-profile {
+  padding: 16px 12px;
+  min-height: 84px;
+  margin-bottom: 8px;
+  gap: 12px;
+  background: var(--drawer-profile);
+  color: #ffffff;
+  border-radius: 14px;
+}
+
+.indipay-home.indipay-app-home
+.home-menu-drawer > button.home-menu-profile:hover {
+  background: #203653;
+  color: #ffffff;
+}
+
+.home-menu-avatar {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.home-menu-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.home-menu-profile-info strong {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-menu-profile-info small {
+  color: #b5c3d7;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Section labels */
+
+.home-menu-section-label {
+  padding: 12px 12px 4px;
+  color: var(--drawer-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+/* Dividers */
+
+.home-menu-divider {
+  height: 1px;
+  flex-shrink: 0;
+  margin: 10px 8px 2px;
+  background: var(--drawer-divider);
+}
+
+/* Active page */
+
+.indipay-home.indipay-app-home
+.home-menu-drawer > button.home-menu-active {
+  background: var(--drawer-active);
+  color: var(--drawer-accent);
+  font-weight: 600;
+}
+
+/* Logout */
+
+.indipay-home.indipay-app-home
+.home-menu-drawer > button.home-menu-logout {
+  color: var(--drawer-danger);
+}
+
+.indipay-home.indipay-app-home
+.home-menu-drawer > button.home-menu-logout:hover {
+  background: rgba(191, 69, 69, 0.08);
+}
+
+/* Keyboard focus */
+
+.home-menu-drawer button:focus-visible {
+  outline: 2px solid #f28c28;
+  outline-offset: 2px;
+}
+
+/* Dark mode */
+
+.indipay-home.indipay-app-home.dark-mode .home-menu-drawer {
+  --drawer-bg: #0b1424;
+  --drawer-text: #dae4f2;
+  --drawer-muted: #899bb4;
+  --drawer-divider: #263449;
+  --drawer-hover: #18263b;
+  --drawer-active: #362b24;
+  --drawer-accent: #ffb269;
+  --drawer-profile: #1b2e49;
+  --drawer-danger: #f18a8a;
+}
+
+.dark-mode .home-menu-avatar {
+  color: #ffb269;
+}
+
+/* Additional homepage services */
+
+.refresh-additional-icon {
+  color: var(--service-icon-ink);
+}
+
+.indipay-home-refresh
+.refresh-service-card:disabled
+.refresh-service-copy small {
+  color: var(--refresh-accent);
+  font-weight: 600;
+}

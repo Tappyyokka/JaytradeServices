@@ -29,15 +29,11 @@
 }
 
 .auth-brand {
-  display: flex;
-  align-items: center;
   gap: 11px;
   background: none;
-  border: none;
   color: var(--auth-navy);
   font-size: 22px;
   font-weight: 900;
-  cursor: pointer;
 }
 
 .auth-brand > span:last-child > span {

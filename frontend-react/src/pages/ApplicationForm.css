@@ -170,6 +170,20 @@
   gap: 8px;
 }
 
+.indipay-application-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.indipay-application-upload-help {
+  margin: 9px 0 0;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .indipay-application-files div {
   display: flex;
   align-items: center;
@@ -179,6 +193,30 @@
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 13px;
+}
+
+.indipay-application-files span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.indipay-application-files button {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-inline-start: auto;
+  border: 1px solid #d5deea;
+  border-radius: 7px;
+  color: #42546e;
+  background: transparent;
+  cursor: pointer;
+}
+
+.indipay-application-files button:hover {
+  color: #9b2828;
+  background: #fff1f0;
 }
 
 .indipay-application-message {
@@ -192,6 +230,20 @@
   color: #895d18;
   font-size: 13px;
   line-height: 1.6;
+}
+
+.indipay-application-message.is-info {
+  background: #edf5ff;
+  color: #315b8e;
+}
+
+.indipay-application-message.is-error {
+  background: #fff0ee;
+  color: #942d22;
+}
+
+.indipay-application-message svg {
+  flex: 0 0 auto;
 }
 
 .indipay-application-submit {

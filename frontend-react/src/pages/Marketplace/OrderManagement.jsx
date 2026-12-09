@@ -3,7 +3,7 @@ import { Check, Package, Truck } from "lucide-react";
 import marketplaceRequest from "../../config/marketplaceApi";
 import { isClosedOrder, orderStage, orderStages } from "./marketplaceData";
 import { OrderReceipt } from "./ShoppingCheckout";
-import "./OrderManagement.css";
+import "./Shopping.css";
 
 const dateTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 const dateOnly = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
@@ -62,7 +62,7 @@ export function OrderRequestSummary({ order }) {
   const [image, setImage] = useState("");
   const [error, setError] = useState("");
   if (!request) return null;
-  const labels = { pending: "Awaiting review", approved: "Accepted · refund awaiting admin approval", rejected: "Declined", refunded: "Refunded to Customer Money" };
+  const labels = { pending: "Awaiting review", approved: "Accepted · refund awaiting admin approval", rejected: "Declined", refunded: "Refunded to the legacy marketplace wallet" };
   async function viewEvidence() {
     setError("");
     try {

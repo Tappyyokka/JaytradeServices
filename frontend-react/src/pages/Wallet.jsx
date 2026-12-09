@@ -35,7 +35,7 @@ function Wallet({
   wallet,
   walletLoading,
   walletError,
-  creditRequests,
+  onViewPaymentAcknowledgement,
   onBack,
   onOpenServices,
   onOpenAnnouncements,
@@ -46,6 +46,9 @@ function Wallet({
   onView,
   view = "overview",
   onAddMoney,
+  loadingMore,
+  loadMoreError,
+  onLoadMore,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
@@ -201,7 +204,7 @@ useEffect(() => {
           <div>
             <span>YOUR INDIPAY ACCOUNT</span>
             <h1>My Wallet</h1>
-            <p>Your Customer Money and complete account activity.</p>
+            <p>Your verified Customer Money balance and transaction activity.</p>
           </div>
           <div className="wallet-heading-controls">
             <button type="button" onClick={() => setBalanceVisible((visible) => !visible)}
@@ -306,7 +309,7 @@ useEffect(() => {
           <Gift size={21} />
           <div>
             <strong>Earn rewards with every service</strong>
-            <p>Get eligible cashback and use it on your next service.</p>
+            <p>Promotional rewards are tracked separately from your Customer Money balance.</p>
           </div>
           <button
             type="button"
@@ -441,14 +444,14 @@ useEffect(() => {
         <div className="wallet-terms">
           <Clock size={19} />
           <p>
-            Customer Money can be used for eligible Indipay services and Super Store purchases.
-            Pending wallet credits become available after verification.
+            This balance includes verified customer-funded money only. Marketplace activity, rewards and historical demo entries are kept separate.
           </p>
         </div>
         </>}
 
         <IndipayWalletActivity wallet={wallet ?? { transactions: [], availablePaise: null, partial: false }}
-          view={view} creditRequests={creditRequests ?? (walletLoading ? null : [])} onAddMoney={onAddMoney} />
+          view={view} onAddMoney={onAddMoney} onViewPaymentAcknowledgement={onViewPaymentAcknowledgement}
+          loadingMore={loadingMore} loadMoreError={loadMoreError} onLoadMore={onLoadMore} />
         </div>
         </div>
 

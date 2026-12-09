@@ -1,16 +1,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
   Gift,
   Sparkles,
   Copy,
   Check,
   TicketPercent,
-  PartyPopper,
   Wallet,
   ChevronRight,
 } from "lucide-react";
+import ServiceCategoryHeader from "./ServiceCategoryHeader";
+import "./FinancialServices.css";
 import "./Rewards.css";
 import { formatPaise } from "../wallet/walletData";
 
@@ -300,7 +300,10 @@ return (
 
 
 
-export default function Rewards({ customer, onBack, wallet, onOpenMarketplaceWallet }) {
+export default function Rewards({
+  customer, onBack, wallet, onOpenMarketplaceWallet,
+  onOpenAnnouncements, onOpenApplicationStatus,
+}) {
   const [activeFilter, setActiveFilter] = useState("All");
   const [selectedReward, setSelectedReward] = useState(null);
 const [revealedRewards, setRevealedRewards] = useState([]);
@@ -312,64 +315,84 @@ const handleReveal = (rewardId) => {
   );
 };
 
-  const filters = ["All", "Welcome", "Services", "Financial", "Referral", "Special"];
+  const filters = ["All", "Welcome", "Services", "Financial", "Referral", "Special", "Revealed"];
 
   const filteredRewards =
     activeFilter === "All"
       ? dummyRewards
-      : dummyRewards.filter((reward) => reward.category === activeFilter);
+      : activeFilter === "Revealed"
+        ? dummyRewards.filter((reward) => revealedRewards.includes(reward.id))
+        : dummyRewards.filter((reward) => reward.category === activeFilter);
+
+  const remainingRewards = dummyRewards.length - revealedRewards.length;
 
   return (
-    <div className="indipay-rewards-page">
-      <header className="rewards-header">
-        <button type="button" onClick={onBack} aria-label="Back to wallet">
-          <ArrowLeft size={23} />
-        </button>
-
-        <div>
-          <strong>Indipay Rewards</strong>
-          <span>Discover your exclusive benefits</span>
-        </div>
-
-        <Gift size={25} />
-      </header>
+    <div className="indipay-rewards-page rewards-redesign">
+      <div className="financial-category-page rewards-shared-header">
+        <ServiceCategoryHeader
+          onBack={onBack}
+          onOpenAnnouncements={onOpenAnnouncements}
+          onOpenApplicationStatus={onOpenApplicationStatus}
+        />
+      </div>
 
       <main className="rewards-main">
         <section className="rewards-hero">
           <div className="rewards-hero-content">
             <span>THE INDIPAY ADVANTAGE</span>
-            <h1>Rewards made for you.</h1>
-            <p>
-              {customer?.name
-                ? `Hello, ${customer.name}.`
-                : "Enjoy exclusive offers and special benefits."}
-              {" "}Scratch your cards to reveal exciting rewards.
-            </p>
+            <h1>Good things await <em>you.</em></h1>
+            <p>{customer?.name ? `Hello, ${customer.name}. ` : ""}Scratch your cards to discover your rewards.</p>
           </div>
-
-          <div className="rewards-hero-icon">
-            <PartyPopper size={52} />
-            <Sparkles size={22} />
-          </div>
+          <svg className="rewards-hero-art" viewBox="0 0 180 160" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="rewardBoxFront" x1="0" y1="0" x2="1" y2="1">
+                <stop stopColor="#ffb45b"/><stop offset="1" stopColor="#e47619"/>
+              </linearGradient>
+              <linearGradient id="rewardBoxLid" x1="0" y1="0" x2="1" y2="1">
+                <stop stopColor="#ffdb95"/><stop offset="1" stopColor="#f39a35"/>
+              </linearGradient>
+            </defs>
+            <circle cx="94" cy="85" r="65" fill="#fff" opacity=".045"/>
+            <ellipse cx="93" cy="141" rx="58" ry="8" fill="#070f20" opacity=".32"/>
+            <g transform="rotate(9 100 64)">
+              <rect x="70" y="30" width="65" height="68" rx="8" fill="#ffcf76" stroke="#ffe7b4" strokeWidth="2"/>
+              <path d="M85 52h35M85 60h24" stroke="#af611d" strokeWidth="3" strokeLinecap="round" opacity=".6"/>
+              <path d="M88 70h29v14H88z M102 70v14 M85 65h35v6H85z" fill="none" stroke="#a35c20" strokeWidth="2.5" strokeLinejoin="round"/>
+              <path d="M102 65c-17 0-12-14 0 0 12-14 17 0 0 0" fill="none" stroke="#a35c20" strokeWidth="2.5"/>
+            </g>
+            <path d="M39 83l54-15 55 15-55 18z" fill="#81421f"/>
+            <path d="M39 83l54 18v43l-54-18z" fill="url(#rewardBoxFront)"/>
+            <path d="M93 101l55-18v43l-55 18z" fill="#ce641a"/>
+            <path d="M59 90l13 4v43l-13-4zM116 94l13-4v43l-13 4z" fill="#ffd68e"/>
+            <g transform="rotate(-18 63 49)">
+              <rect x="15" y="37" width="96" height="21" rx="4" fill="url(#rewardBoxLid)"/>
+              <rect x="56" y="37" width="15" height="21" fill="#fff0c5"/>
+              <path d="M63 36C31 37 31 8 48 16Q61 21 63 36M63 36C95 37 95 8 78 16Q65 21 63 36" fill="none" stroke="#ffc46f" strokeWidth="6"/>
+            </g>
+            <path d="M150 29l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM20 83l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffd586"/>
+            <circle cx="157" cy="74" r="3" fill="#ffb45b"/><circle cx="34" cy="16" r="3" fill="#ffb45b"/>
+          </svg>
         </section>
 
-        <section className="rewards-summary">
-          <div>
-            <span>AVAILABLE REWARDS</span>
-            <strong>{dummyRewards.length.toString().padStart(2, "0")}</strong>
+        <section className="rewards-summary" aria-label="Reward overview">
+          <div className="rewards-summary-tile">
+            <div className="rewards-summary-top"><TicketPercent size={23} aria-hidden="true"/><strong>{remainingRewards.toString().padStart(2, "0")}</strong></div>
+            <span>Available rewards</span>
+            <small>Ready to scratch</small>
           </div>
-          <div>
-            <span>REWARD COLLECTION</span>
-            <strong><Gift size={24} /></strong>
-          </div>
+          <button type="button" className="rewards-summary-tile rewards-collection-tile" onClick={() => setActiveFilter(activeFilter === "Revealed" ? "All" : "Revealed")} aria-pressed={activeFilter === "Revealed"}>
+            <div className="rewards-summary-top"><Gift size={23} aria-hidden="true"/><strong>{revealedRewards.length.toString().padStart(2, "0")}</strong></div>
+            <span>My collection <ChevronRight size={15} aria-hidden="true"/></span>
+            <small>Revealed rewards</small>
+          </button>
         </section>
 
         <section className="rewards-list-section">
           <div className="rewards-section-heading">
             <div>
               <span>EXCLUSIVE FOR YOU</span>
-              <h2>Your scratch cards</h2>
-              <p>Scratch the silver surface to reveal your coupon code.</p>
+              <h2>{activeFilter === "Revealed" ? "My reward collection" : "Your scratch cards"}</h2>
+              <p>{activeFilter === "Revealed" ? "Open a revealed card to copy your coupon code." : "Open a card and scratch to reveal your coupon code."}</p>
             </div>
             <TicketPercent size={27} />
           </div>
@@ -378,6 +401,8 @@ const handleReveal = (rewardId) => {
             {filters.map((filter) => (
               <button
                 key={filter}
+                type="button"
+                aria-pressed={activeFilter === filter}
                 className={activeFilter === filter ? "active" : ""}
                 onClick={() => setActiveFilter(filter)}
               >
@@ -480,25 +505,29 @@ const handleReveal = (rewardId) => {
           {filteredRewards.length === 0 && (
             <div className="rewards-empty">
               <Gift size={35} />
-              <strong>No rewards in this category</strong>
-              <p>Check back later for new offers.</p>
+              <strong>{activeFilter === "Revealed" ? "No revealed rewards yet" : "No rewards in this category"}</strong>
+              <p>{activeFilter === "Revealed" ? "Scratch a card to start your collection." : "Check back later for new offers."}</p>
             </div>
           )}
         </section>
 
         <section className="rewards-note">
-          <Wallet size={21} />
-          <div>
-            <strong>Redeem your rewards</strong>
-            <p>
-              Copy your revealed coupon code and use it when applying for an
-              eligible Indipay service. Each offer has its own conditions.
-            </p>
-            {wallet?.availablePaise != null && <p>Superstore spending balance · {formatPaise(wallet.availablePaise)}</p>}
+          <div className="rewards-redeem-row">
+            <div className="rewards-redeem-icon"><Wallet size={23} aria-hidden="true"/></div>
+            <div className="rewards-redeem-copy">
+              <strong>Redeem your rewards</strong>
+              <p>Copy your revealed coupon code and use it on eligible Indipay services. Each offer has its own conditions.</p>
+            </div>
           </div>
-          <button className="rewards-wallet-link" type="button" onClick={onOpenMarketplaceWallet} aria-label="Open Superstore Wallet">
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
+          <div className="rewards-balance-row">
+            <div className="rewards-balance-copy">
+              <span>Superstore spending balance</span>
+              <strong>{wallet?.availablePaise != null ? formatPaise(wallet.availablePaise) : "Unavailable"}</strong>
+            </div>
+            <button className="rewards-wallet-link" type="button" onClick={onOpenMarketplaceWallet} aria-label="Open Superstore Wallet">
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
         </section>
 
         <p className="rewards-disclaimer">

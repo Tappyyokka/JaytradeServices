@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Heart, Share2 } from "lucide-react";
 import { SUPERSTORE_PATH } from "../../auth/accountRoutes";
 import { detailsRoute } from "./productDetailUtils";
-import "./SocialShopping.css";
+import "./Shopping.css";
 
 export function ShareShopping({ title, route }) {
   const [open, setOpen] = useState(false);

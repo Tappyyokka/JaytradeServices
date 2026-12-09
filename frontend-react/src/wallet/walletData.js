@@ -8,8 +8,14 @@ export const walletTypeLabels = {
   commission: "Eligible commission",
   purchase: "Superstore purchase",
   refund: "Order refund",
+  "registration-compensation": "Registration payment reversal",
   reversal: "Cancelled order reversal",
   adjustment: "Administrative adjustment",
+  "service-payment": "Service bill payment",
+  "demo-registration": "Historical demo registration debit",
+  "demo-wallet-credit": "Historical demo wallet credit",
+  "legacy-marketplace-credit": "Legacy marketplace or admin credit",
+  "legacy-unclassified": "Unclassified legacy transaction",
 };
 
 export const walletStatusLabels = { completed: "Completed", pending: "Pending", failed: "Failed" };
@@ -41,14 +47,15 @@ const signedAmount = (transaction) => transaction.direction === "credit" ? trans
 function transactionType(entry) {
   if (Object.hasOwn(walletTypeLabels, entry.type)) return entry.type;
   const prefix = (entry.reference ?? "").split(":")[0];
+  if (/^application:DEMO-REG-/i.test(entry.reference ?? "")) return "demo-registration";
+  if (prefix === "application-credit" || String(entry.reference ?? "").startsWith("DEMO-CREDIT-")) return "demo-wallet-credit";
+  if (prefix === "credit") return "legacy-marketplace-credit";
   const types = {
-    order: "purchase", refund: "refund", reversal: "reversal", application: "application-payment",
-    "application-credit": "wallet-credit", credit: "wallet-credit", referral: "referral", subscription: "subscription",
+    order: "purchase", refund: "refund", reversal: "reversal", application: "legacy-unclassified",
+    referral: "referral", subscription: "subscription",
     learning: "learning", reward: "reward", commission: "commission", adjustment: "adjustment",
   };
-  if (String(entry.reference ?? "").startsWith("DEMO-REG-")) return "application-payment";
-  if (String(entry.reference ?? "").startsWith("DEMO-CREDIT-")) return "wallet-credit";
-  return Object.hasOwn(types, prefix) ? types[prefix] : "adjustment";
+  return Object.hasOwn(types, prefix) ? types[prefix] : "legacy-unclassified";
 }
 
 function normalizeLedger(entries, customerId, orders) {
@@ -102,6 +109,61 @@ export function accountWallet(account, customer) {
     transactions: attachBalances(rows, availablePaise),
     partial: account?.partial === true,
     demo: false,
+  };
+}
+
+const customerMoneyTypes = {
+  VERIFIED_CREDIT: "wallet-credit",
+  REGISTRATION_PAYMENT: "application-payment",
+  REGISTRATION_PAYMENT_COMPENSATION: "registration-compensation",
+  SERVICE_BILL_PAYMENT: "service-payment",
+  AUTHORIZED_REFUND: "refund",
+  COMPENSATING_ADJUSTMENT: "adjustment",
+};
+
+export function customerMoneyWallet(account) {
+  const funds = account?.customerMoney;
+  const availablePaise = funds?.status === "available" && Number.isSafeInteger(funds.availablePaise) && funds.availablePaise >= 0
+    ? funds.availablePaise : null;
+  const entries = Array.isArray(funds?.transactions) ? funds.transactions : [];
+  const rows = entries.flatMap((entry) => {
+    if (!Number.isSafeInteger(entry.amountPaise) || entry.amountPaise <= 0 ||
+        !Number.isFinite(Date.parse(entry.createdAt)) || !Object.hasOwn(customerMoneyTypes, entry.type) ||
+        !["CREDIT", "DEBIT"].includes(entry.direction)) return [];
+    const type = customerMoneyTypes[entry.type];
+    return [{
+      id: entry.id,
+      customerId: account?.userId,
+      type,
+      amountPaise: entry.amountPaise,
+      currency: "INR",
+      status: "completed",
+      timestamp: entry.createdAt,
+      referenceId: entry.reference,
+      applicationId: entry.registrationPayment?.applicationId ?? null,
+      service: entry.registrationPayment?.service ?? null,
+      paymentReference: entry.registrationPayment?.paymentReference ?? null,
+      currentPaymentStatus: entry.currentPaymentStatus ?? null,
+      direction: entry.direction.toLowerCase(),
+      description: type === "application-payment" && entry.registrationPayment?.applicationId
+        ? `${walletTypeLabels[type]} · ${entry.registrationPayment.applicationId}` : walletTypeLabels[type],
+      eligible: false,
+      affectsSpending: true,
+      paymentMethod: "Indipay Customer Money",
+    }];
+  });
+  return {
+    availablePaise,
+    totalPaise: availablePaise,
+    restrictedPaise: 0,
+    reservedPaise: 0,
+    pendingPaise: 0,
+    transactions: attachBalances(rows, availablePaise),
+    partial: Boolean(funds?.nextCursor),
+    demo: false,
+    accountId: funds?.accountId ?? null,
+    currency: funds?.currency ?? "INR",
+    status: availablePaise === null ? "unavailable" : "available",
   };
 }
 
@@ -160,7 +222,7 @@ export function filterWallet(rows, { filter = "all", query = "", from = "", to =
     debits: (row) => row.direction === "debit",
     purchases: (row) => row.type === "purchase",
     rewards: (row) => earningTypes.has(row.type),
-    refunds: (row) => ["refund", "reversal"].includes(row.type),
+    refunds: (row) => ["refund", "reversal", "registration-compensation"].includes(row.type),
     pending: (row) => row.status === "pending",
     completed,
     failed: (row) => row.status === "failed",

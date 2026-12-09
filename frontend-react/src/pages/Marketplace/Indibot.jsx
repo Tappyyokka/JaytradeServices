@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Send, X, Zap } from "lucide-react";
 import { answerIndibot } from "./indibotRules";
 import { indibotCopy } from "./indibotTranslations";
-import "./Indibot.css";
+import "./Shopping.css";
 
 const languageKey = "indipay-indibot-language";
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });

@@ -1,29 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import marketplaceRequest from "../../config/marketplaceApi";
 
-export default function useSuperstoreSocial(customerId, saved, followed) {
+export default function useSuperstoreSocial(customerId) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
-  const oldSaved = useRef(saved);
-  const oldFollowed = useRef(followed);
 
   useEffect(() => {
     if (!customerId) return;
     let active = true;
     async function load() {
       try {
-        const keys = oldSaved.current.filter((id) => typeof id === "string" && id.length > 0 && id.length <= 140);
-        for (let start = 0; start < keys.length && active; start += 250) {
-          await marketplaceRequest("/social/wishlist/import", "POST", { keys: keys.slice(start, start + 250) });
-        }
-        const stores = oldFollowed.current.filter((id) => typeof id === "string" && id.startsWith("live-") && id.length > 5 && id.length < 145)
-          .map((id) => id.slice(5));
-        for (let start = 0; start < stores.length && active; start += 250) {
-          await marketplaceRequest("/social/follows/import", "POST", { stores: stores.slice(start, start + 250) });
-        }
-        if (!active) return;
         const data = await marketplaceRequest("/social");
         if (active) setResult({ customerId, data });
       } catch (failure) {

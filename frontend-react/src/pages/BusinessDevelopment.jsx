@@ -1,6 +1,5 @@
 
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   BriefcaseBusiness,
@@ -10,9 +9,9 @@ import {
   Store,
   Users,
 } from "lucide-react";
-
+import ServiceCategoryHeader from "./ServiceCategoryHeader";
 import "./BusinessDevelopment.css";
-
+import "./PackagePages.css";
 const packages = [
   {
     name: "Business Associate",
@@ -151,15 +150,21 @@ function BusinessPackageCard({ item, index, onApplyNow }) {
 function BusinessDevelopment({
   onBack,
   onSelectPackage,
+  onOpenAnnouncements,
+  onOpenApplicationStatus,
 }) {
   return (
+  <>
+    <div className="financial-category-page package-page-header">
+      <ServiceCategoryHeader
+        onBack={onBack}
+        onOpenAnnouncements={onOpenAnnouncements}
+        onOpenApplicationStatus={onOpenApplicationStatus}
+      />
+    </div>
+
     <div className="bd-page">
       <main className="bd-container">
-
-        <button className="bd-back-button" onClick={onBack}>
-          <ArrowLeft size={17} />
-          Back
-        </button>
 
         {/* HERO */}
         <section className="bd-hero">
@@ -204,6 +209,11 @@ function BusinessDevelopment({
             </div>
           </div>
         </section>
+<p className="package-mobile-description">
+  Discover business associate and franchise opportunities
+  with Jaytrade. Choose your partnership model and grow
+  with our business support network.
+</p>
 
         {/* INTRO */}
         <section className="bd-intro">
@@ -254,6 +264,7 @@ function BusinessDevelopment({
 
       </main>
     </div>
+     </>
   );
 }
 

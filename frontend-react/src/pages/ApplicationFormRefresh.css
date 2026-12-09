@@ -1,0 +1,405 @@
+/* Application form: scoped layout and appearance only. */
+.indipay-application-page.application-form-redesign {
+  --form-bg: #f4f6f9;
+  --form-card: #fff;
+  --form-text: #101d36;
+  --form-muted: #69758a;
+  --form-input: #f5f7fa;
+  --form-border: #e3e7ed;
+  --form-accent: #b66320;
+  --form-tint: #fff1e3;
+  min-height: 100vh;
+  padding: 0 0 110px;
+  background: var(--form-bg);
+  color: var(--form-text);
+}
+.indipay-app-shell.dark-mode .application-form-redesign {
+  --form-bg: #0b1424;
+  --form-card: #14233a;
+  --form-text: #edf2fa;
+  --form-muted: #bac8dc;
+  --form-input: #1b2c47;
+  --form-border: #344660;
+  --form-accent: #ffb269;
+  --form-tint: rgba(242,140,40,.10);
+  background: var(--form-bg);
+  color: var(--form-text);
+}
+.application-form-redesign .application-form-header { min-height: 0; }
+.application-form-redesign .indipay-application-container {
+  box-sizing: border-box;
+  width: min(760px, calc(100% - 32px));
+  max-width: none;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+.application-form-redesign .indipay-application-heading { margin: 0 0 22px; text-align: left; }
+.application-form-redesign .indipay-application-heading > span { color: var(--form-accent); font-size: 11px; font-weight: 750; letter-spacing: 1.1px; }
+.application-form-redesign .indipay-application-heading h1 { margin: 10px 0 8px; color: var(--form-text); font-size: clamp(26px,5vw,36px); font-weight: 800; letter-spacing: -.8px; }
+.application-form-redesign .indipay-application-heading p { margin: 0; color: var(--form-muted); font-size: 13px; line-height: 1.7; }
+.application-form-redesign .application-selected-service {
+  display: flex; align-items: center; gap: 16px; padding: 22px; margin-bottom: 20px;
+  border-radius: 18px; background: linear-gradient(135deg,#101d36,#243b5e); color: #fff;
+  box-shadow: 0 6px 20px rgba(16,29,54,.10);
+}
+.application-form-redesign .application-selected-icon { display: grid; place-items: center; width: 58px; height: 58px; flex-shrink: 0; border-radius: 14px; background: #fff; color: #b66320; }
+.application-form-redesign .application-selected-icon img { box-sizing: border-box; width: 100%; height: 100%; padding: 8px; object-fit: contain; }
+.application-form-redesign .application-selected-copy { min-width: 0; }
+.application-form-redesign .application-selected-copy span { color: #c2cddd; font-size: 10px; font-weight: 650; letter-spacing: 1px; }
+.application-form-redesign .application-selected-copy h2 { margin: 6px 0 0; color: #fff; font-size: 21px; font-weight: 750; overflow-wrap: anywhere; }
+.application-form-redesign .indipay-application-form { box-sizing: border-box; width: 100%; max-width: none; padding: 0; margin: 0; border: 0; background: transparent; box-shadow: none; }
+/* Phase 8 fieldset must remain: it disables editing during submission. */
+.application-form-redesign .indipay-application-fieldset { display: flex; flex-direction: column; gap: 16px; min-width: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; }
+.application-form-redesign .indipay-application-section { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 22px; border: 1px solid var(--form-border); border-radius: 18px; background: var(--form-card); color: var(--form-text); box-shadow: 0 5px 20px rgba(16,29,54,.04); }
+.application-form-redesign .indipay-application-section h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 0 0 14px; border-bottom: 1px solid var(--form-border); color: var(--form-text); font-size: 17px; font-weight: 750; }
+.application-form-redesign .indipay-application-section h3 svg { box-sizing: content-box; flex-shrink: 0; width: 23px; height: 23px; padding: 9px; border-radius: 12px; color: var(--form-accent); background: var(--form-tint); }
+.application-form-redesign .indipay-application-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.application-form-redesign .indipay-application-section label:not(.indipay-application-upload) { display: flex; flex-direction: column; gap: 8px; min-width: 0; color: var(--form-text); font-size: 12px; font-weight: 650; }
+.application-form-redesign .indipay-application-section :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),textarea,select) {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; border: 1px solid var(--form-border); border-radius: 11px; background: var(--form-input); color: var(--form-text); font: inherit; font-size: 14px; font-weight: 400; transition: border-color .2s ease, box-shadow .2s ease;
+}
+.application-form-redesign .indipay-application-section textarea { min-height: 95px; resize: vertical; line-height: 1.6; }
+.application-form-redesign .indipay-application-section :is(input,textarea)::placeholder { color: var(--form-muted); opacity: .85; }
+.application-form-redesign .indipay-application-section :is(input:not([type="file"]),textarea,select):focus { outline: none; border-color: #f28c28; box-shadow: 0 0 0 3px rgba(242,140,40,.12); }
+.application-form-redesign .indipay-application-section > label + .indipay-application-grid { margin-top: 16px; }
+.application-form-redesign .indipay-application-upload { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 160px; padding: 24px 16px; border: 1px dashed #d5a575; border-radius: 14px; background: var(--form-tint); color: var(--form-text); text-align: center; cursor: pointer; }
+.application-form-redesign .indipay-application-upload > svg { color: var(--form-accent); width: 34px; height: 34px; }
+.application-form-redesign .indipay-application-upload strong { color: var(--form-text); font-size: 14px; font-weight: 750; }
+.application-form-redesign .indipay-application-upload span { color: var(--form-muted); font-size: 12px; }
+.application-form-redesign .indipay-application-upload input[type="file"] { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.application-form-redesign .indipay-application-upload:focus-within { outline: 2px solid #f28c28; outline-offset: 3px; }
+.application-form-redesign .indipay-application-upload-help { margin: 12px 0 0; color: var(--form-muted); font-size: 12px; line-height: 1.6; }
+.application-form-redesign .indipay-application-files { display: grid; gap: 8px; margin-top: 14px; }
+.application-form-redesign .indipay-application-files > div { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: 10px; background: var(--form-input); color: var(--form-text); font-size: 12px; }
+.application-form-redesign .indipay-application-files > div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.application-form-redesign .indipay-application-files svg { flex-shrink: 0; }
+.application-form-redesign .indipay-application-files button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 1px solid var(--form-border); border-radius: 10px; background: var(--form-card); color: var(--form-text); cursor: pointer; }
+.application-form-redesign .indipay-application-message { display: flex; align-items: flex-start; gap: 10px; padding: 14px; margin: 0; border: 1px solid var(--form-border); border-radius: 12px; background: var(--form-card); color: var(--form-text); font-size: 13px; overflow-wrap: anywhere; }
+.application-form-redesign .indipay-application-message > svg { flex-shrink: 0; }
+.application-form-redesign .indipay-application-message.is-error { background: #fff0f0; color: #a61b16; border-color: #f0b6b6; }
+.indipay-app-shell.dark-mode .application-form-redesign .indipay-application-message.is-error { background: #38232b; color: #ffb8b8; border-color: #81414b; }
+.application-form-redesign .indipay-application-submit { margin: 4px 0 0; padding: 0; border: 0; }
+.application-form-redesign .indipay-application-submit > button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; padding: 14px 20px; border: 0; border-radius: 14px; background: #f28c28; color: #101d36; font-size: 15px; font-weight: 750; box-shadow: 0 6px 18px rgba(242,140,40,.2); transition: transform .2s ease, box-shadow .2s ease; }
+.application-form-redesign .indipay-application-submit > button:disabled { opacity: .6; cursor: not-allowed; }
+.application-form-redesign .indipay-application-submit p { margin: 14px 0 0; text-align: center; font-size: 11px; color: var(--form-muted); }
+.application-form-redesign button:focus-visible { outline: 2px solid #f28c28; outline-offset: 3px; }
+@media (hover:hover) { .application-form-redesign .indipay-application-submit > button:not(:disabled):hover { background: #f28c28; color: #101d36; transform: translateY(-3px); box-shadow: 0 10px 22px rgba(242,140,40,.25); } }
+@media (max-width:700px) {
+  .application-form-redesign .indipay-application-container { width: calc(100% - 28px); padding-top: 20px; }
+  .application-form-redesign .indipay-application-section { padding: 17px; border-radius: 16px; }
+  .application-form-redesign .indipay-application-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .application-form-redesign .indipay-application-section h3 { font-size: 15px; }
+  .application-form-redesign .application-selected-service { padding: 18px; border-radius: 16px; }
+  .application-form-redesign .application-selected-copy h2 { font-size: 18px; }
+  .application-form-redesign .indipay-application-section :is(input:not([type="file"]),textarea,select) { font-size: 16px; }
+}
+@media (prefers-reduced-motion:reduce) { .application-form-redesign * { transition: none; } .application-form-redesign .indipay-application-submit > button:not(:disabled):hover { transform: none; } }
+
+/* Version 2: one continuous form surface, compact service choice. */
+.indipay-application-page.application-form-v2 {
+  --form-bg: #f6f7f9;
+  --form-input: #ffffff;
+  --form-line: #e6e9ee;
+}
+.indipay-app-shell.dark-mode .indipay-application-page.application-form-v2 {
+  --form-bg: #0b1424;
+  --form-input: #18283e;
+  --form-line: #344660;
+}
+.application-form-v2 .indipay-application-container {width:min(calc(100% - 32px),720px); padding:26px 0;}
+.application-form-v2 .indipay-application-heading {margin:0 0 20px;}
+.application-form-v2 .indipay-application-heading h1 {font-size:clamp(25px,5vw,32px); letter-spacing:-1px; line-height:1.2;}
+.application-form-v2 .indipay-application-heading p {max-width:480px; font-size:13px; line-height:1.6;}
+.application-form-v2 .indipay-application-form {border:1px solid var(--form-border);border-radius:20px;background:var(--form-card);box-shadow:0 5px 24px #101d3608;overflow:visible;}
+.application-form-v2 .indipay-application-fieldset {gap:0; padding:20px;}
+.application-form-v2 .application-service-choice {padding:13px;background:var(--form-tint);margin:0 0 5px;min-width:0;}
+.application-form-v2 .application-selected-icon {width:46px;height:46px;}
+.application-form-v2 .application-service-control > span {color:var(--form-accent);font-weight:700;}
+.application-form-v2 .application-service-control select {box-sizing:border-box;min-width:0;min-height:44px;padding:5px 24px 5px 0;border:0;border-radius:5px;background:transparent;font:inherit;font-weight:750;}
+.application-form-v2 .application-service-control select option {background:var(--form-card);color:var(--form-text);}
+.application-form-v2 .application-service-control select:focus-visible {outline:2px solid #f28c28;outline-offset:2px;}
+.application-form-v2 .indipay-application-section {padding:22px 0;margin:0;background:transparent;border:0;border-bottom:1px solid var(--form-line);border-radius:0;box-shadow:none;}
+.application-form-v2 .indipay-application-section h3 {display:flex;align-items:center;gap:9px;padding:0;border:0;margin:0 0 16px;font-size:15px;line-height:1.3;}
+.application-section-number {display:grid;place-items:center;width:29px;height:29px;flex-shrink:0;background:var(--form-tint);color:var(--form-accent);border-radius:8px;font-size:11px;font-weight:800;}
+.application-form-v2 .indipay-application-grid {gap:12px;}
+.application-form-v2 .indipay-application-grid > label:last-child {grid-column:1/-1;}
+.application-form-v2 .indipay-application-section label:not(.indipay-application-upload) {font-size:12px;gap:6px;}
+.application-form-v2 .indipay-application-section :is(input:not([type="file"]),textarea,select) {border-radius:8px;min-height:46px;padding:11px 12px;}
+.application-form-v2 .indipay-application-section textarea {min-height:76px;}
+.application-form-v2 .indipay-application-upload {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:80px;padding:14px;background:var(--form-input);border:1px dashed var(--form-accent);border-radius:11px;text-align:left;}
+.application-form-v2 .indipay-application-upload > svg {flex-shrink:0;width:29px;height:29px;}
+.application-form-v2 .application-upload-copy {display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;}
+.application-form-v2 .application-upload-copy strong {font-size:13px;line-height:1.4;}
+.application-form-v2 .application-upload-copy > span {font-size:11px;}
+.application-form-v2 .application-upload-action {padding:8px 10px;background:var(--form-tint);color:var(--form-accent);border-radius:7px;font-size:12px;font-weight:750;flex-shrink:0;}
+.application-form-v2 .indipay-application-upload-help {font-size:11px;margin-top:8px;}
+.application-form-v2 .indipay-application-message {margin:16px 0 0;}
+.application-form-v2 .indipay-application-submit {margin:20px 0 0;}
+.application-form-v2 .indipay-application-submit > button {border-radius:10px;min-height:52px;box-shadow:none;}
+@media(max-width:700px){
+ .application-form-v2 .indipay-application-container {width:calc(100% - 28px);padding-top:20px;}
+ .application-form-v2 .indipay-application-fieldset {padding:15px;}
+ .application-form-v2 .indipay-application-form {border-radius:16px;}
+ .application-form-v2 .indipay-application-section {padding:19px 0;}
+ .application-form-v2 .indipay-application-grid {grid-template-columns:minmax(0,1fr);}
+ .application-form-v2 .indipay-application-section :is(input:not([type="file"]),textarea,select) {font-size:16px;}
+ .application-form-v2 .indipay-application-upload {gap:8px;padding:12px;}
+ .application-form-v2 .application-upload-action {padding:7px 8px;}
+}
+
+/* Compact service selection card */
+
+.application-form-v2 .application-service-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px;
+  margin: 0 0 8px;
+
+  background: var(--form-card);
+  border: 1px solid var(--form-border);
+  border-radius: 12px;
+
+  box-shadow: 0 2px 8px rgba(16, 29, 54, .03);
+}
+
+/* Service icon */
+
+.application-form-v2 .application-selected-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--form-tint);
+  color: var(--form-accent);
+}
+
+.application-form-v2 .application-selected-icon img {
+  padding: 3px;
+  object-fit: contain;
+}
+
+/* Service information */
+
+.application-form-v2 .application-service-control {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.application-form-v2 .application-service-control > span {
+  color: var(--form-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.application-form-v2 .application-service-control select {
+  width: 100%;
+  min-height: 30px;
+  height: auto;
+
+  padding: 0 24px 0 0;
+  margin: 0;
+
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+
+  color: var(--form-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .application-form-v2 .application-service-choice {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .application-form-v2 .application-selected-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.application-form-v2 .application-selected-icon {
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.application-form-v2 .application-selected-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+
+/* =========================================
+   REQUESTED FUNDING AMOUNT
+========================================= */
+
+.application-funding-card {
+  display: grid;
+  gap: 12px;
+
+  margin: 18px 0;
+  padding: 22px;
+
+  border-radius: 16px;
+  background: #101d36;
+  color: #ffffff;
+}
+
+.application-funding-heading > span {
+  color: #f28c28;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.application-funding-heading h3 {
+  margin: 6px 0 0;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.application-funding-card > label {
+  color: #c4d0e2;
+  font-size: 12px;
+}
+
+.application-funding-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 16px;
+  min-height: 58px;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.application-funding-input:focus-within {
+  border-color: #f28c28;
+}
+
+.application-funding-input > span {
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.application-form-v2 .application-funding-input input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+
+  padding: 0;
+  border: 0;
+  outline: none;
+
+  background: transparent;
+  color: #ffffff;
+
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.application-funding-readout {
+  color: #ffb269;
+  font-size: 13px;
+}
+
+.application-funding-card > p {
+  margin: 0;
+  color: #c4d0e2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* APPLICATION REVIEW */
+
+.application-funding-consent {
+  display: grid;
+  gap: 10px;
+
+  padding: 18px;
+  margin: 20px 0;
+
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 14px;
+}
+
+.application-funding-consent h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.application-funding-consent p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.application-funding-consent summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.application-funding-consent
+.application-consent-checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.application-form-v2
+.application-consent-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex-shrink: 0;
+
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: #f28c28;
+}
+
+@media (max-width: 600px) {
+  .application-funding-card {
+    padding: 17px;
+  }
+
+  .application-funding-heading h3 {
+    font-size: 17px;
+  }
+}

@@ -10,7 +10,9 @@ import {
 
 import marketplaceRequest from "../../config/marketplaceApi";
 import { getDirectory } from "./storeDirectory";
-import "./MarketplacePreview.css";
+import "./Shopping.css";
+import "./Marketplace.css";
+import ReferenceShoppingHome from "./ReferenceShoppingHome";
 import { EmptyState, LoadingSkeleton } from "../../components/common/Feedback";
 
 export default function MarketplacePreview({ onBack }) {
@@ -135,27 +137,12 @@ const [stores, setStores] = useState(
       : "Price unavailable";
 
   return (
-    <div className="indipay-marketplace mp-preview">
+    <div className="indipay-marketplace mp-preview mp-editorial-v2 mp-market-v3 mp-reference-v4">
       <header className="mp-preview-header">
         <button onClick={onBack} aria-label="Back to Indipay">
           <ArrowLeft size={23} />
         </button>
-        <strong>Indipay Super Store</strong>
-        <ShoppingBag size={23} />
-      </header>
-
-      <main className="mp-wrap mp-preview-main">
-        <section className="mp-preview-banner">
-          <ShoppingBag size={48} />
-          <span className="mp-preview-label">COMING SOON</span>
-          <h1>Explore the Super Store</h1>
-          <p>
-            Explore our products and stores before
-            the official launch.
-          </p>
-          <small>Shopping is currently unavailable.</small>
-        </section>
-
+        <strong>Superstore <small>by Indipay</small></strong>
         <div className="mp-preview-search">
           <Search size={20} />
           <input
@@ -165,6 +152,18 @@ const [stores, setStores] = useState(
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+        <ShoppingBag size={23} />
+      </header>
+
+      <main className="mp-wrap mp-preview-main">
+        <p className="mp-reference-preview-note">Preview only · Shopping is currently unavailable.</p>
+        <ReferenceShoppingHome products={products} preview onBrowse={({ category: nextCategory, q }) => {
+          setSelectedStore(null); setCategory(nextCategory || "All Products"); setSearch(q || "");
+          document.getElementById("mp-preview-products")?.scrollIntoView({ block: "start" });
+        }} onProduct={(product) => setSelectedProduct(product)} onDeals={() => {
+          setSelectedStore(null); setCategory("All Products"); setSearch("");
+          document.getElementById("mp-preview-products")?.scrollIntoView({ block: "start" });
+        }} />
 
         {stores.length > 0 && (
           <section>
@@ -188,7 +187,7 @@ const [stores, setStores] = useState(
           </section>
         )}
 
-        <section>
+        <section id="mp-preview-products">
           <h2>
             {selectedStore
               ? selectedStore.name

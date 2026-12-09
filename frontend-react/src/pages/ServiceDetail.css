@@ -17,14 +17,11 @@
 
 .indipay-detail-back {
   display: inline-flex;
-  align-items: center;
   gap: 9px;
   padding: 10px 14px;
   border: 1px solid rgba(255,255,255,.2);
   border-radius: 9px;
-  background: transparent;
   color: #FFFFFF;
-  font-size: 13px;
   font-weight: 650;
 }
 
@@ -465,8 +462,6 @@
 /* HOUSING LOAN - DOCUMENT GROUPS */
 
 .indipay-document-groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -479,8 +474,6 @@
 }
 
 .indipay-document-group-heading {
-  display: flex;
-  align-items: center;
   gap: 13px;
   margin-bottom: 20px;
   padding-bottom: 15px;
@@ -509,14 +502,10 @@
 }
 
 .indipay-document-group-list {
-  display: flex;
-  flex-direction: column;
   gap: 15px;
 }
 
 .indipay-document-group-list .indipay-detail-document {
-  display: flex;
-  align-items: flex-start;
   gap: 11px;
   padding: 0;
   background: transparent;
@@ -524,8 +513,6 @@
 }
 
 .indipay-document-group-list .indipay-detail-document svg {
-  flex-shrink: 0;
-  margin-top: 2px;
   color: var(--brand-orange, #f28c28);
 }
 
@@ -704,17 +691,10 @@
 }
 
 .indipay-storyboard-slider {
-  position: relative;
-  width: 100%;
   aspect-ratio: 16 / 6;
-  overflow: hidden;
-  border-radius: 24px;
-  background: #101D36;
 }
 
 .indipay-storyboard-slide {
-  position: absolute;
-  inset: 0;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.5s ease, visibility 0.5s ease;
@@ -727,32 +707,22 @@
 }
 
 .indipay-storyboard-image {
-  width: 100%;
-  height: 100%;
   display: block;
   object-fit: cover;
 }
 
 .indipay-storyboard-arrow {
-  position: absolute;
-  top: 50%;
   z-index: 3;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 50%;
   background: rgba(16, 29, 54, 0.8);
   color: #FFFFFF;
-  cursor: pointer;
   transition: background 0.25s ease, transform 0.25s ease;
 }
 
 .indipay-storyboard-arrow:hover {
-  background: #F28C28;
   color: #101D36;
 }
 
@@ -765,30 +735,12 @@
 }
 
 .indipay-storyboard-dots {
-  position: absolute;
   z-index: 3;
   bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 9px;
 }
 
 .indipay-storyboard-dots button {
-  width: 9px;
-  height: 9px;
-  padding: 0;
-  border: none;
-  border-radius: 20px;
   background: rgba(255, 255, 255, 0.65);
-  cursor: pointer;
-  transition: width 0.3s ease, background 0.3s ease;
-}
-
-.indipay-storyboard-dots button.active {
-  width: 26px;
-  background: #F28C28;
 }
 
 /* MOBILE */
@@ -1276,10 +1228,7 @@
   }
 }
 .indipay-storyboard-slider {
-  width: 100%;
   height: 420px;
-  aspect-ratio: auto;
-  overflow: hidden;
   background: #101D36;
   border-radius: 28px;
 }
@@ -1310,7 +1259,6 @@
    ===================================== */
 
 .indipay-storyboard-slider {
-  position: relative;
   width: 100%;
   height: 430px;
   aspect-ratio: auto;
@@ -1386,31 +1334,22 @@
 }
 
 .indipay-storyboard-dots {
-  position: absolute;
   bottom: 14px;
   left: 0;
   right: 0;
   z-index: 6;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   gap: 9px;
 }
 
 .indipay-storyboard-dots button {
   width: 9px;
   height: 9px;
-  padding: 0;
-  border: none;
   border-radius: 20px;
-  background: #AAB1BC;
-  cursor: pointer;
   transition: width 0.3s ease, background 0.3s ease;
 }
 
 .indipay-storyboard-dots button.active {
   width: 27px;
-  background: #F28C28;
 }
 
 /* TABLET */
@@ -2729,5 +2668,281 @@
     right: auto;
     border-top: 0;
     border-left: 2px solid var(--detail-border);
+  }
+}
+
+/* =========================================
+   FINANCIAL LOAN - SIMPLIFIED DETAIL PAGE
+========================================= */
+
+.indipay-service-detail-page .financial-loan-detail {
+  width: min(680px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 22px 0 110px;
+}
+
+/* Service heading */
+
+.financial-loan-detail .financial-loan-top {
+  margin-bottom: 24px;
+}
+
+.financial-loan-detail .financial-loan-top h1 {
+  margin: 0 0 18px;
+
+  font-size: clamp(23px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+
+  color: var(--detail-ink);
+}
+
+/* Landscape storyboard */
+
+.indipay-service-detail-page
+.financial-loan-detail .indipay-simple-storyboard {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.financial-loan-detail
+.indipay-simple-storyboard-heading {
+  display: none;
+}
+
+.indipay-service-detail-page
+.financial-loan-detail
+.indipay-simple-storyboard-slider.financial-storyboard {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+
+  background: #101d36;
+
+  box-shadow: 0 6px 20px rgba(16, 29, 54, 0.09);
+}
+
+.indipay-service-detail-page
+.financial-loan-detail .service-detail-slide {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.indipay-service-detail-page
+.financial-loan-detail .service-detail-slide img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+/* Fallback for missing storyboard artwork */
+
+.financial-loan-banner-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  aspect-ratio: 16 / 9;
+
+  background: #101d36;
+  color: #ffb269;
+
+  border-radius: 18px;
+}
+
+.financial-loan-banner-fallback strong {
+  font-size: 20px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.financial-loan-banner-fallback span {
+  font-size: 13px;
+}
+
+/* Single-column application layout */
+
+.indipay-service-detail-page
+.financial-loan-detail .service-detail-layout {
+  display: block;
+}
+
+/* Floating application card */
+
+.indipay-service-detail-page
+.financial-loan-detail .indipay-simple-application {
+  position: static;
+
+  width: 100%;
+  max-width: none;
+
+  margin: 0;
+  padding: 24px;
+
+  border: none;
+  border-radius: 18px;
+
+  background: var(--detail-surface);
+
+  box-shadow: 0 6px 24px rgba(16, 29, 54, 0.08);
+}
+
+/* Hide redundant application heading */
+
+.financial-loan-detail
+.indipay-simple-application > h2 {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  padding: 0;
+
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.financial-loan-detail .service-detail-amount-label {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+/* Amount input */
+
+.indipay-service-detail-page
+.financial-loan-detail .indipay-amount-input {
+  min-height: 60px;
+  border-radius: 12px;
+}
+
+.indipay-service-detail-page
+.financial-loan-detail .indipay-amount-input input {
+  font-size: 23px;
+  font-weight: 750;
+  width: 100%;
+}
+
+/* Quick amount selection */
+
+.indipay-service-detail-page
+.financial-loan-detail .service-detail-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+
+  margin: 16px 0;
+}
+
+.financial-loan-detail
+.service-detail-chips button {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+/* Terms and application button */
+
+.indipay-service-detail-page
+.financial-loan-detail .indipay-simple-terms {
+  margin: 20px 0 12px;
+}
+
+.indipay-service-detail-page
+.financial-loan-detail
+.indipay-simple-application > .indipay-simple-apply {
+  width: 100%;
+  min-height: 50px;
+
+  justify-content: center;
+
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+/* Collapsible service description */
+
+.financial-loan-about {
+  margin-top: 18px;
+  padding: 16px 18px;
+
+  border-radius: 14px;
+  background: var(--detail-surface);
+  color: var(--detail-ink);
+
+  box-shadow: 0 4px 16px rgba(16, 29, 54, 0.05);
+}
+
+.financial-loan-about summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.financial-loan-about p {
+  margin: 12px 0 0;
+
+  color: var(--detail-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Remove duplicate fixed Apply Now bar */
+
+.indipay-service-detail-page
+.financial-loan-detail .service-detail-mobile-bar {
+  display: none;
+}
+
+/* Dark mode */
+
+.indipay-app-shell.dark-mode
+.financial-loan-detail .indipay-simple-application,
+.indipay-app-shell.dark-mode .financial-loan-about {
+  background: var(--detail-surface);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .indipay-service-detail-page .financial-loan-detail {
+    width: calc(100% - 28px);
+    padding-top: 18px;
+  }
+
+  .financial-loan-detail .financial-loan-top h1 {
+    font-size: 23px;
+    margin-bottom: 14px;
+  }
+
+  .financial-loan-detail .financial-loan-top {
+    margin-bottom: 18px;
+  }
+
+  .indipay-service-detail-page
+  .financial-loan-detail .indipay-simple-application {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .indipay-service-detail-page
+  .financial-loan-detail .indipay-amount-input input {
+    font-size: 20px;
   }
 }

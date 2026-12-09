@@ -5,10 +5,12 @@ const en = {
   conversation: "IndiBot conversation", ask: "Ask IndiBot", placeholder: "Ask about a product…", send: "Send message",
   tabs: { shop: "Superstore Home", categories: "Browse categories", cart: "Open cart", wishlist: "Open wishlist", wallet: "Open wallet", orders: "Open orders" },
   support: {
-    merchant: "Choose Become a Merchant on Superstore Home and link a demo plan to your Indipay account. Returning merchants use Indipay sign-in. Live seller access requires server approval.",
-    refund: "Open Orders to identify the purchase. A Superstore admin can issue a refund back to your Superstore wallet. IndiBot can explain the process and show Orders.",
     orders: "Sign in and open Orders, then choose Track order for the latest status. Delivery can move through Confirmed, Packed, Shipped, and Delivered.",
-    wallet: "Checkout uses your Superstore wallet. Sign in to check your available balance and recent activity. You can check out items from one seller per order.",
+    merchant: "Existing approved merchants can manage their stores through the seller dashboard. New merchant subscriptions are currently unavailable.",
+
+refund: "Open Orders to find your previous purchase. Contact support for assistance with historical payments or refund requests.",
+
+wallet: "Superstore no longer uses a separate spending wallet. Checkout and online payments are currently unavailable. You can manage your Customer Money through the main Indipay wallet.",
     wishlist: "Tap the heart on a product to save it. Open Wishlist from the profile dropdown to view your saved products.",
     cart: "Add an available product to your cart, then open Cart in the profile dropdown. You can adjust quantities and review the total before checkout.",
     categories: "Browse Electronics, Fashion, Grocery, Beauty, Home & Living, and Accessories. Choose a category or search by product or seller name.",
@@ -37,10 +39,12 @@ const ml = {
   conversation: "IndiBot സംഭാഷണം", ask: "IndiBot-നോട് ചോദിക്കുക", placeholder: "ഉൽപ്പന്നത്തെക്കുറിച്ച് ചോദിക്കൂ…", send: "സന്ദേശം അയയ്ക്കുക",
   tabs: { shop: "സൂപ്പർസ്റ്റോർ ഹോം", categories: "വിഭാഗങ്ങൾ കാണുക", cart: "കാർട്ട് തുറക്കുക", wishlist: "വിഷ്‌ലിസ്റ്റ് തുറക്കുക", wallet: "വാലറ്റ് തുറക്കുക", orders: "ഓർഡറുകൾ കാണുക" },
   support: {
-    merchant: "സൂപ്പർസ്റ്റോർ ഹോമിൽ ‘Become a Merchant’ തിരഞ്ഞെടുത്ത് നിങ്ങളുടെ Indipay അക്കൗണ്ടുമായി ഒരു ഡെമോ പ്ലാൻ ബന്ധിപ്പിക്കാം. നിലവിലുള്ള വ്യാപാരികൾക്ക് Indipay അക്കൗണ്ട് ഉപയോഗിച്ച് പ്രവേശിക്കാം. യഥാർത്ഥ വിൽപ്പനയ്ക്ക് അംഗീകാരം ആവശ്യമാണ്.",
-    refund: "വാങ്ങൽ കണ്ടെത്താൻ ഓർഡറുകൾ തുറക്കുക. സൂപ്പർസ്റ്റോർ അഡ്മിന് നിങ്ങളുടെ സൂപ്പർസ്റ്റോർ വാലറ്റിലേക്ക് പണം തിരികെ നൽകാനാകും.",
+    merchant: "അംഗീകാരം ലഭിച്ച വ്യാപാരികൾക്ക് Seller Dashboard വഴി സ്റ്റോർ നിയന്ത്രിക്കാം. പുതിയ വ്യാപാരി സബ്സ്ക്രിപ്ഷനുകൾ ഇപ്പോൾ ലഭ്യമല്ല.",
+
+refund: "മുമ്പത്തെ വാങ്ങലുകൾ കാണാൻ ഓർഡറുകൾ തുറക്കുക. പണമിടപാടുകളും റീഫണ്ടും സംബന്ധിച്ച സഹായത്തിന് സപ്പോർട്ടുമായി ബന്ധപ്പെടുക.",
+
+wallet: "സൂപ്പർസ്റ്റോറിന് ഇനി പ്രത്യേക വാലറ്റ് ഇല്ല. ചെക്കൗട്ടും ഓൺലൈൻ പേയ്‌മെന്റുകളും നിലവിൽ ലഭ്യമല്ല. നിങ്ങളുടെ Customer Money പ്രധാന Indipay വാലറ്റിലൂടെ നിയന്ത്രിക്കാം.",
     orders: "അക്കൗണ്ടിൽ പ്രവേശിച്ച് ഓർഡറുകൾ തുറക്കുക. ഇപ്പോഴത്തെ നില കാണാൻ ‘Track order’ തിരഞ്ഞെടുക്കുക.",
-    wallet: "ചെക്കൗട്ടിന് സൂപ്പർസ്റ്റോർ വാലറ്റ് ഉപയോഗിക്കുന്നു. ബാലൻസും ഇടപാടുകളും കാണാൻ അക്കൗണ്ടിൽ പ്രവേശിക്കുക. ഒരു ഓർഡറിൽ ഒരു വിൽപ്പനക്കാരന്റെ ഉൽപ്പന്നങ്ങളേ ഉൾപ്പെടുത്താനാകൂ.",
     wishlist: "ഇഷ്ടപ്പെട്ട ഉൽപ്പന്നം സൂക്ഷിക്കാൻ ഹൃദയ ചിഹ്നം അമർത്തുക. സൂക്ഷിച്ചവ കാണാൻ പ്രൊഫൈൽ മെനുവിൽ നിന്ന് വിഷ്‌ലിസ്റ്റ് തുറക്കുക.",
     cart: "ലഭ്യമായ ഉൽപ്പന്നം ചേർത്ത ശേഷം പ്രൊഫൈൽ മെനുവിൽ നിന്ന് കാർട്ട് തുറക്കുക. ചെക്കൗട്ടിന് മുമ്പ് എണ്ണവും ആകെ തുകയും പരിശോധിക്കാം.",
     categories: "ഇലക്ട്രോണിക്സ്, ഫാഷൻ, പലചരക്ക്, സൗന്ദര്യവർധക വസ്തുക്കൾ, വീട്ടുപകരണങ്ങൾ, ആക്സസറികൾ തുടങ്ങിയ വിഭാഗങ്ങൾ കാണാം. ഉൽപ്പന്നത്തിന്റെയോ സ്റ്റോറിന്റെയോ പേരും തിരയാം.",

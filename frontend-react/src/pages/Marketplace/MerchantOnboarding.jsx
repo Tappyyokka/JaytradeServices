@@ -68,10 +68,10 @@ export default function MerchantOnboarding({ plan, customer, identity, onChoose,
     <h1>Pay subscription</h1>
     <p>{store.name} · {subscriptionPlans[store.pendingPlan].name} · {formatPaise(store.amountPaise)} for {store.days ?? 30} days</p>
     {store.planAvailable === false && <p>This plan is currently unavailable.</p>}
-    <p>Available Customer Money {formatPaise(merchant.balancePaise)}</p>
+    <p>Legacy marketplace wallet balance {formatPaise(merchant.balancePaise)}</p>
     {!merchant.paymentEnabled ? <p>Subscription payments are unavailable on this server.</p>
-      : <p>This test payment debits the Customer Money balance on this test server.</p>}
-    {merchant.paymentEnabled && !enough && <p role="status">Insufficient Customer Money for this subscription.</p>}
+      : <p>This demo payment debits the legacy marketplace wallet on this test server.</p>}
+    {merchant.paymentEnabled && !enough && <p role="status">Insufficient legacy marketplace wallet balance for this subscription.</p>}
     <button type="button" className="mp-seller-primary" disabled={busy || !merchant.paymentEnabled || !enough || store.planAvailable === false} onClick={pay}>
       {busy ? "Confirming payment…" : "Pay subscription"}</button>
     <button type="button" onClick={onPlans} disabled={busy}>Change plan</button>

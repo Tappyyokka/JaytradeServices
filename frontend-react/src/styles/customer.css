@@ -187,6 +187,9 @@
   height: auto;
 }
 @media (min-width: 900px) {
+  /* The shared customer navigation remains fixed; reserve room so page endings
+     and their final controls can scroll clear of it at desktop sizes. */
+  [data-customer-ui].indipay-app-shell { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   [data-customer-ui] .wallet-workspace {
     display: grid;
     grid-template-columns: minmax(310px, .85fr) minmax(0, 1.5fr);

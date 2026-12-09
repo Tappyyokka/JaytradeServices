@@ -39,7 +39,6 @@ import { selectCatalogService, serviceCatalog as categories } from "./serviceCat
 import "./Home.css";
 import "./DetailedServices.css";
 
-// All icons in this component use react-useanimations.
 // Reuse the closest available animation for concepts without a dedicated asset.
 const icons = {
   home: FaHouse,
